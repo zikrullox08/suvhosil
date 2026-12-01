@@ -250,6 +250,35 @@ input[type=range]{width:100%;accent-color:var(--turq)}
 .expert{background:var(--amber-soft);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:.88rem}
 .disclaimer{font-size:.78rem;color:var(--muted)}
 
+/* ---------- WEATHER + WATERING CALENDAR ---------- */
+.wx{background:var(--surface)}
+.wx-ctrls{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-bottom:18px}
+.wx-ctrls .field{flex:1 1 180px;min-width:0}
+.wx-ctrls .btn{padding:11px 16px;font-size:.9rem}
+.wx-status{font-size:.82rem;color:var(--muted);margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wx-status .live{display:inline-flex;align-items:center;gap:6px;font:600 .7rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:99px;background:var(--turq-soft);color:var(--turq)}
+.wx-status .ex{font:600 .7rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:99px;border:1px dashed var(--line)}
+.wx-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.wxd{border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:14px 12px;display:grid;gap:8px;align-content:start;min-width:0}
+.wxd.water{border-color:var(--amber);background:var(--amber-soft)}
+.wxd.rain{border-color:var(--lapis)}
+.wxd .dn{font:600 .95rem/1.1 var(--f-display)}
+.wxd .dt{font:400 .72rem/1 var(--f-mono);color:var(--muted);margin-top:3px}
+.wxd svg{width:34px;height:34px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wxd svg .sun{stroke:var(--amber)} .wxd svg .drop{stroke:var(--lapis)}
+.wxd .t{font:600 1.05rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+.wxd .t small{font-weight:500;color:var(--muted);font-size:.8em}
+.wxd .meta{font:400 .72rem/1.5 var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.wxd .st{justify-self:start;font:600 .68rem/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 7px;border-radius:6px}
+.wxd.water .st{background:var(--amber);color:var(--surface)}
+.wxd.skip .st{background:var(--surface-2);color:var(--muted)}
+.wxd.rain .st{background:var(--lapis);color:var(--surface)}
+.wxd .tip{font-size:.75rem;color:var(--ink)}
+.wx-sum{margin-top:18px;padding:16px 18px;border-radius:14px;background:var(--chat-bg);display:flex;gap:12px;align-items:flex-start}
+.wx-sum b{font-family:var(--f-display);font-weight:600}
+.wx-sum svg{width:22px;height:22px;flex:none;margin-top:2px}
+@media (max-width:900px){ .wx-days{grid-template-columns:1fr} .wxd{grid-template-columns:auto auto 1fr auto;align-items:center;gap:6px 14px} .wxd .meta{grid-column:1/-1} .wxd .tip{grid-column:1/-1} .wxd .st{justify-self:end} }
+
 /* teaser on the main page */
 .teaser{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
 .teaser > *{min-width:0}
@@ -458,6 +487,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
       <ul>
         <li><a href="#how" data-i18n="nav.how">How it works</a></li>
         <li><a href="#simulator" data-i18n="nav.sim">Simulator</a></li>
+        <li><a href="#weather" data-i18n="nav.wx">Weather</a></li>
         <li><a href="#detector" data-i18n="nav.det">Disease detector</a></li>
         <li><a href="#model" data-i18n="nav.model">Model</a></li>
         <li><a href="#season" data-i18n="nav.season">Season plan</a></li>
@@ -646,6 +676,26 @@ footer .logo{color:var(--ink);font-size:1.05rem}
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- WEATHER + WATERING CALENDAR -->
+<section class="wx" id="weather">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="wx.eyebrow">Weather &amp; watering calendar</p>
+      <h2 data-i18n="wx.h2">Seven days ahead: when it rains, when to water.</h2>
+      <p class="lead" data-i18n="wx.lead">The real forecast for your region, turned into a watering plan for your crop. Pick your region, your crop and when you last watered.</p>
+    </div>
+    <div class="wx-ctrls">
+      <div class="field"><label for="wxRegion" data-i18n="wx.region">Region</label><select id="wxRegion"></select></div>
+      <div class="field"><label for="wxCrop" data-i18n="wx.crop">Crop</label><select id="wxCrop"></select></div>
+      <div class="field"><label for="wxLast" data-i18n="wx.last">Last watered</label><select id="wxLast"></select></div>
+      <button class="btn btn-line" type="button" id="wxLoc" data-i18n="wx.loc">Use my location</button>
+    </div>
+    <p class="wx-status" id="wxStatus" aria-live="polite"></p>
+    <div class="wx-days" id="wxDays"></div>
+    <div class="wx-sum"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#157A4F"/><path d="M16 27.2v-8.6" stroke="#F2F6EF" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#F2F6EF"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#F2F6EF"/></svg><div><b id="wxSum"></b><p class="note" style="margin-top:4px" data-i18n="wx.note">Watering days are estimated from evaporation and rain, without sensors. With SuvHosil sensors in the field, the plan uses the real soil moisture.</p></div></div>
   </div>
 </section>
 
@@ -922,6 +972,10 @@ var RU = {
 "sim.forecast":"Прогноз · ближайшие 3 дня","sim.rain":"Ожидаемый дождь","sim.temp":"Дневная температура",
 "sim.dry":"сухо 12%","sim.wet":"насыщено 42%","sim.vwc":"· влажность почвы, VWC",
 "sim.note":"Упрощённая модель для демонстрации. Настоящие советы учитывают тип почвы, стадию роста, глубину датчиков и калибровку с агрономом.",
+"nav.wx":"Погода","wx.eyebrow":"Погода и календарь полива","wx.h2":"Семь дней вперёд: когда дождь, когда поливать.",
+"wx.lead":"Настоящий прогноз для вашего региона, превращённый в план полива для вашей культуры. Выберите регион, культуру и когда вы поливали в последний раз.",
+"wx.region":"Регион","wx.crop":"Культура","wx.last":"Последний полив","wx.loc":"Моё местоположение",
+"wx.note":"Дни полива рассчитаны по испарению и дождю, без датчиков. С датчиками SuvHosil на поле план учитывает реальную влажность почвы.",
 "det.eyebrow":"Определение болезней растений · второй сервис","det.h2":"Сфотографируйте больной лист. Узнайте, что с ним.",
 "det.lead":"Фермер отправляет фото листа, плода или стебля. Платформа проверяет его на болезни, вредителей и нехватку питания и простыми словами объясняет, что делать дальше.",
 "det.s1h":"Сделайте фото","det.s1p":"Один крупный план при дневном свете, с телефона или прямо в Telegram-боте.",
@@ -988,6 +1042,10 @@ var UZ = {
 "sim.forecast":"Prognoz · keyingi 3 kun","sim.rain":"Kutilayotgan yomgʻir","sim.temp":"Kunduzgi harorat",
 "sim.dry":"quruq 12%","sim.wet":"toʻyingan 42%","sim.vwc":"· tuproq namligi, VWC",
 "sim.note":"Namoyish uchun soddalashtirilgan model. Haqiqiy maslahatda tuproq turi, rivojlanish bosqichi, sensor chuqurligi va agronom bilan qilingan kalibrovka ham hisobga olinadi.",
+"nav.wx":"Ob-havo","wx.eyebrow":"Ob-havo va sugʻorish taqvimi","wx.h2":"Yetti kun oldinga: qachon yomgʻir, qachon sugʻorish.",
+"wx.lead":"Viloyatingiz uchun haqiqiy ob-havo prognozi ekiningiz uchun sugʻorish rejasiga aylanadi. Viloyat, ekin va oxirgi marta qachon sugʻorganingizni tanlang.",
+"wx.region":"Viloyat","wx.crop":"Ekin","wx.last":"Oxirgi sugʻorish","wx.loc":"Mening joylashuvim",
+"wx.note":"Sugʻorish kunlari sensorsiz, bugʻlanish va yomgʻir asosida hisoblangan. Dalada SuvHosil sensorlari boʻlsa, reja tuproqning haqiqiy namligiga tayanadi.",
 "det.eyebrow":"Ekin kasalliklarini aniqlash · ikkinchi xizmat","det.h2":"Kasal bargni suratga oling. Nima ekanini bilib oling.",
 "det.lead":"Fermer barg, meva yoki poyaning suratini yuboradi. Platforma uni kasallik, zararkunanda yoki oziqa yetishmasligi belgilariga tekshiradi va keyin nima qilish kerakligini oddiy tilda aytadi.",
 "det.s1h":"Suratga oling","det.s1p":"Kunduzi yaqindan bitta surat, telefondan yoki toʻgʻridan-toʻgʻri Telegram botda.",
@@ -1156,7 +1214,7 @@ function applyStatic(){
 function setLang(l){
   LANG=l;
   try{ localStorage.setItem("suvhosil-lang", l); }catch(e){}
-  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); refreshFormText();
+  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); refreshFormText(); wxFill(); renderWx();
 }
 
 /* ---------- chat toggle ---------- */
@@ -1409,6 +1467,129 @@ checkBtn.addEventListener("click",async function(){
   if(!sampleReady && photo) setMsg("offline",false);
 })();
 
+/* ================= WEATHER + WATERING CALENDAR ================= */
+var WXDYN={
+  days:{en:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],ru:["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],uz:["Du","Se","Chor","Pay","Ju","Shan","Yak"]},
+  today:{en:"Today",ru:"Сегодня",uz:"Bugun"},
+  last:{en:["Today","1 day ago","2 days ago","3 days ago","4 days ago","5 days ago","6 days ago","A week ago or more"],
+        ru:["Сегодня","1 день назад","2 дня назад","3 дня назад","4 дня назад","5 дней назад","6 дней назад","Неделю назад или больше"],
+        uz:["Bugun","1 kun oldin","2 kun oldin","3 kun oldin","4 kun oldin","5 kun oldin","6 kun oldin","Bir hafta va undan oldin"]},
+  water:{en:"Water",ru:"Поливать",uz:"Sugʻorish"}, skip:{en:"No water",ru:"Не нужно",uz:"Shart emas"}, rain:{en:"Rain helps",ru:"Дождь поможет",uz:"Yomgʻir yetadi"},
+  rainL:{en:"rain",ru:"дождь",uz:"yomgʻir"}, evapL:{en:"evap.",ru:"испар.",uz:"bugʻl."}, windL:{en:"wind",ru:"ветер",uz:"shamol"},
+  mm:{en:"mm",ru:"мм",uz:"mm"}, kmh:{en:"km/h",ru:"км/ч",uz:"km/soat"},
+  early:{en:"Water early in the morning.",ru:"Поливайте рано утром.",uz:"Erta tongda sugʻoring."},
+  windy:{en:"Windy: water at dawn or in the evening.",ru:"Ветрено: поливайте на рассвете или вечером.",uz:"Shamol: tong otganda yoki kechqurun sugʻoring."},
+  loading:{en:"Loading the forecast…",ru:"Загружаем прогноз…",uz:"Prognoz yuklanmoqda…"},
+  live:{en:"Live",ru:"Онлайн",uz:"Jonli"},
+  liveTxt:{en:"Forecast from Open-Meteo, updated at {t}.",ru:"Прогноз Open-Meteo, обновлён в {t}.",uz:"Open-Meteo prognozi, {t} da yangilandi."},
+  ex:{en:"Example",ru:"Пример",uz:"Namuna"},
+  exTxt:{en:"Example forecast. The live forecast loads on the public website.",ru:"Пример прогноза. Настоящий прогноз загружается на публичном сайте.",uz:"Namuna prognoz. Haqiqiy prognoz ochiq saytda yuklanadi."},
+  myLoc:{en:"My location",ru:"Моё местоположение",uz:"Mening joylashuvim"},
+  noLoc:{en:"Location isn't available here. Pick your region instead.",ru:"Местоположение здесь недоступно. Выберите регион.",uz:"Bu yerda joylashuvni aniqlab boʻlmaydi. Viloyatni tanlang."},
+  sumWater:{en:"Water on {d}.",ru:"Поливать: {d}.",uz:"Sugʻorish kunlari: {d}."},
+  sumNone:{en:"No watering needed in the next 7 days.",ru:"В ближайшие 7 дней полив не нужен.",uz:"Keyingi 7 kunda sugʻorish shart emas."},
+  sumRain:{en:" Rain on {d} does part of the job.",ru:" Дождь ({d}) сделает часть работы.",uz:" Yomgʻir ({d}) ishning bir qismini bajaradi."},
+  wcode:{en:{clear:"Clear",cloud:"Cloudy",fog:"Fog",rain:"Rain",snow:"Snow",storm:"Storm"},ru:{clear:"Ясно",cloud:"Облачно",fog:"Туман",rain:"Дождь",snow:"Снег",storm:"Гроза"},uz:{clear:"Ochiq",cloud:"Bulutli",fog:"Tuman",rain:"Yomgʻir",snow:"Qor",storm:"Momaqaldiroq"}}
+};
+function W(k){ var e=WXDYN[k], v=e[base()]; if(v===undefined) v=e.en; return LANG==="uzc"?toCyr(v):v; }
+var WXREG=[[41.31,69.28],[39.65,66.96],[40.38,71.79],[40.78,72.34],[41.0,71.67],[39.77,64.42],[40.10,65.38],[38.86,65.79],[37.22,67.28],[40.12,67.84],[40.49,68.78],[41.55,60.63],[42.46,59.60]];
+var WXCROP={cotton:{kc:1.15,raw:60},wheat:{kc:1.1,raw:55},veg:{kc:1.05,raw:30},orchard:{kc:0.95,raw:70}};
+var wx={data:null,live:false,loading:false,coords:null,updated:null,locMsg:false};
+var wxRegion=document.getElementById("wxRegion"), wxCrop=document.getElementById("wxCrop"), wxLast=document.getElementById("wxLast");
+function wxFill(){
+  var regs=D("regions").slice(); if(wx.coords) regs.push(W("myLoc"));
+  var ri=wxRegion.selectedIndex; fillSelect("wxRegion",regs);
+  wxRegion.selectedIndex = wx.coords ? regs.length-1 : Math.max(0,Math.min(ri,12));
+  var ci=Math.max(0,wxCrop.selectedIndex);
+  wxCrop.innerHTML=Object.keys(CROPS).map(function(k){ return '<option value="'+k+'">'+cropLabel(k)+'</option>'; }).join("");
+  wxCrop.selectedIndex=ci;
+  var li=wxLast.options.length ? wxLast.selectedIndex : 3; fillSelect("wxLast",W("last")); wxLast.selectedIndex=li;
+}
+function wxKind(c){ if(c<=1) return "clear"; if(c<=3) return "cloud"; if(c<=48) return "fog"; if(c>=95) return "storm"; if((c>=71&&c<=77)||c===85||c===86) return "snow"; return "rain"; }
+function wxIcon(k){
+  var cloudLow='<path d="M10 25h15a5 5 0 0 0 0-10 7 7 0 0 0-13.5 1.5A4.3 4.3 0 0 0 10 25z"/>';
+  var cloudHigh='<path d="M10 21h15a5 5 0 0 0 0-10 7 7 0 0 0-13.5 1.5A4.3 4.3 0 0 0 10 21z"/>';
+  if(k==="clear") return '<svg viewBox="0 0 36 36"><g class="sun"><circle cx="18" cy="18" r="6"/><path d="M18 4v4M18 28v4M4 18h4M28 18h4M8 8l3 3M25 25l3 3M28 8l-3 3M11 25l-3 3"/></g></svg>';
+  if(k==="cloud") return '<svg viewBox="0 0 36 36"><g class="sun"><path d="M12 12a6 6 0 0 1 9-3"/></g>'+cloudLow+'</svg>';
+  if(k==="fog") return '<svg viewBox="0 0 36 36">'+cloudHigh+'<path d="M8 26h20M11 30h14"/></svg>';
+  if(k==="snow") return '<svg viewBox="0 0 36 36">'+cloudHigh+'<path d="M13 27h.01M18 30h.01M23 27h.01" stroke-width="3"/></svg>';
+  return '<svg viewBox="0 0 36 36">'+cloudHigh+'<g class="drop"><path d="M13 25l-1.5 4M19 25l-1.5 4M25 25l-1.5 4"/></g>'+(k==="storm"?'<path class="sun" d="M19 23l-3 5h4l-2 4"/>':'')+'</svg>';
+}
+function wxExample(){
+  var t=[],d0=new Date(); d0.setHours(0,0,0,0);
+  for(var i=0;i<7;i++){ var d=new Date(d0); d.setDate(d0.getDate()+i); t.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")); }
+  return {time:t,weather_code:[0,1,0,2,61,63,1],temperature_2m_max:[31,33,36,34,29,27,30],temperature_2m_min:[17,18,20,21,18,16,17],precipitation_sum:[0,0,0,0,6,9,0],et0_fao_evapotranspiration:[5.8,6.2,6.9,6.5,4.1,3.4,5.0],wind_speed_10m_max:[12,14,18,27,20,15,11]};
+}
+function loadWx(){
+  var c = wx.coords || WXREG[Math.min(Math.max(0,wxRegion.selectedIndex),12)];
+  var url="https://api.open-meteo.com/v1/forecast?latitude="+c[0]+"&longitude="+c[1]+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration,wind_speed_10m_max&timezone=Asia%2FTashkent&forecast_days=7";
+  wx.loading=true; renderWx();
+  var done=false;
+  function finish(live,data){ if(done) return; done=true; clearTimeout(timer); wx.live=live; wx.data=data; if(live) wx.updated=new Date(); wx.loading=false; renderWx(); }
+  var timer=setTimeout(function(){ finish(false,wxExample()); },8000);
+  try{
+    fetch(url).then(function(r){ return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function(j){ if(!j||!j.daily||!j.daily.time) throw 0; finish(true,j.daily); })
+      .catch(function(){ finish(false,wxExample()); });
+  }catch(e){ finish(false,wxExample()); }
+}
+function wxPlan(){
+  var d=wx.data, cp=WXCROP[wxCrop.value]||WXCROP.cotton, last=Math.max(0,wxLast.selectedIndex), out=[];
+  var et0=function(i){ return +d.et0_fao_evapotranspiration[i]||0; };
+  var def=last*cp.kc*Math.max(et0(0),2);
+  for(var i=0;i<d.time.length;i++){
+    var rain=+d.precipitation_sum[i]||0, use=cp.kc*et0(i);
+    def=Math.max(0,def+use-0.8*rain);
+    var st="skip";
+    if(def>=cp.raw){ st="water"; def=0; }
+    else if(rain>=5) st="rain";
+    out.push({st:st,rain:rain,use:use});
+  }
+  return out;
+}
+function dayName(iso,i){ if(i===0) return W("today"); var dt=new Date(iso+"T00:00:00"); return W("days")[(dt.getDay()+6)%7]; }
+function renderWx(){
+  var stEl=document.getElementById("wxStatus"), box=document.getElementById("wxDays"), sum=document.getElementById("wxSum");
+  if(wx.loading||!wx.data){ stEl.textContent=W("loading"); box.innerHTML=""; sum.textContent=""; return; }
+  stEl.innerHTML="";
+  var pill=document.createElement("span"); pill.className=wx.live?"live":"ex"; pill.textContent=wx.live?W("live"):W("ex"); stEl.appendChild(pill);
+  var tx=document.createElement("span");
+  tx.textContent = wx.live ? W("liveTxt").replace("{t}", String(wx.updated.getHours()).padStart(2,"0")+":"+String(wx.updated.getMinutes()).padStart(2,"0")) : W("exTxt");
+  stEl.appendChild(tx);
+  if(wx.locMsg){ var lm=document.createElement("span"); lm.textContent=W("noLoc"); lm.style.color="var(--amber)"; stEl.appendChild(lm); }
+  var d=wx.data, plan=wxPlan(), h="", waterDays=[], rainDays=[];
+  d.time.forEach(function(iso,i){
+    var p=plan[i], k=wxKind(+d.weather_code[i]), tmax=Math.round(d.temperature_2m_max[i]), tmin=Math.round(d.temperature_2m_min[i]), wind=Math.round(d.wind_speed_10m_max[i]||0);
+    var nm=dayName(iso,i), dd=String(iso).slice(8,10)+"."+String(iso).slice(5,7);
+    if(p.st==="water") waterDays.push(nm); if(p.st==="rain") rainDays.push(nm);
+    var tip="";
+    if(p.st==="water"){ if(wind>=25) tip=W("windy"); else if(tmax>=30) tip=W("early"); }
+    h+='<div class="wxd '+p.st+'"><div class="head"><div class="dn">'+nm+'</div><div class="dt">'+dd+'</div></div>'+wxIcon(k)+
+       '<div class="t" title="'+W("wcode")[k]+'">'+tmax+'° <small>'+tmin+'°</small></div>'+
+       '<span class="st">'+W(p.st)+'</span>'+
+       '<div class="meta">'+W("rainL")+' '+p.rain.toFixed(1)+' '+W("mm")+' · '+W("evapL")+' '+p.use.toFixed(1)+' '+W("mm")+' · '+W("windL")+' '+wind+' '+W("kmh")+'</div>'+
+       (tip?'<div class="tip">'+tip+'</div>':'')+'</div>';
+  });
+  box.innerHTML=h;
+  var txt = waterDays.length ? W("sumWater").replace("{d}",waterDays.join(", ")) : W("sumNone");
+  if(rainDays.length) txt += W("sumRain").replace("{d}",rainDays.join(", "));
+  sum.textContent=txt;
+}
+wxRegion.addEventListener("change",function(){
+  if(wx.coords && wxRegion.selectedIndex===wxRegion.options.length-1) return;
+  wx.coords=null; wx.locMsg=false; wxFill(); loadWx();
+});
+wxCrop.addEventListener("change",renderWx); wxLast.addEventListener("change",renderWx);
+document.getElementById("wxLoc").addEventListener("click",function(){
+  function fail(){ wx.locMsg=true; renderWx(); }
+  try{
+    if(!navigator.geolocation) return fail();
+    navigator.geolocation.getCurrentPosition(function(pos){
+      wx.coords=[Math.round(pos.coords.latitude*100)/100, Math.round(pos.coords.longitude*100)/100]; wx.locMsg=false; wxFill(); loadWx();
+    }, fail, {timeout:10000, maximumAge:600000});
+  }catch(e){ fail(); }
+});
+
 /* ================= START ================= */
 var start="en";
 try{
@@ -1417,6 +1598,7 @@ try{
   else { var nl=(navigator.language||"").toLowerCase(); if(nl.indexOf("ru")===0) start="ru"; else if(nl.indexOf("uz")===0) start = nl.indexOf("cyrl")>-1 ? "uzc" : "uz"; }
 }catch(e){}
 setLang(start);
+loadWx();
 
 /* ================= ROUTER: #detector opens the detector as its own page ================= */
 var homeEl=document.getElementById("home"), appEl=document.getElementById("detectorApp");
