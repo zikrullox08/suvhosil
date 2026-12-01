@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
 <title>SuvHosil</title>
@@ -86,7 +87,9 @@ section{padding-block:clamp(64px,8vw,112px)}
 .langs button[aria-pressed="true"]{background:var(--hero-accent);color:#10261C}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:16px 22px;position:relative}
 .logo{display:flex;align-items:center;gap:10px;font:800 1.25rem/1 var(--f-display);text-decoration:none;color:var(--hero-ink);letter-spacing:-.02em}
-.logo svg{width:30px;height:30px}
+.logo svg{width:32px;height:32px;flex:none}
+.logo .lm-h{color:var(--hero-accent)}
+footer .logo .lm-h{color:var(--turq)}
 .nav ul{display:flex;gap:24px;list-style:none;margin:0;padding:0;font-size:.93rem}
 .nav ul a{text-decoration:none;color:var(--hero-muted)}
 .nav ul a:hover{color:var(--hero-ink)}
@@ -449,8 +452,8 @@ footer .logo{color:var(--ink);font-size:1.05rem}
     </div>
     <nav class="nav" aria-label="Main">
       <a class="logo" href="#top" id="top">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 C16 3 6 14 6 20 a10 10 0 0 0 20 0 C26 14 16 3 16 3Z" fill="#F5B942"/><path d="M10 21 q3 -3 6 0 t6 0" stroke="#0E3A2B" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
-        suvhosil
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></svg>
+        <span>suv<span class="lm-h">hosil</span></span>
       </a>
       <ul>
         <li><a href="#how" data-i18n="nav.how">How it works</a></li>
@@ -484,7 +487,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
         <div class="phone">
           <div class="screen">
             <div class="chat-top">
-              <div class="avatar"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 C16 4 7 14 7 20 a9 9 0 0 0 18 0 C25 14 16 4 16 4Z" fill="#fff"/></svg></div>
+              <div class="avatar"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#fff"/><path d="M16 27.2v-8.6" stroke="#157A4F" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#157A4F"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#157A4F"/></svg></div>
               <div><b>SuvHosil bot</b><small data-i18n="chat.sub">3 fields · 12 sensors online</small></div>
               <button class="tr-toggle" id="trToggle" type="button" aria-pressed="false">EN</button>
             </div>
@@ -824,7 +827,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
 
 <footer>
   <div class="wrap">
-    <span class="logo"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M16 3 C16 3 6 14 6 20 a10 10 0 0 0 20 0 C26 14 16 3 16 3Z" fill="#157A4F"/></svg>suvhosil</span>
+    <span class="logo"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#157A4F"/><path d="M16 27.2v-8.6" stroke="#F2F6EF" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#F2F6EF"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#F2F6EF"/></svg>suv<span class="lm-h">hosil</span></span>
     <span data-i18n="foot"><i>SuvHosil</i> joins two Uzbek words: <i>suv</i>, water, and <i>hosil</i>, harvest. Less water wasted, a healthier crop.</span>
   </div>
 </footer>
@@ -834,7 +837,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
 <div class="app" id="detectorApp" hidden>
   <header class="app-top">
     <div class="wrap app-top-in">
-      <a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 C16 3 6 14 6 20 a10 10 0 0 0 20 0 C26 14 16 3 16 3Z" fill="#F5B942"/><path d="M10 21 q3 -3 6 0 t6 0" stroke="#0E3A2B" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>suvhosil</a>
+      <a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></svg><span>suv<span class="lm-h">hosil</span></span></a>
       <span class="app-name" data-i18n="det.appname">Disease detector</span>
       <div class="langs" role="group" aria-label="Language / Til / Язык">
         <button type="button" data-lang="uz" lang="uz">Oʻzbekcha</button>
