@@ -1,56 +1,12 @@
-// SuvHosil Telegram bot
-// Every morning at 06:00 (Tashkent) it sends each farmer a 7-day watering plan
-// for their region and crop, built from the live Open-Meteo forecast.
-// Run:  node bot.js        (Node 18 or newer, no packages to install)
-// The bot token is read from the BOT_TOKEN environment variable or from bot/.env,
-// and asked for once on first start. .env and data.json are never committed.
+// SuvHosil bot: shared logic used by both the Cloudflare Worker (worker.mjs)
+// and the local version (local.mjs). Storage and the bot token are passed in.
 
-"use strict";
-const fs = require("fs");
-const path = require("path");
-const readline = require("readline");
-
-const DIR = __dirname;
-const ENV_FILE = path.join(DIR, ".env");
-const DATA_FILE = path.join(DIR, "data.json");
-const SITE = "https://zikrullox08.github.io/suvhosil/";
-const SEND_HOUR = 6; // Tashkent time, UTC+5
-
-/* ---------------- token ---------------- */
-function readToken() {
-  if (process.env.BOT_TOKEN) return process.env.BOT_TOKEN.trim();
-  try {
-    const m = fs.readFileSync(ENV_FILE, "utf8").match(/^BOT_TOKEN=(.+)$/m);
-    if (m) return m[1].trim();
-  } catch (e) {}
-  return null;
-}
-function askToken() {
-  return new Promise((resolve) => {
-    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-    rl.question("Paste the bot token from @BotFather and press Enter: ", (t) => {
-      rl.close();
-      t = (t || "").trim();
-      fs.writeFileSync(ENV_FILE, "BOT_TOKEN=" + t + "\n");
-      console.log("Saved to bot/.env (this file stays on this computer only).");
-      resolve(t);
-    });
-  });
-}
-
-/* ---------------- storage ---------------- */
-let db = { offset: 0, users: {} };
-try { db = JSON.parse(fs.readFileSync(DATA_FILE, "utf8")); } catch (e) {}
-function save() { fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2)); }
-function user(id) {
-  if (!db.users[id]) db.users[id] = { lang: null, region: null, crop: null, lastWatered: null, subscribed: true, lastSent: null };
-  return db.users[id];
-}
+export const SITE = "https://zikrullox08.github.io/suvhosil/";
 
 /* ---------------- Uzbek Latin -> Cyrillic ---------------- */
 const MAP = { a:"а",b:"б",c:"с",d:"д",e:"е",f:"ф",g:"г",h:"ҳ",i:"и",j:"ж",k:"к",l:"л",m:"м",n:"н",o:"о",p:"п",q:"қ",r:"р",s:"с",t:"т",u:"у",v:"в",x:"х",y:"й",z:"з",w:"в" };
 const AP = "ʻ'‘`";
-function toCyr(s) {
+export function toCyr(s) {
   if (Array.isArray(s)) return s.map(toCyr);
   let out = "";
   for (let i = 0; i < s.length; i++) {
@@ -71,7 +27,7 @@ function toCyr(s) {
 }
 
 /* ---------------- data ---------------- */
-const REGIONS = [
+export const REGIONS = [
   { uz: "Toshkent", ru: "Ташкент", en: "Tashkent", c: [41.31, 69.28] },
   { uz: "Samarqand", ru: "Самарканд", en: "Samarkand", c: [39.65, 66.96] },
   { uz: "Fargʻona", ru: "Фергана", en: "Fergana", c: [40.38, 71.79] },
@@ -86,7 +42,7 @@ const REGIONS = [
   { uz: "Xorazm", ru: "Хорезм", en: "Khorezm", c: [41.55, 60.63] },
   { uz: "Qoraqalpogʻiston", ru: "Каракалпакстан", en: "Karakalpakstan", c: [42.46, 59.60] },
 ];
-const CROPS = {
+export const CROPS = {
   cotton:  { uz: "Paxta",    ru: "Хлопок",  en: "Cotton",     kc: 1.15, raw: 60 },
   wheat:   { uz: "Bugʻdoy",  ru: "Пшеница", en: "Wheat",      kc: 1.10, raw: 55 },
   veg:     { uz: "Sabzavot", ru: "Овощи",   en: "Vegetables", kc: 1.05, raw: 30 },
@@ -167,47 +123,26 @@ const TX = {
     cmds: { plan: "7-day watering plan", settings: "Region, crop, language", stop: "Stop daily messages", help: "Help" },
   },
 };
-// text for a user's language; "uzc" is Uzbek converted to Cyrillic
-function t(lang, key) {
+
+// Text in a user's language; "uzc" is Uzbek converted to Cyrillic,
+// keeping {placeholders}, links and /commands in Latin letters.
+export function t(lang, key) {
   const base = lang === "uzc" ? "uz" : (TX[lang] ? lang : "uz");
   const v = TX[base][key];
   if (lang !== "uzc") return v;
-  // keep {placeholders} and links in Latin letters
   if (typeof v === "string") return v.split(/(\{[a-z]+\}|https?:\/\/\S+|\/[a-z]+\b)/).map((p, i) => (i % 2 ? p : toCyr(p))).join("");
   if (Array.isArray(v)) return toCyr(v);
   return v;
 }
 function nameOf(obj, lang) { const b = lang === "uzc" ? "uz" : lang; const v = obj[b] || obj.uz; return lang === "uzc" ? toCyr(v) : v; }
 
-/* ---------------- Telegram API ---------------- */
-let TOKEN = null;
-async function api(method, params) {
-  const r = await fetch("https://api.telegram.org/bot" + TOKEN + "/" + method, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params || {}),
-  });
-  const j = await r.json().catch(() => ({ ok: false, description: "bad response" }));
-  if (!j.ok) throw new Error(method + ": " + j.description);
-  return j.result;
-}
-const send = (chat, text, extra) => api("sendMessage", Object.assign({ chat_id: chat, text, disable_web_page_preview: true }, extra || {}));
-const kb = (rows) => ({ reply_markup: { inline_keyboard: rows } });
-
-/* ---------------- keyboards ---------------- */
-const langKb = () => kb([[{ text: "Oʻzbekcha", callback_data: "lang:uz" }, { text: "Ўзбекча", callback_data: "lang:uzc" }], [{ text: "Русский", callback_data: "lang:ru" }, { text: "English", callback_data: "lang:en" }]]);
-function regionKb(lang) {
-  const rows = [];
-  REGIONS.forEach((r, i) => { if (i % 2 === 0) rows.push([]); rows[rows.length - 1].push({ text: nameOf(r, lang), callback_data: "reg:" + i }); });
-  return kb(rows);
-}
-const cropKb = (lang) => kb(Object.keys(CROPS).map((k) => [{ text: nameOf(CROPS[k], lang), callback_data: "crop:" + k }]));
-const lastKb = (lang) => kb(t(lang, "lastOpts").map((o, i) => [{ text: o, callback_data: "last:" + [0, 2, 4, 8][i] }]));
-const planKb = (lang) => kb([[{ text: t(lang, "btnWatered"), callback_data: "watered" }], [{ text: t(lang, "btnPlan"), callback_data: "plan" }, { text: t(lang, "btnSettings"), callback_data: "settings" }]]);
-
-/* ---------------- watering plan ---------------- */
-function tashkentDate(d) { const x = new Date((d || new Date()).getTime() + 5 * 3600e3); return x.toISOString().slice(0, 10); }
+/* ---------------- dates (Tashkent is UTC+5, no daylight saving) ---------------- */
+export function tashkentDate(d) { return new Date((d || new Date()).getTime() + 5 * 3600e3).toISOString().slice(0, 10); }
+export function tashkentHour(d) { return ((d || new Date()).getUTCHours() + 5) % 24; }
 function daysSince(iso) { if (!iso) return 3; return Math.max(0, Math.round((Date.parse(tashkentDate()) - Date.parse(iso)) / 864e5)); }
 
-async function forecast(c) {
+/* ---------------- weather + watering plan ---------------- */
+export async function forecast(c) {
   const url = "https://api.open-meteo.com/v1/forecast?latitude=" + c[0] + "&longitude=" + c[1] +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration,wind_speed_10m_max&timezone=Asia%2FTashkent&forecast_days=7";
   const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
@@ -215,9 +150,8 @@ async function forecast(c) {
   return (await r.json()).daily;
 }
 
-async function planText(u) {
+export function planText(u, d) {
   const lang = u.lang, crop = CROPS[u.crop], region = REGIONS[u.region];
-  const d = await forecast(region.c);
   let def = Math.min(daysSince(u.lastWatered), 8) * crop.kc * Math.max(d.et0_fao_evapotranspiration[0] || 0, 2);
   const lines = [], waterDays = [];
   for (let i = 0; i < d.time.length; i++) {
@@ -239,83 +173,103 @@ async function planText(u) {
     t(lang, "note");
 }
 
-async function sendPlan(chat, u) {
-  try { await send(chat, await planText(u), planKb(u.lang)); }
-  catch (e) { console.error("plan failed for", chat, e.message); await send(chat, t(u.lang, "wxErr")).catch(() => {}); }
-}
-
-/* ---------------- handlers ---------------- */
-const ready = (u) => u.lang && u.region !== null && u.crop;
-
-async function onMessage(m) {
-  const chat = m.chat.id, u = user(chat), text = (m.text || "").trim();
-  if (text.startsWith("/start")) { u.subscribed = true; save(); return send(chat, TX.uz.welcome + "\n\n" + TX.ru.chooseLang, langKb()); }
-  if (!u.lang) { return send(chat, TX.uz.chooseLang + " / " + TX.ru.chooseLang, langKb()); }
-  if (m.photo) return send(chat, t(u.lang, "photo"));
-  if (text.startsWith("/settings")) return send(chat, t(u.lang, "chooseLang"), langKb());
-  if (text.startsWith("/stop")) { u.subscribed = false; save(); return send(chat, t(u.lang, "stop")); }
-  if (text.startsWith("/plan")) return ready(u) ? sendPlan(chat, u) : send(chat, t(u.lang, "needSetup"));
-  return send(chat, t(u.lang, "help"));
-}
-
-async function onCallback(q) {
-  const chat = q.message.chat.id, u = user(chat), [kind, val] = q.data.split(":");
-  await api("answerCallbackQuery", { callback_query_id: q.id }).catch(() => {});
-  if (kind === "lang") { u.lang = val; save(); return send(chat, t(u.lang, "chooseRegion"), regionKb(u.lang)); }
-  if (!u.lang) return send(chat, TX.uz.chooseLang, langKb());
-  if (kind === "reg") { u.region = +val; save(); return send(chat, t(u.lang, "chooseCrop"), cropKb(u.lang)); }
-  if (kind === "crop") { u.crop = val; save(); return send(chat, t(u.lang, "lastQ"), lastKb(u.lang)); }
-  if (kind === "last") {
-    const d = new Date(); d.setUTCDate(d.getUTCDate() - +val); u.lastWatered = tashkentDate(d); u.subscribed = true; save();
-    await send(chat, t(u.lang, "done"));
-    return sendPlan(chat, u);
+/* ---------------- the bot ---------------- */
+// store: { get(id) -> user|null, put(id, user), all() -> [[id, user], ...] }  (all async)
+export function createBot({ token, store }) {
+  async function api(method, params) {
+    const r = await fetch("https://api.telegram.org/bot" + token + "/" + method, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params || {}),
+    });
+    const j = await r.json().catch(() => ({ ok: false, description: "bad response" }));
+    if (!j.ok) throw new Error(method + ": " + j.description);
+    return j.result;
   }
-  if (kind === "watered") { u.lastWatered = tashkentDate(); save(); await send(chat, t(u.lang, "watered")); return sendPlan(chat, u); }
-  if (kind === "plan") return ready(u) ? sendPlan(chat, u) : send(chat, t(u.lang, "needSetup"));
-  if (kind === "settings") return send(chat, t(u.lang, "chooseLang"), langKb());
-}
+  const send = (chat, text, extra) => api("sendMessage", Object.assign({ chat_id: chat, text, disable_web_page_preview: true }, extra || {}));
+  const kb = (rows) => ({ reply_markup: { inline_keyboard: rows } });
 
-/* ---------------- daily 06:00 send ---------------- */
-async function dailyTick() {
-  const now = new Date(), hourTk = (now.getUTCHours() + 5) % 24, today = tashkentDate(now);
-  if (hourTk < SEND_HOUR) return;
-  for (const [chat, u] of Object.entries(db.users)) {
-    if (!u.subscribed || !ready(u) || u.lastSent === today) continue;
-    u.lastSent = today; save();
-    await sendPlan(chat, u);
+  const langKb = () => kb([[{ text: "Oʻzbekcha", callback_data: "lang:uz" }, { text: "Ўзбекча", callback_data: "lang:uzc" }], [{ text: "Русский", callback_data: "lang:ru" }, { text: "English", callback_data: "lang:en" }]]);
+  function regionKb(lang) {
+    const rows = [];
+    REGIONS.forEach((r, i) => { if (i % 2 === 0) rows.push([]); rows[rows.length - 1].push({ text: nameOf(r, lang), callback_data: "reg:" + i }); });
+    return kb(rows);
   }
-}
+  const cropKb = (lang) => kb(Object.keys(CROPS).map((k) => [{ text: nameOf(CROPS[k], lang), callback_data: "crop:" + k }]));
+  const lastKb = (lang) => kb(t(lang, "lastOpts").map((o, i) => [{ text: o, callback_data: "last:" + [0, 2, 4, 8][i] }]));
+  const planKb = (lang) => kb([[{ text: t(lang, "btnWatered"), callback_data: "watered" }], [{ text: t(lang, "btnPlan"), callback_data: "plan" }, { text: t(lang, "btnSettings"), callback_data: "settings" }]]);
 
-/* ---------------- main loop ---------------- */
-async function setCommands() {
-  for (const lang of ["uz", "ru", "en"]) {
-    const c = TX[lang].cmds;
-    await api("setMyCommands", { commands: Object.keys(c).map((k) => ({ command: k, description: c[k] })), language_code: lang === "en" ? undefined : lang }).catch(() => {});
-  }
-}
+  const blank = () => ({ lang: null, region: null, crop: null, lastWatered: null, subscribed: true, lastSent: null });
+  const ready = (u) => u.lang && u.region !== null && u.crop;
 
-async function main() {
-  TOKEN = readToken() || (await askToken());
-  const me = await api("getMe");
-  console.log("SuvHosil bot is running as @" + me.username + ". Press Ctrl+C to stop.");
-  await setCommands();
-  setInterval(() => dailyTick().catch((e) => console.error("daily:", e.message)), 60 * 1000);
-  for (;;) {
+  async function sendPlan(chat, u, cache) {
     try {
-      const ups = await api("getUpdates", { offset: db.offset, timeout: 30, allowed_updates: ["message", "callback_query"] });
-      for (const up of ups) {
-        db.offset = up.update_id + 1; save();
-        try {
-          if (up.message) await onMessage(up.message);
-          else if (up.callback_query) await onCallback(up.callback_query);
-        } catch (e) { console.error("update failed:", e.message); }
-      }
+      const key = u.region;
+      let d = cache && cache[key];
+      if (!d) { d = await forecast(REGIONS[u.region].c); if (cache) cache[key] = d; }
+      await send(chat, planText(u, d), planKb(u.lang));
+      return true;
     } catch (e) {
-      console.error("polling:", e.message);
-      if (/Unauthorized|Not Found/.test(e.message)) { console.error("The bot token is wrong. Delete bot/.env and start again."); process.exit(1); }
-      await new Promise((r) => setTimeout(r, 5000));
+      console.error("plan failed for", chat, e.message);
+      await send(chat, t(u.lang, "wxErr")).catch(() => {});
+      return false;
     }
   }
+
+  async function onMessage(m) {
+    const chat = String(m.chat.id), u = (await store.get(chat)) || blank(), text = (m.text || "").trim();
+    if (text.startsWith("/start")) { u.subscribed = true; await store.put(chat, u); return send(chat, TX.uz.welcome + "\n\n" + TX.ru.chooseLang, langKb()); }
+    if (!u.lang) { await store.put(chat, u); return send(chat, TX.uz.chooseLang + " / " + TX.ru.chooseLang, langKb()); }
+    if (m.photo) return send(chat, t(u.lang, "photo"));
+    if (text.startsWith("/settings")) return send(chat, t(u.lang, "chooseLang"), langKb());
+    if (text.startsWith("/stop")) { u.subscribed = false; await store.put(chat, u); return send(chat, t(u.lang, "stop")); }
+    if (text.startsWith("/plan")) return ready(u) ? sendPlan(chat, u) : send(chat, t(u.lang, "needSetup"));
+    return send(chat, t(u.lang, "help"));
+  }
+
+  async function onCallback(q) {
+    const chat = String(q.message.chat.id), u = (await store.get(chat)) || blank(), [kind, val] = q.data.split(":");
+    await api("answerCallbackQuery", { callback_query_id: q.id }).catch(() => {});
+    if (kind === "lang") { u.lang = val; await store.put(chat, u); return send(chat, t(u.lang, "chooseRegion"), regionKb(u.lang)); }
+    if (!u.lang) return send(chat, TX.uz.chooseLang, langKb());
+    if (kind === "reg") { u.region = +val; await store.put(chat, u); return send(chat, t(u.lang, "chooseCrop"), cropKb(u.lang)); }
+    if (kind === "crop") { u.crop = val; await store.put(chat, u); return send(chat, t(u.lang, "lastQ"), lastKb(u.lang)); }
+    if (kind === "last") {
+      const d = new Date(); d.setUTCDate(d.getUTCDate() - +val);
+      u.lastWatered = tashkentDate(d); u.subscribed = true; await store.put(chat, u);
+      await send(chat, t(u.lang, "done"));
+      return sendPlan(chat, u);
+    }
+    if (kind === "watered") { u.lastWatered = tashkentDate(); await store.put(chat, u); await send(chat, t(u.lang, "watered")); return sendPlan(chat, u); }
+    if (kind === "plan") return ready(u) ? sendPlan(chat, u) : send(chat, t(u.lang, "needSetup"));
+    if (kind === "settings") return send(chat, t(u.lang, "chooseLang"), langKb());
+  }
+
+  return {
+    api,
+    async handleUpdate(up) {
+      if (up.message) return onMessage(up.message);
+      if (up.callback_query) return onCallback(up.callback_query);
+    },
+    // Sends today's plan to farmers who haven't had it yet. `limit` caps how many
+    // in one run (Cloudflare's free plan allows ~50 outgoing requests per run).
+    async dailySend(limit) {
+      const today = tashkentDate(), cache = {};
+      let sent = 0;
+      for (const [chat, u] of await store.all()) {
+        if (!u.subscribed || !ready(u) || u.lastSent === today) continue;
+        if (limit && sent >= limit) break;
+        u.lastSent = today; await store.put(chat, u);
+        await sendPlan(chat, u, cache);
+        sent++;
+      }
+      return sent;
+    },
+    async setCommands() {
+      for (const lang of ["uz", "ru", "en"]) {
+        const c = TX[lang].cmds;
+        const params = { commands: Object.keys(c).map((k) => ({ command: k, description: c[k] })) };
+        if (lang !== "en") params.language_code = lang;
+        await api("setMyCommands", params).catch(() => {});
+      }
+    },
+  };
 }
-if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
-module.exports = { planText, t, toCyr };

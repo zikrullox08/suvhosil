@@ -1,3 +1,6 @@
 # Bot secrets and farmer data stay on the computer that runs the bot
 bot/.env
 bot/data.json
+bot/worker-url.txt
+bot/.wrangler/
+node_modules/
