@@ -1,10 +1,20 @@
-// SuvHosil bot on Cloudflare Workers (runs 24/7 for free).
-// Telegram sends each message to this worker (webhook). A timer (cron in
-// wrangler.toml) sends the daily watering plans around 06:00 Tashkent time.
-// Secrets set with `wrangler secret put`: BOT_TOKEN, WEBHOOK_SECRET.
-// Storage: the USERS KV namespace, one key per chat ("u:<chat id>").
+// SuvHosil on Cloudflare Workers (runs 24/7 for free).
+//  • /telegram      Telegram webhook for @suvhosilbot
+//  • /api/plan      today's real bot message for the website (GET ?region=&crop=&lang=)
+//  • /api/detect    crop disease detection from a photo (POST JSON {image, crop, lang})
+//  • /api/apply     pilot applications from the website, forwarded to the owner's Telegram
+//  • cron           daily watering plans around 06:00 Tashkent time
+// Secrets (wrangler secret put): BOT_TOKEN, WEBHOOK_SECRET, ADMIN_CHAT_ID.
+// Bindings: USERS (KV), AI (Workers AI).
 
-import { createBot } from "./core.mjs";
+import { createBot, planText, forecast, tashkentDate, REGIONS, CROPS } from "./core.mjs";
+import { detectPrompt, parseDetect, detectionText, dt } from "./detect.mjs";
+
+const MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";      // reads the photo
+const TRANSLATOR = "@cf/mistralai/mistral-small-3.1-24b-instruct";             // translates the answer
+const DAILY_DETECT_CAP = 150;   // keeps photo checks inside the free AI allowance
+const ALLOWED_ORIGINS = ["https://zikrullox08.github.io", "http://localhost:5179"];
+const LANGS = ["uz", "uzc", "ru", "en"];
 
 function kvStore(kv) {
   return {
@@ -26,31 +36,154 @@ function kvStore(kv) {
   };
 }
 
+/* ---------------- helpers ---------------- */
+function cors(request) {
+  const o = request.headers.get("Origin");
+  return {
+    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(o) ? o : ALLOWED_ORIGINS[0],
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Vary": "Origin",
+  };
+}
+const json = (request, data, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers: Object.assign({ "Content-Type": "application/json; charset=utf-8" }, cors(request)) });
+
+function toBase64(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+// Counts one use against a daily limit; returns false once the limit is reached.
+async function underCap(env, key, cap) {
+  const k = key + ":" + tashkentDate();
+  const n = parseInt((await env.USERS.get(k)) || "0", 10);
+  if (n >= cap) return false;
+  await env.USERS.put(k, String(n + 1), { expirationTtl: 3 * 86400 });
+  return true;
+}
+
+// Step 1: the vision model diagnoses in English (its strongest language).
+// Step 2: for Uzbek or Russian, a multilingual text model translates the answer.
+async function runDetect(env, dataUrl, lang, crop) {
+  const out = await env.AI.run(MODEL, {
+    messages: [{ role: "user", content: [
+      { type: "text", text: detectPrompt("en", crop) },
+      { type: "image_url", image_url: { url: dataUrl } },
+    ] }],
+    max_tokens: 700,
+    temperature: 0.2,
+  });
+  const en = parseDetect(out && (out.response !== undefined ? out.response : out), "en");
+  if (lang === "en") return en;
+  const target = lang === "ru" ? "Russian" : "Uzbek in the Latin script (use the letters oʻ and gʻ)";
+  try {
+    const tr = await env.AI.run(TRANSLATOR, {
+      messages: [{ role: "user", content:
+        "Translate every string value in this JSON into " + target + " for a farmer: natural, simple, correct agricultural words. " +
+        "Keep the keys and the values of status, confidence and see_agronomist exactly as they are. Reply with only the JSON." +
+        "\n\n" + JSON.stringify(en) }],
+      max_tokens: 900,
+      temperature: 0.1,
+    });
+    return parseDetect(tr && (tr.response !== undefined ? tr.response : (tr.choices ? tr.choices[0].message.content : tr)), lang);
+  } catch (e) {
+    console.error("translate:", e.message);
+    return en; // an English answer is better than none
+  }
+}
+
+/* ---------------- website API ---------------- */
+async function apiPlan(request) {
+  const url = new URL(request.url);
+  const region = Math.min(Math.max(parseInt(url.searchParams.get("region") || "0", 10) || 0, 0), REGIONS.length - 1);
+  const crop = CROPS[url.searchParams.get("crop")] ? url.searchParams.get("crop") : "cotton";
+  const lang = LANGS.includes(url.searchParams.get("lang")) ? url.searchParams.get("lang") : "uz";
+  const d = await forecast(REGIONS[region].c);
+  return json(request, { text: planText({ lang, region, crop, lastWatered: null }, d), date: tashkentDate() });
+}
+
+async function apiDetect(request, env) {
+  const body = await request.json().catch(() => null);
+  const image = body && typeof body.image === "string" ? body.image : "";
+  if (!/^data:image\/(jpeg|png|webp);base64,/.test(image)) return json(request, { error: "image" }, 400);
+  if (image.length > 3_000_000) return json(request, { error: "too_large" }, 413);
+  const lang = LANGS.includes(body.lang) ? body.lang : "en";
+  const crop = typeof body.crop === "string" ? body.crop.slice(0, 30).replace(/[^a-z ]/gi, "") : "";
+  if (!(await underCap(env, "cap:detect", DAILY_DETECT_CAP))) return json(request, { error: "limit" }, 429);
+  try { return json(request, { result: await runDetect(env, image, lang, crop) }); }
+  catch (e) { console.error("detect:", e.message); return json(request, { error: "failed" }, 502); }
+}
+
+async function apiApply(request, env, bot) {
+  const b = await request.json().catch(() => null);
+  if (!b || b.website) return json(request, { ok: true }); // "website" is a hidden trap field bots fill in
+  const clean = (v, n) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n) : "");
+  const f = { role: clean(b.role, 60), name: clean(b.name, 80), phone: clean(b.phone, 30), region: clean(b.region, 40), crop: clean(b.crop, 40), ha: clean(String(b.ha || ""), 10), lang: clean(b.lang, 5) };
+  if (!f.name || !f.phone) return json(request, { error: "missing" }, 400);
+  const ip = request.headers.get("CF-Connecting-IP") || "x";
+  if (!(await underCap(env, "cap:apply:" + ip, 5))) return json(request, { error: "limit" }, 429);
+  const text = "🌱 New pilot request (website)\n\n" +
+    "Name: " + f.name + "\nPhone: " + f.phone + "\nRole: " + f.role + "\nRegion: " + f.region +
+    "\nCrop: " + f.crop + (f.ha ? "\nArea: " + f.ha + " ha" : "") + "\nLanguage: " + f.lang;
+  await env.USERS.put("apply:" + Date.now(), JSON.stringify(f));
+  try { await bot.api("sendMessage", { chat_id: env.ADMIN_CHAT_ID, text }); }
+  catch (e) { console.error("apply notify:", e.message); return json(request, { error: "failed" }, 502); }
+  return json(request, { ok: true });
+}
+
+/* ---------------- bot photos ---------------- */
+function makeOnPhoto(env) {
+  return async ({ chat, user, photo, api, send }) => {
+    const lang = user.lang || "uz";
+    await send(chat, dt(lang, "checking"));
+    if (!(await underCap(env, "cap:detect", DAILY_DETECT_CAP))) return send(chat, dt(lang, "limit"));
+    try {
+      const best = photo[photo.length - 1];
+      const file = await api("getFile", { file_id: best.file_id });
+      const r = await fetch("https://api.telegram.org/file/bot" + env.BOT_TOKEN + "/" + file.file_path);
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      const crop = user.crop && CROPS[user.crop] ? CROPS[user.crop].en.toLowerCase() : "";
+      const result = await runDetect(env, "data:image/jpeg;base64," + toBase64(bytes), lang, crop);
+      return send(chat, detectionText(lang, result));
+    } catch (e) {
+      console.error("bot detect:", e.message);
+      return send(chat, dt(lang, "fail"));
+    }
+  };
+}
+
+const botFor = (env) => createBot({ token: env.BOT_TOKEN, store: kvStore(env.USERS), onPhoto: makeOnPhoto(env) });
+
 export default {
   async fetch(request, env) {
-    const bot = createBot({ token: env.BOT_TOKEN, store: kvStore(env.USERS) });
     const url = new URL(request.url);
+    const bot = botFor(env);
+
+    if (request.method === "OPTIONS" && url.pathname.startsWith("/api/")) return new Response(null, { headers: cors(request) });
 
     if (request.method === "POST" && url.pathname === "/telegram") {
-      // Only accept requests that carry the secret we gave Telegram.
-      if (request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) {
-        return new Response("forbidden", { status: 403 });
-      }
+      if (request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) return new Response("forbidden", { status: 403 });
       const update = await request.json().catch(() => null);
-      if (update) {
-        try { await bot.handleUpdate(update); }
-        catch (e) { console.error("update failed:", e.message); }
-      }
+      if (update) { try { await bot.handleUpdate(update); } catch (e) { console.error("update failed:", e.message); } }
       return new Response("ok");
+    }
+
+    try {
+      if (request.method === "GET" && url.pathname === "/api/plan") return await apiPlan(request);
+      if (request.method === "POST" && url.pathname === "/api/detect") return await apiDetect(request, env);
+      if (request.method === "POST" && url.pathname === "/api/apply") return await apiApply(request, env, bot);
+    } catch (e) {
+      console.error(url.pathname, e.message);
+      return json(request, { error: "failed" }, 500);
     }
 
     return new Response("SuvHosil bot is running.", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
   },
 
-  // Runs every 10 minutes from 06:00 to 06:50 Tashkent time; each run sends
-  // up to 30 plans, so farmers who weren't reached yet get theirs in the next run.
+  // Runs every 10 minutes from 06:00 to 06:50 Tashkent time; each run sends up to 30 plans.
   async scheduled(event, env, ctx) {
-    const bot = createBot({ token: env.BOT_TOKEN, store: kvStore(env.USERS) });
-    ctx.waitUntil(bot.dailySend(30).then((n) => console.log("daily plans sent:", n)));
+    ctx.waitUntil(botFor(env).dailySend(30).then((n) => console.log("daily plans sent:", n)));
   },
 };

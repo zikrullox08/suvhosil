@@ -279,6 +279,35 @@ input[type=range]{width:100%;accent-color:var(--turq)}
 .wx-sum svg{width:22px;height:22px;flex:none;margin-top:2px}
 @media (max-width:900px){ .wx-days{grid-template-columns:1fr} .wxd{grid-template-columns:auto auto 1fr auto;align-items:center;gap:6px 14px} .wxd .meta{grid-column:1/-1} .wxd .tip{grid-column:1/-1} .wxd .st{justify-self:end} }
 
+/* live bot message in the hero */
+.live-cap{display:flex;align-items:center;gap:8px;font:600 .72rem/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--hero-accent);margin:0 0 12px}
+.live-cap::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--hero-accent);animation:blink 2s infinite;flex:none}
+.live-msg{white-space:pre-wrap;font-size:.8rem;line-height:1.5;max-width:100%;animation:none}
+.bubble-btn{display:block;text-align:center;text-decoration:none;font-size:.82rem;font-weight:600;color:var(--turq);background:var(--bubble);border-radius:12px;padding:10px;margin-top:2px}
+.bubble-btn:hover{text-decoration:underline}
+.live-ctrls{display:flex;gap:10px;margin-top:14px}
+.live-ctrls label{flex:1;display:grid;gap:4px;font-size:.72rem;color:var(--hero-muted);min-width:0}
+.live-ctrls select{background:rgba(255,255,255,.06);color:var(--hero-ink);border-color:var(--hero-line);padding:8px 10px;font-size:.85rem}
+.live-ctrls select option{color:#10261C}
+.hero .chat{min-height:0;max-height:440px;overflow-y:auto}
+/* demo teaser + demo page */
+.demo-teaser{padding-block:40px}
+.demo-card{display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:center;text-decoration:none;color:inherit;border:1px dashed var(--turq);border-radius:var(--r);padding:24px 28px;background:var(--surface)}
+.demo-card:hover{border-style:solid}
+.demo-card .eyebrow{grid-column:1/-1}
+.demo-card p{color:var(--muted);font-size:.95rem}
+.demo-card b{font-family:var(--f-display);color:var(--turq);white-space:nowrap}
+.demo-banner{border:1px dashed var(--amber);background:var(--amber-soft);border-radius:var(--r);padding:16px 18px;margin:18px 0 8px;font-size:.95rem}
+.demo-grid{display:grid;grid-template-columns:360px 1fr;gap:40px;align-items:start;margin-top:26px}
+.demo-grid > *{min-width:0}
+.demo-grid .phone-stage{justify-self:start}
+#demoApp #simulator{padding-top:40px}
+#demoApp .readout{position:relative;left:auto;bottom:auto;margin-top:16px}
+@media (max-width:980px){ .demo-grid{grid-template-columns:1fr} .demo-card{grid-template-columns:1fr} }
+.form-note{font-size:.8rem;color:var(--muted)}
+.form-ok{border:1px solid var(--turq);background:var(--turq-soft);border-radius:12px;padding:14px 16px;font-weight:500}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
 /* teaser on the main page */
 .teaser{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
 .teaser > *{min-width:0}
@@ -486,7 +515,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
       </a>
       <ul>
         <li><a href="#how" data-i18n="nav.how">How it works</a></li>
-        <li><a href="#simulator" data-i18n="nav.sim">Simulator</a></li>
+        <li><a href="#demo" data-i18n="nav.demo">Demo</a></li>
         <li><a href="#weather" data-i18n="nav.wx">Weather</a></li>
         <li><a href="#detector" data-i18n="nav.det">Disease detector</a></li>
         <li><a href="#model" data-i18n="nav.model">Model</a></li>
@@ -502,7 +531,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
         <p class="uzline" data-i18n="hero.sub">Odatga emas, ehtiyojga qarab sugʻoring.</p>
         <p class="lead" data-i18n="hero.lead">Small sensors in your soil, the weather forecast and your crop's needs, turned into one plain message in Uzbek each morning: which field to water, when, and for how long. And when a leaf looks sick, one photo tells you what it is.</p>
         <div class="hero-ctas">
-          <a class="btn btn-primary" href="#simulator"><span data-i18n="hero.cta1">Try the field simulator</span>
+          <a class="btn btn-primary" href="https://t.me/suvhosilbot" target="_blank" rel="noopener"><span data-i18n="hero.cta1">Open the bot in Telegram</span>
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
           <a class="btn btn-ghost" href="#detector" data-i18n="hero.cta2">Check a sick leaf</a>
         </div>
@@ -514,29 +543,22 @@ footer .logo{color:var(--ink);font-size:1.05rem}
       </div>
 
       <div class="phone-stage">
+        <p class="live-cap" data-i18n="live.cap">Live · today's message from the bot</p>
         <div class="phone">
           <div class="screen">
             <div class="chat-top">
               <div class="avatar"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#fff"/><path d="M16 27.2v-8.6" stroke="#157A4F" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#157A4F"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#157A4F"/></svg></div>
-              <div><b>SuvHosil bot</b><small data-i18n="chat.sub">3 fields · 12 sensors online</small></div>
-              <button class="tr-toggle" id="trToggle" type="button" aria-pressed="false">EN</button>
+              <div><b>SuvHosil bot</b><small>@suvhosilbot</small></div>
             </div>
-            <div class="chat" id="chat">
-              <span class="day uzt">Bugun · 06:00</span>
-              <div class="bubble"><span class="uzt">Xayrli tong! Bugungi maslahat:</span><span class="tr" data-tr="t1" hidden></span><time>06:00</time></div>
-              <div class="bubble"><span class="uzt"><span class="tag go">SUV</span><b>2-dala (paxta):</b> ertaga ertalab sugʻoring, taxminan 4 soat.</span><span class="tr" data-tr="t2" hidden></span><time>06:00</time></div>
-              <div class="bubble"><span class="uzt"><span class="tag ok">OK</span><b>1-dala (bugʻdoy):</b> bu hafta sugʻorish shart emas.</span><span class="tr" data-tr="t3" hidden></span><time>06:00</time></div>
-              <div class="bubble"><span class="uzt"><span class="tag ok">OK</span><b>3-dala (bogʻ):</b> namlik 28%. 3 kundan keyin sugʻorish kerak boʻladi.</span><span class="tr" data-tr="t4" hidden></span><time>06:01</time></div>
-              <div class="bubble"><span class="uzt">Shanba kuni 6 mm yomgʻir kutilmoqda.</span><span class="tr" data-tr="t5" hidden></span><time>06:01</time></div>
+            <div class="chat" aria-live="polite">
+              <div class="bubble live-msg" id="liveMsg"></div>
+              <a class="bubble-btn" href="https://t.me/suvhosilbot" target="_blank" rel="noopener" data-i18n="live.btn">Get this every morning in Telegram →</a>
             </div>
           </div>
         </div>
-        <div class="readout" aria-label="Example sensor reading">
-          <span class="live">Sensor D2-04</span><br>
-          depth&nbsp;&nbsp;&nbsp;&nbsp;30 cm<br>
-          moisture <b>23.1% VWC</b><br>
-          soil&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;27.8 °C<br>
-          LoRa&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;−112 dBm · 12 min
+        <div class="live-ctrls">
+          <label><span data-i18n="wx.region">Region</span><select id="liveRegion"></select></label>
+          <label><span data-i18n="wx.crop">Crop</span><select id="liveCrop"></select></label>
         </div>
       </div>
     </div>
@@ -616,66 +638,13 @@ footer .logo{color:var(--ink);font-size:1.05rem}
 
 <svg class="ikat" preserveAspectRatio="none" aria-hidden="true"><rect width="100%" height="30" fill="url(#ikatp)" filter="url(#bleed)"/></svg>
 
-<section id="simulator">
+<section class="demo-teaser" id="demo-teaser">
   <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow" data-i18n="sim.eyebrow">Field simulator</p>
-      <h2 data-i18n="sim.h2">Move the sliders. Read tomorrow's message.</h2>
-      <p class="lead" data-i18n="sim.lead">A simplified version of the advice logic. Change the crop, the soil moisture each sensor reports and the forecast, and watch the farm map and the bot message update.</p>
-    </div>
-    <div class="sim">
-      <div>
-        <div class="panel">
-          <h3 data-i18n="sim.forecast">Forecast · next 3 days</h3>
-          <div class="ctrl">
-            <label for="rain"><span data-i18n="sim.rain">Rain expected</span> <output id="rainOut">0 mm</output></label>
-            <input type="range" id="rain" min="0" max="25" step="1" value="0">
-          </div>
-          <div class="ctrl">
-            <label for="temp"><span data-i18n="sim.temp">Daytime high</span> <output id="tempOut">34 °C</output></label>
-            <input type="range" id="temp" min="18" max="44" step="1" value="34">
-          </div>
-        </div>
-        <div id="fieldCtrls"></div>
-      </div>
-      <div class="sim-out">
-        <div class="map">
-          <svg viewBox="0 0 520 360" role="img" aria-label="Farm map with three fields colored by soil moisture">
-            <defs>
-              <pattern id="rows" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
-                <path d="M0 5h10" stroke="rgba(11,16,40,.14)" stroke-width="1.4"/>
-              </pattern>
-            </defs>
-            <polygon class="plot" id="p0" points="18,24 252,14 260,172 28,180"/>
-            <polygon class="plot" id="p1" points="272,16 502,30 494,174 280,170"/>
-            <polygon class="plot" id="p2" points="28,202 494,196 504,342 18,338"/>
-            <polygon points="18,24 252,14 260,172 28,180" fill="url(#rows)" pointer-events="none"/>
-            <polygon points="272,16 502,30 494,174 280,170" fill="url(#rows)" pointer-events="none"/>
-            <polygon points="28,202 494,196 504,342 18,338" fill="url(#rows)" pointer-events="none"/>
-            <path class="canal" d="M0 190 C 120 184, 260 196, 520 186"/>
-            <path class="canal" d="M266 14 L 268 188"/>
-            <path class="canal-hi" d="M0 190 C 120 184, 260 196, 520 186"/>
-            <path class="canal-hi" d="M266 14 L 268 188"/>
-            <g id="sensors"></g>
-            <text class="lbl" x="40" y="50" id="l0"></text>
-            <text class="pct" x="40" y="88" id="v0"></text>
-            <text class="lbl" x="292" y="56" id="l1"></text>
-            <text class="pct" x="292" y="94" id="v1"></text>
-            <text class="lbl" x="44" y="232" id="l2"></text>
-            <text class="pct" x="44" y="270" id="v2"></text>
-            <text x="470" y="182" font-family="JetBrains Mono, monospace" font-size="10" fill="#0B1028" text-anchor="end" opacity=".7" id="aryq">aryq</text>
-          </svg>
-          <div class="legend"><span data-i18n="sim.dry">dry 12%</span><span class="bar"></span><span data-i18n="sim.wet">saturated 42%</span><span data-i18n="sim.vwc">· soil moisture, VWC</span></div>
-        </div>
-        <div class="msg" aria-live="polite">
-          <div class="bubble">
-            <b>SuvHosil bot</b> · <span class="mono uzt" style="font-size:.75rem">ertaga 06:00</span>
-            <div class="msg-lines" id="msgLines"></div>
-          </div>
-          <p class="note" data-i18n="sim.note">Simplified model for demonstration. Real advice also uses soil type, growth stage, sensor depth and field calibration done with an agronomist.</p>
-        </div>
-      </div>
-    </div>
+    <a class="demo-card" href="#demo">
+      <span class="eyebrow" data-i18n="demo.tEyebrow">Demo</span>
+      <div><h3 data-i18n="demo.tTitle">See how the field sensors will work</h3><p data-i18n="demo.tText">Three example fields: move the soil-moisture sliders and watch the bot's advice change.</p></div>
+      <b data-i18n="demo.tGo">Open the demo →</b>
+    </a>
   </div>
 </section>
 
@@ -863,7 +832,12 @@ footer .logo{color:var(--ink);font-size:1.05rem}
           <div class="field"><label for="crop" data-i18n="pil.crop">Main crop</label><select id="crop"></select></div>
           <div class="field"><label for="ha" data-i18n="pil.ha">Hectares</label><input type="number" id="ha" min="0" step="0.5" data-i18n-ph="pil.phha" placeholder="e.g. 4"></div>
         </div>
-        <button class="btn btn-solid" type="submit" style="justify-self:start" data-i18n="pil.btn">Prepare my pilot request</button>
+        <div class="field"><label for="phone" data-i18n="pil.phone">Phone</label><input type="tel" id="phone" placeholder="+998 90 123 45 67" autocomplete="tel"></div>
+        <div class="hp" aria-hidden="true"><label for="website">Website</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+        <button class="btn btn-solid" type="submit" id="sendBtn" style="justify-self:start" data-i18n="pil.btn">Send my request</button>
+        <p class="form-note" data-i18n="pil.privacy">Your name and phone go only to the SuvHosil team.</p>
+        <p class="doc-msg" id="formMsg" aria-live="polite"></p>
+        <p class="form-ok" id="formOk" hidden></p>
         <div class="result" id="result" hidden>
           <strong data-i18n="pil.ready">Your request is ready to send</strong>
           <pre id="resultText"></pre>
@@ -881,6 +855,126 @@ footer .logo{color:var(--ink);font-size:1.05rem}
     <span data-i18n="foot"><i>SuvHosil</i> joins two Uzbek words: <i>suv</i>, water, and <i>hosil</i>, harvest. Less water wasted, a healthier crop.</span>
   </div>
 </footer>
+</div>
+
+<!-- ===== DEMO: separate page, shown at #demo ===== -->
+<div class="app" id="demoApp" hidden>
+  <header class="app-top">
+    <div class="wrap app-top-in">
+      <a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></svg><span>suv<span class="lm-h">hosil</span></span></a>
+      <span class="app-name" data-i18n="demo.appname">Demo</span>
+      <div class="langs" role="group" aria-label="Language / Til / Язык">
+        <button type="button" data-lang="uz" lang="uz">Oʻzbekcha</button>
+        <button type="button" data-lang="uzc" lang="uz-Cyrl">Ўзбекча</button>
+        <button type="button" data-lang="ru" lang="ru">Русский</button>
+        <button type="button" data-lang="en" lang="en">English</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap app-main" style="padding-bottom:0">
+    <a class="back" href="#home" data-i18n="det.back">← Back to the main page</a>
+    <p class="eyebrow" style="margin-top:22px" data-i18n="demo.eyebrow">Demo · how it will work</p>
+    <h1 data-i18n="demo.h1">This is a demo. The fields and sensors here are examples.</h1>
+    <p class="demo-banner" data-i18n="demo.lead">Real SuvHosil field sensors start with the spring 2027 pilot. Until then, this page shows how they will turn soil moisture into the morning message. Everything on the main site is live: the bot, the weather calendar and the disease detector.</p>
+    <div class="demo-grid">
+      <div class="phone-stage">
+        <p class="live-cap" style="color:var(--amber)" data-i18n="demo.chatCap">Example · a morning message with field sensors</p>
+        <div class="phone">
+          <div class="screen">
+            <div class="chat-top">
+              <div class="avatar"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#fff"/><path d="M16 27.2v-8.6" stroke="#157A4F" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#157A4F"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#157A4F"/></svg></div>
+              <div><b>SuvHosil bot</b><small data-i18n="chat.sub">3 fields · 12 sensors online</small></div>
+              <button class="tr-toggle" id="trToggle" type="button" aria-pressed="false">EN</button>
+            </div>
+            <div class="chat" id="chat">
+              <span class="day uzt">Bugun · 06:00</span>
+              <div class="bubble"><span class="uzt">Xayrli tong! Bugungi maslahat:</span><span class="tr" data-tr="t1" hidden></span><time>06:00</time></div>
+              <div class="bubble"><span class="uzt"><span class="tag go">SUV</span><b>2-dala (paxta):</b> ertaga ertalab sugʻoring, taxminan 4 soat.</span><span class="tr" data-tr="t2" hidden></span><time>06:00</time></div>
+              <div class="bubble"><span class="uzt"><span class="tag ok">OK</span><b>1-dala (bugʻdoy):</b> bu hafta sugʻorish shart emas.</span><span class="tr" data-tr="t3" hidden></span><time>06:00</time></div>
+              <div class="bubble"><span class="uzt"><span class="tag ok">OK</span><b>3-dala (bogʻ):</b> namlik 28%. 3 kundan keyin sugʻorish kerak boʻladi.</span><span class="tr" data-tr="t4" hidden></span><time>06:01</time></div>
+              <div class="bubble"><span class="uzt">Shanba kuni 6 mm yomgʻir kutilmoqda.</span><span class="tr" data-tr="t5" hidden></span><time>06:01</time></div>
+            </div>
+          </div>
+        </div>
+        <div class="readout" aria-label="Example sensor reading">
+          <span class="live">Sensor D2-04</span><br>
+          depth&nbsp;&nbsp;&nbsp;&nbsp;30 cm<br>
+          moisture <b>23.1% VWC</b><br>
+          soil&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;27.8 °C<br>
+          LoRa&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;−112 dBm · 12 min
+        </div>
+      </div>
+
+      <div>
+        <h3 data-i18n="demo.howH">What the sensors add</h3>
+        <p class="lead" style="margin-top:10px" data-i18n="demo.howP">Today the bot estimates watering from the weather alone. With sensors in the soil it knows the real moisture in each part of the field, so the advice is field-by-field and much more exact.</p>
+      </div>
+    </div>
+  </main>
+<section id="simulator">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="sim.eyebrow">Field simulator</p>
+      <h2 data-i18n="sim.h2">Move the sliders. Read tomorrow's message.</h2>
+      <p class="lead" data-i18n="sim.lead">A simplified version of the advice logic. Change the crop, the soil moisture each sensor reports and the forecast, and watch the farm map and the bot message update.</p>
+    </div>
+    <div class="sim">
+      <div>
+        <div class="panel">
+          <h3 data-i18n="sim.forecast">Forecast · next 3 days</h3>
+          <div class="ctrl">
+            <label for="rain"><span data-i18n="sim.rain">Rain expected</span> <output id="rainOut">0 mm</output></label>
+            <input type="range" id="rain" min="0" max="25" step="1" value="0">
+          </div>
+          <div class="ctrl">
+            <label for="temp"><span data-i18n="sim.temp">Daytime high</span> <output id="tempOut">34 °C</output></label>
+            <input type="range" id="temp" min="18" max="44" step="1" value="34">
+          </div>
+        </div>
+        <div id="fieldCtrls"></div>
+      </div>
+      <div class="sim-out">
+        <div class="map">
+          <svg viewBox="0 0 520 360" role="img" aria-label="Farm map with three fields colored by soil moisture">
+            <defs>
+              <pattern id="rows" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+                <path d="M0 5h10" stroke="rgba(11,16,40,.14)" stroke-width="1.4"/>
+              </pattern>
+            </defs>
+            <polygon class="plot" id="p0" points="18,24 252,14 260,172 28,180"/>
+            <polygon class="plot" id="p1" points="272,16 502,30 494,174 280,170"/>
+            <polygon class="plot" id="p2" points="28,202 494,196 504,342 18,338"/>
+            <polygon points="18,24 252,14 260,172 28,180" fill="url(#rows)" pointer-events="none"/>
+            <polygon points="272,16 502,30 494,174 280,170" fill="url(#rows)" pointer-events="none"/>
+            <polygon points="28,202 494,196 504,342 18,338" fill="url(#rows)" pointer-events="none"/>
+            <path class="canal" d="M0 190 C 120 184, 260 196, 520 186"/>
+            <path class="canal" d="M266 14 L 268 188"/>
+            <path class="canal-hi" d="M0 190 C 120 184, 260 196, 520 186"/>
+            <path class="canal-hi" d="M266 14 L 268 188"/>
+            <g id="sensors"></g>
+            <text class="lbl" x="40" y="50" id="l0"></text>
+            <text class="pct" x="40" y="88" id="v0"></text>
+            <text class="lbl" x="292" y="56" id="l1"></text>
+            <text class="pct" x="292" y="94" id="v1"></text>
+            <text class="lbl" x="44" y="232" id="l2"></text>
+            <text class="pct" x="44" y="270" id="v2"></text>
+            <text x="470" y="182" font-family="JetBrains Mono, monospace" font-size="10" fill="#0B1028" text-anchor="end" opacity=".7" id="aryq">aryq</text>
+          </svg>
+          <div class="legend"><span data-i18n="sim.dry">dry 12%</span><span class="bar"></span><span data-i18n="sim.wet">saturated 42%</span><span data-i18n="sim.vwc">· soil moisture, VWC</span></div>
+        </div>
+        <div class="msg" aria-live="polite">
+          <div class="bubble">
+            <b>SuvHosil bot</b> · <span class="mono uzt" style="font-size:.75rem">ertaga 06:00</span>
+            <div class="msg-lines" id="msgLines"></div>
+          </div>
+          <p class="note" data-i18n="sim.note">Simplified model for demonstration. Real advice also uses soil type, growth stage, sensor depth and field calibration done with an agronomist.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
 </div>
 
 <!-- ===== DISEASE DETECTOR: separate page, shown at #detector ===== -->
@@ -948,12 +1042,19 @@ footer .logo{color:var(--ink);font-size:1.05rem}
 "use strict";
 /* ================= TRANSLATIONS ================= */
 var RU = {
-"nav.how":"Как это работает","nav.sim":"Симулятор","nav.det":"Болезни растений","nav.model":"Модель","nav.season":"План сезона","nav.pilot":"Стать пилотом",
+"nav.how":"Как это работает","nav.demo":"Демо",
+"live.cap":"Онлайн · сегодняшнее сообщение бота","live.btn":"Получать это каждое утро в Telegram →",
+"demo.tEyebrow":"Демо","demo.tTitle":"Посмотрите, как будут работать датчики в поле","demo.tText":"Три примерных поля: двигайте ползунки влажности почвы и смотрите, как меняется совет бота.","demo.tGo":"Открыть демо →",
+"demo.appname":"Демо","demo.eyebrow":"Демо · как это будет работать","demo.h1":"Это демо. Поля и датчики здесь условные.",
+"demo.lead":"Настоящие датчики SuvHosil появятся в пилоте весной 2027 года. А пока эта страница показывает, как они будут превращать влажность почвы в утреннее сообщение. Всё на главном сайте работает по-настоящему: бот, календарь погоды и детектор болезней.",
+"demo.chatCap":"Пример · утреннее сообщение с датчиками в поле","demo.howH":"Что дают датчики","demo.howP":"Сейчас бот оценивает полив только по погоде. С датчиками в почве он знает реальную влажность в каждой части поля, поэтому совет точнее и для каждого поля свой.",
+"pil.phone":"Телефон","pil.privacy":"Имя и телефон видит только команда SuvHosil.",
+"nav.sim":"Симулятор","nav.det":"Болезни растений","nav.model":"Модель","nav.season":"План сезона","nav.pilot":"Стать пилотом",
 "hero.eyebrow":"Умный полив · Определение болезней · Узбекистан",
 "hero.h1":"Поливайте по <em>потребности</em>, а не по привычке.",
 "hero.sub":"Odatga emas, ehtiyojga qarab sugʻoring.",
 "hero.lead":"Небольшие датчики в почве, прогноз погоды и потребности вашей культуры каждое утро превращаются в одно простое сообщение на узбекском: какое поле поливать, когда и сколько. А если лист выглядит больным, одно фото подскажет, что с ним.",
-"hero.cta1":"Попробовать симулятор","hero.cta2":"Проверить больной лист",
+"hero.cta1":"Открыть бота в Telegram","hero.cta2":"Проверить больной лист",
 "hero.f1":"Не нужно покупать оборудование","hero.f2":"Оплата за гектар за сезон","hero.f3":"Радио LoRa там, где слабая связь",
 "chat.sub":"3 поля · 12 датчиков онлайн",
 "prob.eyebrow":"Проблема","prob.h2":"Фермер платит за воду дважды.",
@@ -1014,16 +1115,23 @@ var RU = {
 "pil.n1h":"Агроном","pil.n1p":"В команде или как советник. Человек, который знает культуры, почву и тех, кто их выращивает, и хочет сэкономить воду.",
 "pil.n2h":"Одно хозяйство или сад","pil.n2p":"Готовое бесплатно испытать SuvHosil на 2–5 гектарах в течение полного сезона, с контрольным полем рядом.",
 "pil.iam":"Я","pil.r1":"Хозяйство или сад","pil.r2":"Агроном","pil.r3":"Кластер или программа","pil.name":"Имя","pil.region":"Регион","pil.crop":"Основная культура","pil.ha":"Гектары",
-"pil.phname":"например, Акмал Каримов","pil.phha":"например, 4","pil.btn":"Подготовить заявку","pil.ready":"Заявка готова к отправке","pil.copy":"Скопировать текст",
+"pil.phname":"например, Акмал Каримов","pil.phha":"например, 4","pil.btn":"Отправить заявку","pil.ready":"Заявка готова к отправке","pil.copy":"Скопировать текст",
 "foot":"<i>SuvHosil</i> соединяет два узбекских слова: <i>suv</i> — вода и <i>hosil</i> — урожай. Меньше потерь воды, здоровее урожай."
 };
 var UZ = {
-"nav.how":"Qanday ishlaydi","nav.sim":"Simulyator","nav.det":"Kasallikni aniqlash","nav.model":"Model","nav.season":"Mavsum rejasi","nav.pilot":"Pilotga qoʻshiling",
+"nav.how":"Qanday ishlaydi","nav.demo":"Namoyish",
+"live.cap":"Jonli · botning bugungi xabari","live.btn":"Buni har kuni ertalab Telegramda oling →",
+"demo.tEyebrow":"Namoyish","demo.tTitle":"Daladagi sensorlar qanday ishlashini koʻring","demo.tText":"Uchta namuna dala: tuproq namligi slayderlarini suring va bot maslahati qanday oʻzgarishini koʻring.","demo.tGo":"Namoyishni ochish →",
+"demo.appname":"Namoyish","demo.eyebrow":"Namoyish · qanday ishlaydi","demo.h1":"Bu namoyish. Bu yerdagi dalalar va sensorlar namuna.",
+"demo.lead":"Haqiqiy SuvHosil sensorlari 2027-yil bahorgi pilotda ishga tushadi. Ungacha bu sahifa ular tuproq namligini ertalabki xabarga qanday aylantirishini koʻrsatadi. Asosiy saytdagi hamma narsa haqiqiy: bot, ob-havo taqvimi va kasallik detektori.",
+"demo.chatCap":"Namuna · dalada sensorlar boʻlgandagi ertalabki xabar","demo.howH":"Sensorlar nima beradi","demo.howP":"Hozir bot sugʻorishni faqat ob-havoga qarab hisoblaydi. Tuproqda sensorlar boʻlsa, u dalaning har bir qismidagi haqiqiy namlikni biladi, shuning uchun maslahat har bir dala uchun aniqroq boʻladi.",
+"pil.phone":"Telefon","pil.privacy":"Ismingiz va telefoningizni faqat SuvHosil jamoasi koʻradi.",
+"nav.sim":"Simulyator","nav.det":"Kasallikni aniqlash","nav.model":"Model","nav.season":"Mavsum rejasi","nav.pilot":"Pilotga qoʻshiling",
 "hero.eyebrow":"Aqlli sugʻorish · Kasallikni aniqlash · Oʻzbekiston",
 "hero.h1":"Odatga emas, <em>ehtiyojga</em> qarab sugʻoring.",
 "hero.sub":"",
 "hero.lead":"Tuprogʻingizdagi kichik sensorlar, ob-havo prognozi va ekiningiz ehtiyoji har kuni ertalab bitta oddiy xabarga aylanadi: qaysi dalani, qachon va qancha vaqt sugʻorish kerak. Barg kasal koʻrinsa, bitta surat uning nima ekanini aytib beradi.",
-"hero.cta1":"Simulyatorni sinab koʻring","hero.cta2":"Kasal bargni tekshiring",
+"hero.cta1":"Botni Telegramda ochish","hero.cta2":"Kasal bargni tekshiring",
 "hero.f1":"Uskuna sotib olish shart emas","hero.f2":"Har gektar, har mavsum uchun toʻlov","hero.f3":"Aloqa zaif joyda LoRa radiosi",
 "chat.sub":"3 ta dala · 12 ta sensor ulangan",
 "prob.eyebrow":"Muammo","prob.h2":"Fermer suv uchun ikki marta toʻlaydi.",
@@ -1084,7 +1192,7 @@ var UZ = {
 "pil.n1h":"Agronom","pil.n1p":"Jamoada yoki maslahatchi sifatida. Ekin, tuproq va dehqonlarni yaxshi biladigan, suv tejalishini koʻrishni istaydigan inson.",
 "pil.n2h":"Bitta xoʻjalik yoki bogʻ","pil.n2p":"SuvHosilni 2–5 gektarda bir toʻliq mavsum davomida bepul sinab koʻrishga va yonida nazorat dalasini qoldirishga tayyor.",
 "pil.iam":"Men","pil.r1":"Xoʻjalik yoki bogʻ egasiman","pil.r2":"Agronomman","pil.r3":"Klaster yoki dastur vakiliman","pil.name":"Ism","pil.region":"Viloyat","pil.crop":"Asosiy ekin","pil.ha":"Gektar",
-"pil.phname":"masalan, Akmal Karimov","pil.phha":"masalan, 4","pil.btn":"Pilot arizamni tayyorlash","pil.ready":"Arizangiz yuborishga tayyor","pil.copy":"Matnni nusxalash",
+"pil.phname":"masalan, Akmal Karimov","pil.phha":"masalan, 4","pil.btn":"Arizani yuborish","pil.ready":"Arizangiz yuborishga tayyor","pil.copy":"Matnni nusxalash",
 "foot":"<i>SuvHosil</i>: suvni tejang, hosilni asrang."
 };
 
@@ -1148,7 +1256,7 @@ var DYN = {
 /* ---------- Uzbek Latin → Cyrillic ---------- */
 var MAP={a:"а",b:"б",c:"с",d:"д",e:"е",f:"ф",g:"г",h:"ҳ",i:"и",j:"ж",k:"к",l:"л",m:"м",n:"н",o:"о",p:"п",q:"қ",r:"р",s:"с",t:"т",u:"у",v:"в",x:"х",y:"й",z:"з",w:"в"};
 var AP="ʻ'‘`";
-var PROT=/(&[#a-zA-Z0-9]+;|LoRa|VWC|kWh|FAO|AQUASTAT|GIZ|JPG|PNG|WebP|Claude|Ctrl\+C|dBm)/;
+var PROT=/(&[#a-zA-Z0-9]+;|LoRa|VWC|kWh|FAO|AQUASTAT|GIZ|JPG|PNG|WebP|Claude|Ctrl\+C|dBm|@?suvhosilbot)/;
 function cyrPlain(s){
   var out="";
   for(var i=0;i<s.length;i++){
@@ -1214,7 +1322,7 @@ function applyStatic(){
 function setLang(l){
   LANG=l;
   try{ localStorage.setItem("suvhosil-lang", l); }catch(e){}
-  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); refreshFormText(); wxFill(); renderWx();
+  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive();
 }
 
 /* ---------- chat toggle ---------- */
@@ -1351,6 +1459,34 @@ function placeNow(){
 }
 window.addEventListener("resize",placeNow);
 
+/* ================= LIVE API (Cloudflare worker) ================= */
+var API="https://suvhosil-bot.suvhosil.workers.dev";
+var LIVEDYN={
+  loading:{en:"Loading today's message…",ru:"Загружаем сегодняшнее сообщение…",uz:"Bugungi xabar yuklanmoqda…"},
+  err:{en:"Couldn't load the live message right now. Open the bot in Telegram to get it.",ru:"Не удалось загрузить сообщение. Откройте бота в Telegram, чтобы получить его.",uz:"Jonli xabarni hozir yuklab boʻlmadi. Uni olish uchun botni Telegramda oching."},
+  sending:{en:"Sending…",ru:"Отправляем…",uz:"Yuborilmoqda…"},
+  sent:{en:"Sent! The SuvHosil team will contact you soon.",ru:"Отправлено! Команда SuvHosil скоро с вами свяжется.",uz:"Yuborildi! SuvHosil jamoasi tez orada siz bilan bogʻlanadi."},
+  need:{en:"Please enter your name and phone number.",ru:"Укажите имя и номер телефона.",uz:"Ismingiz va telefon raqamingizni kiriting."},
+  fail:{en:"Couldn't send right now. Please try again in a few minutes.",ru:"Не удалось отправить. Попробуйте ещё раз через несколько минут.",uz:"Hozir yuborib boʻlmadi. Bir necha daqiqadan keyin qayta urinib koʻring."},
+  limit:{en:"Too many requests from this connection today. Please try tomorrow.",ru:"Слишком много заявок с этого подключения сегодня. Попробуйте завтра.",uz:"Bugun bu ulanishdan arizalar juda koʻp. Ertaga urinib koʻring."}
+};
+function LD(k){ var e=LIVEDYN[k], v=e[base()]||e.en; return LANG==="uzc"?toCyr(v):v; }
+var liveRegion=document.getElementById("liveRegion"), liveCrop=document.getElementById("liveCrop"), liveMsg=document.getElementById("liveMsg"), liveSeq=0;
+function liveFill(){
+  var ri=Math.max(0,liveRegion.selectedIndex); fillSelect("liveRegion",D("regions")); liveRegion.selectedIndex=ri;
+  var ci=Math.max(0,liveCrop.selectedIndex); liveCrop.innerHTML=Object.keys(CROPS).map(function(k){ return '<option value="'+k+'">'+cropLabel(k)+'</option>'; }).join(""); liveCrop.selectedIndex=ci;
+}
+function loadLive(){
+  var seq=++liveSeq; liveMsg.textContent=LD("loading");
+  var url=API+"/api/plan?region="+Math.max(0,liveRegion.selectedIndex)+"&crop="+encodeURIComponent(liveCrop.value||"cotton")+"&lang="+LANG;
+  try{
+    fetch(url).then(function(r){ return r.ok?r.json():Promise.reject(r.status); })
+      .then(function(j){ if(seq===liveSeq) liveMsg.textContent=j.text; })
+      .catch(function(){ if(seq===liveSeq) liveMsg.textContent=LD("err"); });
+  }catch(e){ liveMsg.textContent=LD("err"); }
+}
+liveRegion.addEventListener("change",loadLive); liveCrop.addEventListener("change",loadLive);
+
 /* ================= FORM ================= */
 function fillSelect(id,list){
   var sel=document.getElementById(id), idx=Math.max(0,sel.selectedIndex);
@@ -1370,14 +1506,25 @@ function requestText(){
   return "Hello, SuvHosil!\n\nI am "+name+", "+role+" in "+region+".\nMain crop: "+crop+(ha?"\nArea: "+ha+" ha":"")+"\n\nI would like to take part in the spring 2027 pilot.";
 }
 function refreshFormText(){
+  if(formMsgKey) formMsg.textContent=LD(formMsgKey);
+  if(!formOk.hidden) formOk.textContent=LD("sent");
   document.getElementById("copyMsg").textContent=D("copyHint");
   if(formDone) document.getElementById("resultText").textContent=requestText();
 }
+var formMsg=document.getElementById("formMsg"), formOk=document.getElementById("formOk"), sendBtn=document.getElementById("sendBtn"), formMsgKey="";
+function setFormMsg(k,err){ formMsgKey=k; formMsg.textContent=k?LD(k):""; formMsg.className="doc-msg"+(err?" err":""); }
 form.addEventListener("submit",function(e){
-  e.preventDefault(); formDone=true;
-  document.getElementById("resultText").textContent=requestText();
-  document.getElementById("result").hidden=false;
-  document.getElementById("copyMsg").textContent=D("copyHint");
+  e.preventDefault();
+  var name=document.getElementById("fname").value.trim(), phone=document.getElementById("phone").value.trim();
+  if(!name||phone.replace(/\D/g,"").length<7){ setFormMsg("need",true); return; }
+  var body={ role:D("roles")[+form.querySelector("input[name=role]:checked").value], name:name, phone:phone,
+    region:DYN.regions.uz[document.getElementById("region").selectedIndex], crop:DYN.mainCrops.en[document.getElementById("crop").selectedIndex],
+    ha:document.getElementById("ha").value, lang:LANG, website:document.getElementById("website").value };
+  sendBtn.disabled=true; setFormMsg("sending",false);
+  fetch(API+"/api/apply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+    .then(function(r){ if(r.status===429) throw "limit"; if(!r.ok) throw "fail"; return r.json(); })
+    .then(function(){ setFormMsg("",false); formOk.textContent=LD("sent"); formOk.hidden=false; form.querySelectorAll("input,select,button").forEach(function(x){ if(x.id!=="website") x.disabled=true; }); })
+    .catch(function(k){ setFormMsg(k==="limit"?"limit":"fail",true); sendBtn.disabled=false; });
 });
 document.getElementById("copyBtn").addEventListener("click",function(){
   var pre=document.getElementById("resultText"), msg=document.getElementById("copyMsg");
@@ -1423,18 +1570,31 @@ function choose(file){
   photo=file; result=null;
   try{ if(preview.src) URL.revokeObjectURL(preview.src); }catch(e){}
   preview.src=URL.createObjectURL(file); preview.hidden=false; leaf.style.display="none";
-  setMsg(sampleReady?"another":"offline", false); renderDiag();
+  setMsg("another", false); renderDiag();
 }
 photoInput.addEventListener("change",function(){ choose(photoInput.files && photoInput.files[0]); });
 ["dragenter","dragover"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.add("drag"); }); });
 ["dragleave","drop"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.remove("drag"); }); });
 dz.addEventListener("drop",function(e){ var f=e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; choose(f); });
 
+// Makes the photo smaller (max side 1024 px, JPEG) so it uploads fast on mobile data.
+function shrinkImage(file,max){
+  return new Promise(function(resolve,reject){
+    var img=new Image(), url=URL.createObjectURL(file);
+    img.onload=function(){
+      var k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement("canvas");
+      c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg",0.85));
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); reject({code:"image_rejected"}); };
+    img.src=url;
+  });
+}
 var LANGNAME={en:"English",ru:"Russian",uz:"Uzbek in Latin script",uzc:"Uzbek in Cyrillic script"};
 checkBtn.addEventListener("click",async function(){
   if(busy) return;
   if(!photo){ setMsg("errNoPhoto",true); return; }
-  if(!sampleReady){ setMsg("offline",false); return; }
   var cropHint=DCROP_EN[document.getElementById("dcrop").selectedIndex]||"";
   var prompt="You are an experienced agronomist helping farmers in Uzbekistan. Look at the attached photo of a crop"+(cropHint?" (the farmer says it is "+cropHint+")":"")+". Decide whether the plant looks healthy, or shows a disease, pest damage or a nutrient problem.\n"+
     "Reply with only a JSON object of this shape:\n"+
@@ -1444,7 +1604,17 @@ checkBtn.addEventListener("click",async function(){
     "If the photo is blurry or shows no plant, use \"unclear\" or \"not_plant\" and use \"actions\" to explain how to take a better photo.";
   busy=true; checkBtn.disabled=true; thumb.classList.add("busy"); setMsg("checking",false);
   try{
-    var r = await sampleFn.json(prompt,{images:[photo]});
+    var r;
+    if(sampleReady){ r = await sampleFn.json(prompt,{images:[photo]}); }
+    else {
+      var data = await shrinkImage(photo, 1024);
+      var resp = await fetch(API+"/api/detect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:data,crop:cropHint,lang:LANG})});
+      var j = await resp.json().catch(function(){ return {}; });
+      if(resp.status===429) throw {code:"rate_limited"};
+      if(resp.status===400||resp.status===413) throw {code:"image_rejected"};
+      if(!resp.ok||!j.result) throw {code:"upstream_error"};
+      r = j.result;
+    }
     if(!r || typeof r!=="object") throw {code:"invalid_json"};
     result=r; setMsg("",false); renderDiag();
   }catch(e){
@@ -1464,7 +1634,6 @@ checkBtn.addEventListener("click",async function(){
       if(sampleFn){ var lim = await sampleFn.limits().catch(function(){ return null; }); sampleReady = !!(lim && lim.images); }
     }
   }catch(e){ sampleReady=false; }
-  if(!sampleReady && photo) setMsg("offline",false);
 })();
 
 /* ================= WEATHER + WATERING CALENDAR ================= */
@@ -1601,11 +1770,12 @@ setLang(start);
 loadWx();
 
 /* ================= ROUTER: #detector opens the detector as its own page ================= */
-var homeEl=document.getElementById("home"), appEl=document.getElementById("detectorApp");
+var homeEl=document.getElementById("home"), appEl=document.getElementById("detectorApp"), demoEl=document.getElementById("demoApp");
 function route(){
   var h=location.hash.replace("#","");
-  var app = h==="detector";
-  homeEl.hidden = app; appEl.hidden = !app;
+  var app = h==="detector", demo = h==="demo";
+  homeEl.hidden = app||demo; appEl.hidden = !app; demoEl.hidden = !demo;
+  if(demo){ window.scrollTo(0,0); requestAnimationFrame(function(){ window.scrollTo(0,0); }); return; }
   if(app){ window.scrollTo(0,0); requestAnimationFrame(function(){ window.scrollTo(0,0); }); return; }
   placeNow();
   if(h && h!=="home"){ var t=document.getElementById(h); if(t) t.scrollIntoView(); }
