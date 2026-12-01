@@ -1,0 +1,3 @@
+# Bot secrets and farmer data stay on the computer that runs the bot
+bot/.env
+bot/data.json
