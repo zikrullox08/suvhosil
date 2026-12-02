@@ -1230,6 +1230,26 @@ footer .logo{color:var(--ink);font-size:1.05rem}
 (function(){
 "use strict";
 var PAGE = window.SH_PAGE === "demo" ? "demo" : "site";
+
+/* Information sections (the problem, how it works, pricing model, customers, season plan,
+   risks, what comes next) are presentation material: they are shown on the demo page.
+   The website keeps only the working tools. */
+var INFO = ["problem","how","model","who","season","risks","next"];
+(function(){
+  var end = document.querySelector("#demoApp .demo-final");
+  INFO.forEach(function(id){
+    var sec = document.getElementById(id); if(!sec) return;
+    var prev = sec.previousElementSibling;
+    if(prev && prev.classList && prev.classList.contains("ikat")) prev.hidden = true;
+    if(PAGE === "demo") end.parentNode.insertBefore(sec, end);
+    else sec.hidden = true;   // kept hidden (not removed) so the page code that fills them still works
+  });
+  // the website menu shows only the tools (plus one "Demo" link to the presentation)
+  if(PAGE === "site") INFO.forEach(function(id){
+    document.querySelectorAll('#home .nav a[href="#'+id+'"]').forEach(function(a){ a.parentNode.hidden = true; });
+    document.querySelectorAll('#home a[href="#'+id+'"]').forEach(function(a){ a.setAttribute("href","./#"+id); });
+  });
+})();
 /* ================= TRANSLATIONS ================= */
 var RU = {
 "nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды",
@@ -2199,7 +2219,8 @@ function aiDo(a){
     if(a.region!=null){ wx.coords=null; wx.locMsg=false; wxRegion.selectedIndex=a.region; wxFill(); loadWx(); } else { wxFill(); renderWx(); }
   }
   if(g==="diary"&&(a.region!=null||a.crop)){ if(a.region!=null) dy.settings.region=a.region; if(a.crop) dy.settings.crop=a.crop; dySave(); dyFill(); renderDiary(); }
-  if(PAGE==="demo"){ if(g!=="demo") location.href="app.html#"+g; return; }
+  if(PAGE==="demo"){ if(INFO.indexOf(g)>-1){ var t=document.getElementById(g); if(t) t.scrollIntoView(); } else if(g!=="demo") location.href="app.html#"+g; return; }
+  if(INFO.indexOf(g)>-1){ location.href="./#"+g; return; }
   if(g==="demo"){ location.href="./"; return; }
   if(location.hash.replace("#","")===g) route(); else location.hash=g;
   if(window.innerWidth<600) setTimeout(aiClose,900);
@@ -2251,9 +2272,9 @@ function route(){
   var h=location.hash.replace("#","");
   if(PAGE==="demo"){
     // old links like suvhosil/#weather or #detector belong to the website now
-    if(h && h!=="demo" && h!=="home" && h!=="top" && h!=="simulator"){ location.replace("app.html#"+h); return; }
+    if(h && h!=="demo" && h!=="home" && h!=="top" && h!=="simulator" && INFO.indexOf(h)<0){ location.replace("app.html#"+h); return; }
     homeEl.hidden=true; appEl.hidden=true; demoEl.hidden=false;
-    if(h==="simulator"){ var sim=document.getElementById("simulator"); if(sim) sim.scrollIntoView(); }
+    if(h==="simulator"||INFO.indexOf(h)>-1){ var target=document.getElementById(h); if(target) requestAnimationFrame(function(){ target.scrollIntoView(); }); }
     return;
   }
   if(h==="demo"){ location.replace("./"); return; }
