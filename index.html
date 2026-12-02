@@ -81,6 +81,7 @@
 @keyframes introOut{to{opacity:0;visibility:hidden}}
 .intro.out{animation:introOut .35s ease forwards}
 [hidden]{display:none!important}
+section,[id]{scroll-margin-top:80px}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 h1,h2,h3{font-family:var(--f-display);line-height:1.12;text-wrap:balance;margin:0;letter-spacing:-.02em}
@@ -377,6 +378,66 @@ input[type=range]{width:100%;accent-color:var(--turq)}
 .ask-ai::before{content:"✦"}
 @media (max-width:600px){ .ai-fab .ai-lbl{display:none} .ai-fab{padding:8px} .ai-panel{height:calc(100dvh - 24px);bottom:calc(12px + env(safe-area-inset-bottom,0px))} }
 
+/* ---------- TOP BAR ---------- */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:rgba(14,58,43,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(245,185,66,.14);color:#F5F1E4;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:41;background:#0E3A2B}
+.topbar-in{display:flex;align-items:center;gap:16px;min-height:66px;position:relative}
+.topbar .logo{color:#F5F1E4;flex:none}
+.topbar .logo svg{width:30px;height:30px}
+.topbar nav{flex:1;min-width:0}
+.menu{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 22px;list-style:none;margin:0;padding:0;font-size:.92rem}
+.menu a{color:#B7CBBE;text-decoration:none;padding:6px 0;display:inline-block}
+.menu a:hover{color:#F5F1E4}
+.langs.compact{flex:none;border-color:rgba(245,185,66,.22)}
+.langs.compact button{padding:7px 9px;font:700 .74rem/1 var(--f-body);letter-spacing:.04em;color:#B7CBBE}
+.langs.compact button[aria-pressed="true"]{background:#F5B942;color:#10261C}
+.kirish{flex:none;display:flex;align-items:center;gap:8px;background:transparent;border:1px solid transparent;color:#F5F1E4;font:600 .95rem/1 var(--f-body);padding:9px 12px;border-radius:12px;cursor:pointer;max-width:180px}
+.kirish:hover{border-color:rgba(245,185,66,.35)}
+.kirish #kLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-av{width:28px;height:28px;border-radius:50%;background:#F5B942;color:#10261C;display:grid;place-items:center;font:700 .8rem/1 var(--f-display);flex:none;overflow:hidden}
+.k-av img{width:100%;height:100%;object-fit:cover}
+.top-cta{flex:none;padding:10px 16px;font-size:.88rem}
+.menu-btn{display:none;flex:none;width:42px;height:42px;border-radius:12px;border:1px solid rgba(245,185,66,.25);background:transparent;cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:4px}
+.menu-btn span{width:18px;height:2px;background:#F5F1E4;border-radius:2px}
+@media (max-width:1180px){ .menu{gap:4px 14px;font-size:.84rem} }
+@media (max-width:1040px){
+  .menu-btn{display:flex}
+  .topbar nav{flex:0}
+  .topbar .logo{margin-right:auto}
+  .menu{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:0;background:#0E3A2B;border-bottom:1px solid rgba(245,185,66,.2);padding:8px max(16px,env(safe-area-inset-left,0px)) 14px;font-size:1rem}
+  .menu a{display:block;padding:12px 4px;border-bottom:1px solid rgba(245,185,66,.1)}
+  .topbar.open .menu{display:flex}
+}
+@media (max-width:640px){ .top-cta{display:none} .topbar-in{gap:8px} .topbar .logo span{display:none} .kirish{padding:8px} }
+@media (max-width:380px){ .langs.compact button{padding:6px 6px} }
+
+/* ---------- KIRISH (sign in) ---------- */
+.k-modal{position:fixed;inset:0;z-index:70;background:rgba(5,20,14,.62);display:grid;place-items:center;padding:16px;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}}
+.k-card{position:relative;width:min(460px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--surface);color:var(--ink);border-radius:24px;padding:30px 26px 24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6);animation:panelIn .25s ease}
+.k-x{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.2rem;cursor:pointer}
+.k-logo{width:56px;height:56px;border-radius:16px;background:#0E3A2B;display:grid;place-items:center;margin-bottom:14px}
+.k-logo svg{width:34px;height:34px}
+.k-card h2{font-size:1.6rem}
+.k-lead{color:var(--muted);margin-top:8px}
+.k-perks{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px;font-size:.93rem}
+.k-perks li{display:grid;grid-template-columns:22px 1fr;gap:8px}
+.k-perks li::before{content:"✓";color:var(--turq);font-weight:700}
+.tg-box{min-height:52px;display:flex;align-items:center;justify-content:center;padding:6px 0}
+.k-note{font-size:.85rem;color:var(--muted);text-align:center;margin-top:6px}
+.k-note.err{color:var(--amber)}
+.k-user{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.k-user b{display:block;font:700 1.2rem/1.2 var(--f-display)}
+.k-user small{color:var(--muted)}
+.k-av.big{width:54px;height:54px;font-size:1.3rem}
+.k-card h3{font-size:1rem;margin:4px 0 10px}
+.k-sync{font-size:.85rem;color:var(--turq);margin-top:12px}
+.k-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.k-acts .btn{padding:10px 14px;font-size:.88rem}
+
+/* weather: approximate days */
+.wxd.far{opacity:.78}
+
 /* live bot message in the hero */
 .live-cap{display:flex;align-items:center;gap:8px;font:600 .72rem/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--hero-accent);margin:0 0 12px}
 .live-cap::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--hero-accent);animation:blink 2s infinite;flex:none}
@@ -610,25 +671,11 @@ footer .logo{color:var(--ink);font-size:1.05rem}
 <script>try{if(sessionStorage.getItem("suvhosil-intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.getElementById("intro").remove();}catch(e){}</script>
 <div class="bg-ripples" aria-hidden="true"><div class="ripples b1"><i></i><i></i><i></i><i></i><i></i></div><div class="ripples b2"><i></i><i></i><i></i><i></i><i></i></div></div>
 <div id="home">
-<header class="hero">
-  <div class="ripples r1" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="ripples r2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="wrap">
-    <div class="langbar">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
-      <div class="langs" role="group" aria-label="Language / Til / Язык">
-        <button type="button" data-lang="uz" lang="uz">Oʻzbekcha</button>
-        <button type="button" data-lang="uzc" lang="uz-Cyrl">Ўзбекча</button>
-        <button type="button" data-lang="ru" lang="ru">Русский</button>
-        <button type="button" data-lang="en" lang="en">English</button>
-      </div>
-    </div>
-    <nav class="nav" aria-label="Main">
-      <a class="logo" href="#top" id="top">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></svg>
-        <span>suv<span class="lm-h">hosil</span></span>
-      </a>
-      <ul>
+<header class="topbar" id="top">
+  <div class="wrap topbar-in">
+    <a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></svg><span>suv<span class="lm-h">hosil</span></span></a>
+    <nav aria-label="Main">
+      <ul class="menu" id="menu">
         <li><a href="#how" data-i18n="nav.how">How it works</a></li>
         <li><a href="./" data-i18n="nav.demo">Demo</a></li>
         <li><a href="#weather" data-i18n="nav.wx">Weather</a></li>
@@ -636,10 +683,24 @@ footer .logo{color:var(--ink);font-size:1.05rem}
         <li><a href="#detector" data-i18n="nav.det">Disease detector</a></li>
         <li><a href="#model" data-i18n="nav.model">Model</a></li>
         <li><a href="#season" data-i18n="nav.season">Season plan</a></li>
+        <li><a href="#pilot" data-i18n="nav.pilot">Host a pilot</a></li>
       </ul>
-      <a class="btn btn-ghost" href="#pilot" style="padding:11px 18px;font-size:.9rem" data-i18n="nav.pilot">Host a pilot</a>
     </nav>
-
+    <div class="langs compact" role="group" aria-label="Language / Til / Язык">
+      <button type="button" data-lang="uz" lang="uz" title="Oʻzbekcha">UZ</button>
+      <button type="button" data-lang="uzc" lang="uz-Cyrl" title="Ўзбекча">ЎЗ</button>
+      <button type="button" data-lang="ru" lang="ru" title="Русский">RU</button>
+      <button type="button" data-lang="en" lang="en" title="English">EN</button>
+    </div>
+    <button class="kirish" id="kirishBtn" type="button" aria-haspopup="dialog"><span class="k-av" id="kAv" hidden></span><span id="kLabel">Sign in</span></button>
+    <a class="btn btn-primary top-cta" href="https://t.me/suvhosilbot" target="_blank" rel="noopener" data-i18n="k.cta">Open the bot</a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<header class="hero">
+  <div class="ripples r1" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="ripples r2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="wrap">
     <div class="hero-grid">
       <div>
         <p class="eyebrow" data-i18n="hero.eyebrow">Smart irrigation · Disease detection · Uzbekistan</p>
@@ -1217,6 +1278,38 @@ footer .logo{color:var(--ink);font-size:1.05rem}
   </main>
 </div>
 
+<div class="k-modal" id="kModal" role="dialog" aria-modal="true" aria-labelledby="kTitle" hidden>
+  <div class="k-card">
+    <button class="k-x" id="kClose" type="button" aria-label="Close">×</button>
+    <div id="kOutView">
+      <div class="k-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></svg></div>
+      <h2 id="kTitle" data-i18n="k.title">Sign in</h2>
+      <p class="k-lead" data-i18n="k.lead">Sign in with Telegram: the same account as @suvhosilbot. No password needed.</p>
+      <ul class="k-perks">
+        <li data-i18n="k.p1">Your water diary is saved to your account and opens on any phone</li>
+        <li data-i18n="k.p2">Your bot settings (region, crop) are here too</li>
+        <li data-i18n="k.p3">The watering calendar opens with your region and crop</li>
+      </ul>
+      <div class="tg-box" id="tgBox"></div>
+      <p class="k-note" id="kNote" aria-live="polite"></p>
+    </div>
+    <div id="kInView" hidden>
+      <div class="k-user"><span class="k-av big" id="kAv2"></span><div><b id="kName"></b><small data-i18n="k.signedVia">Signed in with Telegram</small></div></div>
+      <h3 data-i18n="k.botH">Your bot settings</h3>
+      <div class="row2">
+        <div class="field"><label for="kRegion" data-i18n="wx.region">Region</label><select id="kRegion"></select></div>
+        <div class="field"><label for="kCrop" data-i18n="wx.crop">Crop</label><select id="kCrop"></select></div>
+      </div>
+      <p class="k-note" id="kSaved" aria-live="polite"></p>
+      <p class="k-sync" id="kSync"></p>
+      <div class="k-acts">
+        <a class="btn btn-solid" href="#diary" id="kToDiary" data-i18n="k.toDiary">My water diary</a>
+        <a class="btn btn-line" href="https://t.me/suvhosilbot" target="_blank" rel="noopener" data-i18n="k.openBot">Open the bot</a>
+        <button class="btn btn-line" id="kLogout" type="button" data-i18n="k.logout">Sign out</button>
+      </div>
+    </div>
+  </div>
+</div>
 <button class="ai-fab" id="aiFab" type="button" aria-expanded="false" aria-controls="aiPanel"><span class="ai-ic"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="i-drop" d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><g class="i-sprout"><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></g></svg></span><span class="ai-lbl" data-i18n="ai.btn">AI agronomist</span></button>
 <div class="ai-panel" id="aiPanel" role="dialog" aria-labelledby="aiTitle" hidden>
   <div class="ai-head"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="i-drop" d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><g class="i-sprout"><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></g></svg><div><b id="aiTitle" data-i18n="ai.title">AI agronomist</b><small data-i18n="ai.sub">Ask about watering, crops or this site</small></div><button class="ai-x" id="aiClose" type="button" aria-label="Close">×</button></div>
@@ -1248,13 +1341,16 @@ var INFO = ["problem","how","model","who","season","risks","next"];
   if(PAGE === "site"){ var dt=document.getElementById("demo-teaser"); if(dt) dt.hidden = true; }
   // the website menu shows only the tools (plus one "Demo" link to the presentation)
   if(PAGE === "site") INFO.forEach(function(id){
-    document.querySelectorAll('#home .nav a[href="#'+id+'"]').forEach(function(a){ a.parentNode.hidden = true; });
+    document.querySelectorAll('#home .menu a[href="#'+id+'"]').forEach(function(a){ a.parentNode.hidden = true; });
     document.querySelectorAll('#home a[href="#'+id+'"]').forEach(function(a){ a.setAttribute("href","./#"+id); });
   });
 })();
 /* ================= TRANSLATIONS ================= */
 var RU = {
 "nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды",
+"k.cta":"Открыть бота","k.title":"Вход","k.lead":"Войдите через Telegram — тот же аккаунт, что и в @suvhosilbot. Пароль не нужен.",
+"k.p1":"Дневник воды сохраняется в аккаунте и открывается на любом телефоне","k.p2":"Здесь же настройки бота (регион, культура)","k.p3":"Календарь полива сразу открывается для вашего региона и культуры",
+"k.signedVia":"Вход через Telegram","k.botH":"Настройки бота","k.toDiary":"Мой дневник воды","k.openBot":"Открыть бота","k.logout":"Выйти",
 "wx.askAi":"Спросить ИИ об этом плане","det.askAi":"Задать ИИ уточняющий вопрос",
 "dy.eyebrow":"Дневник воды","dy.h2":"Сколько воды ушло на поле в этом месяце?",
 "dy.lead":"Записывайте каждый полив. SuvHosil посчитает воду по месяцам и за год, электричество и расходы и сравнит с тем, сколько воды реально было нужно культуре при такой погоде.",
@@ -1341,6 +1437,9 @@ var RU = {
 };
 var UZ = {
 "nav.how":"Qanday ishlaydi","nav.demo":"Namoyish","nav.dy":"Suv kundaligi",
+"k.cta":"Botni ochish","k.title":"Kirish","k.lead":"Telegram orqali kiring — @suvhosilbot bilan bir xil akkaunt. Parol kerak emas.",
+"k.p1":"Suv kundaligingiz akkauntda saqlanadi va istalgan telefonda ochiladi","k.p2":"Bot sozlamalari (viloyat, ekin) ham shu yerda","k.p3":"Sugʻorish taqvimi viloyatingiz va ekiningiz bilan ochiladi",
+"k.signedVia":"Telegram orqali kirgansiz","k.botH":"Bot sozlamalari","k.toDiary":"Suv kundaligim","k.openBot":"Botni ochish","k.logout":"Chiqish",
 "wx.askAi":"Bu reja haqida AI dan soʻrash","det.askAi":"AI ga qoʻshimcha savol berish",
 "dy.eyebrow":"Suv kundaligi","dy.h2":"Bu oy dalangizga qancha suv ketdi?",
 "dy.lead":"Har bir sugʻorishni yozib boring. SuvHosil suvni oy va yil boʻyicha hisoblaydi, elektr va xarajatni chiqaradi hamda shu ob-havoda ekiningizga haqiqatda qancha suv kerak boʻlganini solishtiradi.",
@@ -1552,7 +1651,7 @@ function applyStatic(){
 function setLang(l){
   LANG=l;
   try{ localStorage.setItem("suvhosil-lang", l); }catch(e){}
-  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh();
+  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh(); renderAuth();
 }
 
 /* ---------- chat toggle ---------- */
@@ -1881,7 +1980,8 @@ var WXDYN={
   windy:{en:"Windy: water at dawn or in the evening.",ru:"Ветрено: поливайте на рассвете или вечером.",uz:"Shamol: tong otganda yoki kechqurun sugʻoring."},
   loading:{en:"Loading the forecast…",ru:"Загружаем прогноз…",uz:"Prognoz yuklanmoqda…"},
   live:{en:"Live",ru:"Онлайн",uz:"Jonli"},
-  liveTxt:{en:"Forecast from Open-Meteo, updated at {t}.",ru:"Прогноз Open-Meteo, обновлён в {t}.",uz:"Open-Meteo prognozi, {t} da yangilandi."},
+  liveTxt:{en:"Open-Meteo forecast (ECMWF, DWD and NOAA weather models), updated at {t}. Rain is counted only when it is likely; days 5–7 are approximate.",ru:"Прогноз Open-Meteo (модели ECMWF, DWD и NOAA), обновлён в {t}. Дождь учитывается, только если он вероятен; дни 5–7 приблизительные.",uz:"Open-Meteo prognozi (ECMWF, DWD va NOAA modellari), {t} da yangilandi. Yomgʻir faqat ehtimoli yuqori boʻlsa hisobga olinadi; 5–7-kunlar taxminiy."},
+  far:{en:"approx.",ru:"прибл.",uz:"taxminiy"},
   ex:{en:"Example",ru:"Пример",uz:"Namuna"},
   exTxt:{en:"Example forecast. The live forecast loads on the public website.",ru:"Пример прогноза. Настоящий прогноз загружается на публичном сайте.",uz:"Namuna prognoz. Haqiqiy prognoz ochiq saytda yuklanadi."},
   myLoc:{en:"My location",ru:"Моё местоположение",uz:"Mening joylashuvim"},
@@ -1918,11 +2018,11 @@ function wxIcon(k){
 function wxExample(){
   var t=[],d0=new Date(); d0.setHours(0,0,0,0);
   for(var i=0;i<7;i++){ var d=new Date(d0); d.setDate(d0.getDate()+i); t.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")); }
-  return {time:t,weather_code:[0,1,0,2,61,63,1],temperature_2m_max:[31,33,36,34,29,27,30],temperature_2m_min:[17,18,20,21,18,16,17],precipitation_sum:[0,0,0,0,6,9,0],et0_fao_evapotranspiration:[5.8,6.2,6.9,6.5,4.1,3.4,5.0],wind_speed_10m_max:[12,14,18,27,20,15,11]};
+  return {time:t,weather_code:[0,1,0,2,61,63,1],temperature_2m_max:[31,33,36,34,29,27,30],temperature_2m_min:[17,18,20,21,18,16,17],precipitation_sum:[0,0,0,0,6,9,0],precipitation_probability_max:[5,5,10,20,70,85,15],et0_fao_evapotranspiration:[5.8,6.2,6.9,6.5,4.1,3.4,5.0],wind_speed_10m_max:[12,14,18,27,20,15,11]};
 }
 function loadWx(){
   var c = wx.coords || WXREG[Math.min(Math.max(0,wxRegion.selectedIndex),12)];
-  var url="https://api.open-meteo.com/v1/forecast?latitude="+c[0]+"&longitude="+c[1]+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration,wind_speed_10m_max&timezone=Asia%2FTashkent&forecast_days=7";
+  var url="https://api.open-meteo.com/v1/forecast?latitude="+c[0]+"&longitude="+c[1]+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,et0_fao_evapotranspiration,wind_speed_10m_max&timezone=Asia%2FTashkent&forecast_days=7";
   wx.loading=true; renderWx();
   var done=false;
   function finish(live,data){ if(done) return; done=true; clearTimeout(timer); wx.live=live; wx.data=data; if(live) wx.updated=new Date(); wx.loading=false; renderWx(); }
@@ -1939,11 +2039,14 @@ function wxPlan(){
   var def=last*cp.kc*Math.max(et0(0),2);
   for(var i=0;i<d.time.length;i++){
     var rain=+d.precipitation_sum[i]||0, use=cp.kc*et0(i);
-    def=Math.max(0,def+use-0.8*rain);
+    var prob=d.precipitation_probability_max ? d.precipitation_probability_max[i] : null;
+    // forecast rain is the least certain number: count it by its chance, ignore it below 40%
+    var credit = prob==null ? 0.8*rain : (prob<40 ? 0 : 0.8*rain*Math.min(1,prob/100));
+    def=Math.max(0,def+use-credit);
     var st="skip";
     if(def>=cp.raw){ st="water"; def=0; }
-    else if(rain>=5) st="rain";
-    out.push({st:st,rain:rain,use:use});
+    else if(rain>=5 && (prob==null || prob>=60)) st="rain";
+    out.push({st:st,rain:rain,use:use,prob:prob});
   }
   return out;
 }
@@ -1964,10 +2067,10 @@ function renderWx(){
     if(p.st==="water") waterDays.push(nm); if(p.st==="rain") rainDays.push(nm);
     var tip="";
     if(p.st==="water"){ if(wind>=25) tip=W("windy"); else if(tmax>=30) tip=W("early"); }
-    h+='<div class="wxd '+p.st+'"><div class="head"><div class="dn">'+nm+'</div><div class="dt">'+dd+'</div></div>'+wxIcon(k)+
+    h+='<div class="wxd '+p.st+(i>=4?' far':'')+'"><div class="head"><div class="dn">'+nm+'</div><div class="dt">'+dd+(i>=4?' · '+W("far"):'')+'</div></div>'+wxIcon(k)+
        '<div class="t" title="'+W("wcode")[k]+'">'+tmax+'° <small>'+tmin+'°</small></div>'+
        '<span class="st">'+W(p.st)+'</span>'+
-       '<div class="meta">'+W("rainL")+' '+p.rain.toFixed(1)+' '+W("mm")+' · '+W("evapL")+' '+p.use.toFixed(1)+' '+W("mm")+' · '+W("windL")+' '+wind+' '+W("kmh")+'</div>'+
+       '<div class="meta">'+W("rainL")+' '+p.rain.toFixed(1)+' '+W("mm")+(p.prob!=null&&p.rain>=0.5?' ('+p.prob+'%)':'')+' · '+W("evapL")+' '+p.use.toFixed(1)+' '+W("mm")+' · '+W("windL")+' '+wind+' '+W("kmh")+'</div>'+
        (tip?'<div class="tip">'+tip+'</div>':'')+'</div>';
   });
   box.innerHTML=h;
@@ -2012,7 +2115,7 @@ function DY(k){ var e=DYD[k], v=e[base()]; if(v===undefined) v=e.en; return LANG
 var DYKEY="suvhosil-diary";
 var dy={settings:{area:2,flow:150,power:30,price:1000,region:0,crop:"cotton"},entries:[],example:false};
 try{ var raw=localStorage.getItem(DYKEY); if(raw){ var o=JSON.parse(raw); if(o&&o.settings&&Array.isArray(o.entries)) dy=o; } }catch(e){}
-function dySave(){ try{ localStorage.setItem(DYKEY,JSON.stringify(dy)); }catch(e){} }
+function dySave(){ try{ localStorage.setItem(DYKEY,JSON.stringify(dy)); }catch(e){} if(typeof pushDiary==="function") pushDiary(); }
 var today=new Date(), dyView={y:today.getFullYear(),m:today.getMonth()};
 var dyEl=function(id){ return document.getElementById(id); };
 var DYKC={cotton:1.15,wheat:1.1,veg:1.05,orchard:0.95};
@@ -2245,6 +2348,125 @@ dyEl("aiForm").addEventListener("submit",function(e){ e.preventDefault(); var q=
 document.querySelectorAll("[data-ask]").forEach(function(b){
   b.addEventListener("click",function(){ var k=b.getAttribute("data-ask"); aiOpen(AI(k==="wx"?"askWx":k==="dy"?"askDy":"askDet")); });
 });
+
+/* ================= KIRISH: sign in with Telegram ================= */
+var KD={
+  btn:{en:"Sign in",ru:"Войти",uz:"Kirish"},
+  saved:{en:"Saved. The bot uses these from the next morning plan.",ru:"Сохранено. Бот будет использовать их со следующего утреннего плана.",uz:"Saqlandi. Bot keyingi ertalabki rejadan boshlab shularni ishlatadi."},
+  synced:{en:"Your water diary is saved to your account ✓",ru:"Дневник воды сохранён в аккаунте ✓",uz:"Suv kundaligingiz akkauntda saqlanmoqda ✓"},
+  local:{en:"Your diary is saved to your Telegram account and opens on any phone.",ru:"Дневник сохраняется в вашем Telegram-аккаунте и открывается на любом телефоне.",uz:"Kundalik Telegram akkauntingizda saqlanadi va istalgan telefonda ochiladi."},
+  fail:{en:"Sign-in didn't work. Please try again.",ru:"Не удалось войти. Попробуйте ещё раз.",uz:"Kirib boʻlmadi. Qayta urinib koʻring."},
+  loading:{en:"Loading the Telegram button…",ru:"Загружаем кнопку Telegram…",uz:"Telegram tugmasi yuklanmoqda…"},
+  noWidget:{en:"The Telegram button didn't load. Check the internet connection and try again.",ru:"Кнопка Telegram не загрузилась. Проверьте интернет и попробуйте ещё раз.",uz:"Telegram tugmasi yuklanmadi. Internetni tekshirib, qayta urinib koʻring."},
+  startBot:{en:"Tip: press Start in @suvhosilbot to get the morning watering plans.",ru:"Совет: нажмите Start в @suvhosilbot, чтобы получать утренние планы полива.",uz:"Maslahat: ertalabki sugʻorish rejalarini olish uchun @suvhosilbot da Start bosing."}
+};
+function KT(k){ var e=KD[k], v=e[base()]||e.en; return LANG==="uzc"?toCyr(v):v; }
+var SESS_KEY="suvhosil-session", sess=null, kSettings=null;
+try{ sess=JSON.parse(localStorage.getItem(SESS_KEY)||"null"); }catch(e){ sess=null; }
+var kModal=dyEl("kModal");
+function authHeaders(){ return {"Content-Type":"application/json","Authorization":"Bearer "+(sess&&sess.token)}; }
+function initial(n){ return (String(n||"?").trim().charAt(0)||"?").toUpperCase(); }
+function setAv(el){ el.innerHTML=""; if(sess&&sess.user&&sess.user.photo_url){ var im=document.createElement("img"); im.src=sess.user.photo_url; im.alt=""; el.appendChild(im); } else el.textContent=initial(sess&&sess.user&&sess.user.first_name); }
+function renderAuth(){
+  var lbl=dyEl("kLabel"), av=dyEl("kAv"), inV=dyEl("kInView"), outV=dyEl("kOutView");
+  var note=document.querySelector('[data-i18n="dy.local"]');
+  if(sess&&sess.user){
+    lbl.textContent=sess.user.first_name||"…"; av.hidden=false; setAv(av); setAv(dyEl("kAv2"));
+    dyEl("kName").textContent=(sess.user.first_name||"")+(sess.user.username?" · @"+sess.user.username:"");
+    inV.hidden=false; outV.hidden=true;
+    fillSelect("kRegion",D("regions"));
+    dyEl("kCrop").innerHTML=Object.keys(CROPS).map(function(k){ return '<option value="'+k+'">'+cropLabel(k)+'</option>'; }).join("");
+    if(kSettings){ if(kSettings.region!=null) dyEl("kRegion").selectedIndex=kSettings.region; if(kSettings.crop) dyEl("kCrop").value=kSettings.crop; }
+    dyEl("kSync").textContent=KT("synced");
+    if(note) note.textContent=KT("local");
+  } else {
+    lbl.textContent=KT("btn"); av.hidden=true; inV.hidden=true; outV.hidden=false;
+  }
+}
+function loadWidget(){
+  var box=dyEl("tgBox"); if(box.getAttribute("data-lang")===LANG) return;
+  box.innerHTML=""; box.setAttribute("data-lang",LANG);
+  var n=dyEl("kNote"); n.className="k-note"; n.textContent=KT("loading");
+  var sc=document.createElement("script");
+  sc.async=true; sc.src="https://telegram.org/js/telegram-widget.js?22";
+  sc.setAttribute("data-telegram-login","suvhosilbot"); sc.setAttribute("data-size","large"); sc.setAttribute("data-radius","12");
+  sc.setAttribute("data-onauth","SuvHosilAuth(user)"); sc.setAttribute("data-request-access","write");
+  sc.setAttribute("data-lang", LANG==="ru"?"ru":(isUz()?"uz":"en"));
+  sc.onload=function(){ n.textContent=""; };
+  sc.onerror=function(){ n.className="k-note err"; n.textContent=KT("noWidget"); box.removeAttribute("data-lang"); };
+  box.appendChild(sc);
+}
+function openKirish(){ kModal.hidden=false; renderAuth(); if(!(sess&&sess.user)) loadWidget(); try{ dyEl("kClose").focus(); }catch(e){} }
+function closeKirish(){ kModal.hidden=true; try{ dyEl("kirishBtn").focus(); }catch(e){} }
+dyEl("kirishBtn").addEventListener("click",openKirish);
+dyEl("kClose").addEventListener("click",closeKirish);
+kModal.addEventListener("click",function(e){ if(e.target===kModal) closeKirish(); });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&!kModal.hidden) closeKirish(); });
+dyEl("kToDiary").addEventListener("click",function(){ closeKirish(); });
+// Telegram calls this after the farmer confirms in Telegram
+window.SuvHosilAuth=function(user){
+  var n=dyEl("kNote"); n.className="k-note"; n.textContent="…";
+  fetch(API+"/api/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(user)})
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){
+      sess={token:j.token,user:{id:j.user.id,first_name:j.user.first_name,username:j.user.username,photo_url:j.user.photo_url}};
+      try{ localStorage.setItem(SESS_KEY,JSON.stringify(sess)); }catch(e){}
+      kSettings=j.settings; n.textContent=""; renderAuth(); syncAccount(true);
+    })
+    .catch(function(){ n.className="k-note err"; n.textContent=KT("fail"); });
+};
+function signOut(){ sess=null; kSettings=null; try{ localStorage.removeItem(SESS_KEY); }catch(e){} dyEl("tgBox").removeAttribute("data-lang"); renderAuth(); applyStatic(); renderAuth(); loadWidget(); }
+dyEl("kLogout").addEventListener("click",signOut);
+function saveBotSettings(){
+  var body={settings:{region:dyEl("kRegion").selectedIndex,crop:dyEl("kCrop").value,lang:LANG}};
+  fetch(API+"/api/me",{method:"PUT",headers:authHeaders(),body:JSON.stringify(body)})
+    .then(function(r){ if(r.status===401){ signOut(); throw 0; } return r.json(); })
+    .then(function(j){ kSettings=j.settings; dyEl("kSaved").textContent=KT("saved"); applyMySettings(); })
+    .catch(function(){});
+}
+dyEl("kRegion").addEventListener("change",saveBotSettings); dyEl("kCrop").addEventListener("change",saveBotSettings);
+// the calendar and the live message open with the farmer's own region and crop
+function applyMySettings(){
+  if(!kSettings||kSettings.region==null) return;
+  try{
+    if(!wx.coords){ wxRegion.selectedIndex=kSettings.region; if(kSettings.crop) wxCrop.value=kSettings.crop; wxFill(); if(PAGE==="site") loadWx(); }
+    liveRegion.selectedIndex=kSettings.region; if(kSettings.crop) liveCrop.value=kSettings.crop; liveFill(); loadLive();
+  }catch(e){}
+}
+var pushTimer=null, pulling=false;
+function pushDiary(){
+  if(!(sess&&sess.token)||pulling) return;
+  clearTimeout(pushTimer);
+  pushTimer=setTimeout(function(){
+    fetch(API+"/api/me",{method:"PUT",headers:authHeaders(),body:JSON.stringify({diary:dy})}).then(function(r){ if(r.status===401) signOut(); }).catch(function(){});
+  },1200);
+}
+// After sign-in (and on every visit): merge this phone's diary with the account's, then save.
+function syncAccount(first){
+  if(!(sess&&sess.token)) return;
+  fetch(API+"/api/me",{headers:authHeaders()})
+    .then(function(r){ if(r.status===401){ signOut(); throw 0; } return r.json(); })
+    .then(function(j){
+      kSettings=j.settings||kSettings;
+      var server=j.diary, local=dy;
+      pulling=true;
+      if(server&&Array.isArray(server.entries)&&(server.entries.length||!local.entries.length||local.example)){
+        var seen={}, all=[];
+        server.entries.concat(local.example?[]:local.entries).forEach(function(e){ var k=e.d+"|"+e.h; if(!seen[k]){ seen[k]=1; all.push(e); } });
+        dy={settings:server.settings||local.settings,entries:all,example:!!server.example&&!all.length};
+      }
+      try{ localStorage.setItem(DYKEY,JSON.stringify(dy)); }catch(e){}
+      pulling=false;
+      dyFill(); renderDiary(); renderAuth(); if(first) applyMySettings();
+      if(!(server&&server.entries&&server.entries.length===dy.entries.length)) pushDiary();
+      if(first&&(!kSettings||!kSettings.subscribed)){ dyEl("kSaved").textContent=KT("startBot"); }
+    })
+    .catch(function(){ pulling=false; });
+}
+if(sess&&sess.token) syncAccount(true);
+// phone menu
+dyEl("menuBtn").addEventListener("click",function(){ var t=document.querySelector(".topbar"), o=!t.classList.contains("open"); t.classList.toggle("open",o); dyEl("menuBtn").setAttribute("aria-expanded",o); });
+dyEl("menu").addEventListener("click",function(e){ if(e.target.tagName==="A"){ document.querySelector(".topbar").classList.remove("open"); dyEl("menuBtn").setAttribute("aria-expanded","false"); } });
 
 /* ================= OPENING ANIMATION ================= */
 function introStart(){

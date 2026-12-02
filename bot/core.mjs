@@ -64,6 +64,7 @@ const TX = {
     rainW: "yomgʻir", mm: "mm",
     sumWater: "👉 Sugʻorish kunlari: {d}.", sumNone: "👉 Keyingi 7 kunda sugʻorish shart emas.",
     note: "Hisob ob-havo, bugʻlanish va ekin ehtiyojiga asoslangan.",
+    far: "~ 5–7-kunlar taxminiy, reja har kuni ertalab yangilanadi.",
     btnWatered: "💧 Bugun sugʻordim", btnPlan: "🔄 Yangilash", btnSettings: "⚙️ Sozlamalar",
     watered: "Yozib qoʻydim: bugun sugʻorildi ✅",
     photo: "📷 Surat uchun rahmat! Kasallikni aniqlash tez orada botga qoʻshiladi. Hozircha saytimizga qarang: " + SITE,
@@ -88,6 +89,7 @@ const TX = {
     rainW: "дождь", mm: "мм",
     sumWater: "👉 Поливать: {d}.", sumNone: "👉 В ближайшие 7 дней полив не нужен.",
     note: "Расчёт по прогнозу погоды, испарению и потребностям культуры.",
+    far: "~ дни 5–7 приблизительные, план обновляется каждое утро.",
     btnWatered: "💧 Полил сегодня", btnPlan: "🔄 Обновить", btnSettings: "⚙️ Настройки",
     watered: "Записал: сегодня был полив ✅",
     photo: "📷 Спасибо за фото! Определение болезней скоро появится в боте. Пока загляните на наш сайт: " + SITE,
@@ -112,6 +114,7 @@ const TX = {
     rainW: "rain", mm: "mm",
     sumWater: "👉 Water on: {d}.", sumNone: "👉 No watering needed in the next 7 days.",
     note: "Based on the weather forecast, evaporation and your crop's needs.",
+    far: "~ days 5–7 are approximate; the plan is updated every morning.",
     btnWatered: "💧 I watered today", btnPlan: "🔄 Refresh", btnSettings: "⚙️ Settings",
     watered: "Noted: watered today ✅",
     photo: "📷 Thanks for the photo! Disease detection is coming to the bot soon. Meanwhile, see our website: " + SITE,
@@ -144,10 +147,18 @@ function daysSince(iso) { if (!iso) return 3; return Math.max(0, Math.round((Dat
 /* ---------------- weather + watering plan ---------------- */
 export async function forecast(c) {
   const url = "https://api.open-meteo.com/v1/forecast?latitude=" + c[0] + "&longitude=" + c[1] +
-    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration,wind_speed_10m_max&timezone=Asia%2FTashkent&forecast_days=7";
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,et0_fao_evapotranspiration,wind_speed_10m_max&timezone=Asia%2FTashkent&forecast_days=7";
   const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
   if (!r.ok) throw new Error("weather " + r.status);
   return (await r.json()).daily;
+}
+
+// Rain the plan can count on. Forecast rain is the least certain number, so it is
+// discounted by its probability and ignored when the chance is below 40%.
+export function rainCredit(rain, prob) {
+  if (prob == null || isNaN(prob)) return 0.8 * rain;
+  if (prob < 40) return 0;
+  return 0.8 * rain * Math.min(1, prob / 100);
 }
 
 export function planText(u, d) {
@@ -156,21 +167,22 @@ export function planText(u, d) {
   const lines = [], waterDays = [];
   for (let i = 0; i < d.time.length; i++) {
     const rain = +d.precipitation_sum[i] || 0, et0 = +d.et0_fao_evapotranspiration[i] || 0;
-    def = Math.max(0, def + crop.kc * et0 - 0.8 * rain);
+    const prob = d.precipitation_probability_max ? d.precipitation_probability_max[i] : null;
+    def = Math.max(0, def + crop.kc * et0 - rainCredit(rain, prob));
     let st = "skip";
-    if (def >= crop.raw) { st = "water"; def = 0; } else if (rain >= 5) st = "rain";
+    if (def >= crop.raw) { st = "water"; def = 0; } else if (rain >= 5 && (prob == null || prob >= 60)) st = "rain";
     const dt = new Date(d.time[i] + "T00:00:00Z");
     const name = i === 0 ? t(lang, "today") : t(lang, "days")[(dt.getUTCDay() + 6) % 7];
     const tmax = Math.round(d.temperature_2m_max[i]), tmin = Math.round(d.temperature_2m_min[i]), wind = d.wind_speed_10m_max[i] || 0;
     let status = t(lang, st);
     if (st === "water") { waterDays.push(name); status += wind >= 25 ? t(lang, "windy") : (tmax >= 30 ? t(lang, "early") : ""); }
     lines.push(name + " " + d.time[i].slice(8, 10) + "." + d.time[i].slice(5, 7) + ": " + tmax + "°/" + tmin + "°, " +
-      t(lang, "rainW") + " " + rain.toFixed(1) + " " + t(lang, "mm") + " — " + status);
+      t(lang, "rainW") + " " + rain.toFixed(1) + " " + t(lang, "mm") + (prob != null && rain >= 0.5 ? " (" + prob + "%)" : "") + " — " + status + (i >= 4 ? " ~" : ""));
   }
   return t(lang, "head").replace("{r}", nameOf(region, lang)).replace("{c}", nameOf(crop, lang)) + "\n\n" +
     lines.join("\n") + "\n\n" +
     (waterDays.length ? t(lang, "sumWater").replace("{d}", waterDays.join(", ")) : t(lang, "sumNone")) + "\n" +
-    t(lang, "note");
+    t(lang, "note") + "\n" + t(lang, "far");
 }
 
 /* ---------------- the bot ---------------- */

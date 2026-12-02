@@ -3,14 +3,17 @@
 //  • /api/plan      today's real bot message for the website (GET ?region=&crop=&lang=)
 //  • /api/detect    crop disease detection from a photo (POST JSON {image, crop, lang})
 //  • /api/chat      AI agronomist for the website (POST JSON {messages, lang, context})
+//  • /api/auth      "Kirish": Telegram login → session token (POST widget data)
+//  • /api/me        the signed-in farmer: bot settings + water diary (GET, PUT)
 //  • /api/apply     pilot applications from the website, forwarded to the owner's Telegram
 //  • cron           daily watering plans around 06:00 Tashkent time
-// Secrets (wrangler secret put): BOT_TOKEN, WEBHOOK_SECRET, ADMIN_CHAT_ID.
+// Secrets (wrangler secret put): BOT_TOKEN, WEBHOOK_SECRET, ADMIN_CHAT_ID, SESSION_SECRET.
 // Bindings: USERS (KV), AI (Workers AI).
 
 import { createBot, planText, forecast, tashkentDate, REGIONS, CROPS } from "./core.mjs";
 import { detectPrompt, parseDetect, detectionText, dt } from "./detect.mjs";
 import { chat } from "./chat.mjs";
+import { checkTelegram, makeSession, readSession } from "./auth.mjs";
 
 const MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";      // reads the photo
 const TRANSLATOR = "@cf/mistralai/mistral-small-3.1-24b-instruct";             // translates the answer
@@ -44,8 +47,8 @@ function cors(request) {
   const o = request.headers.get("Origin");
   return {
     "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(o) ? o : ALLOWED_ORIGINS[0],
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Vary": "Origin",
   };
 }
@@ -128,6 +131,53 @@ async function apiChat(request, env) {
   catch (e) { console.error("chat:", e.message); return json(request, { error: "failed" }, 502); }
 }
 
+/* ---------------- Kirish (Telegram login) ---------------- */
+async function apiAuth(request, env) {
+  const data = await request.json().catch(() => null);
+  const user = await checkTelegram(data, env.BOT_TOKEN);
+  if (!user) return json(request, { error: "bad_login" }, 401);
+  const settings = await env.USERS.get("u:" + user.id, "json");
+  return json(request, { token: await makeSession(user, env.SESSION_SECRET), user, settings: publicSettings(settings) });
+}
+const publicSettings = (u) => (u ? { lang: u.lang, region: u.region, crop: u.crop, subscribed: !!u.subscribed } : null);
+
+function cleanDiary(d) {
+  if (!d || typeof d !== "object" || !Array.isArray(d.entries) || !d.settings) return null;
+  const num = (v, lo, hi, def) => { v = Number(v); return isFinite(v) && v >= lo && v <= hi ? v : def; };
+  const st = d.settings;
+  return {
+    settings: { area: num(st.area, 0, 100000, 2), flow: num(st.flow, 0, 100000, 150), power: num(st.power, 0, 10000, 30), price: num(st.price, 0, 1e6, 1000),
+      region: num(st.region, 0, REGIONS.length - 1, 0) | 0, crop: CROPS[st.crop] ? st.crop : "cotton" },
+    entries: d.entries.filter((e) => e && /^\d{4}-\d{2}-\d{2}$/.test(e.d)).slice(0, 3000).map((e) => ({ d: e.d, h: num(e.h, 0, 24, 0) })),
+    example: !!d.example,
+  };
+}
+
+async function apiMe(request, env) {
+  const me = await readSession(request, env.SESSION_SECRET);
+  if (!me) return json(request, { error: "signed_out" }, 401);
+  if (request.method === "GET") {
+    const [u, diary] = await Promise.all([env.USERS.get("u:" + me.id, "json"), env.USERS.get("d:" + me.id, "json")]);
+    return json(request, { user: { id: me.id, first_name: me.n }, settings: publicSettings(u), diary });
+  }
+  const b = await request.json().catch(() => null);
+  if (!b) return json(request, { error: "bad" }, 400);
+  if (b.diary !== undefined) {
+    const d = cleanDiary(b.diary);
+    if (!d) return json(request, { error: "bad_diary" }, 400);
+    await env.USERS.put("d:" + me.id, JSON.stringify(d));
+  }
+  if (b.settings) {
+    const u = (await env.USERS.get("u:" + me.id, "json")) || { lang: null, region: null, crop: null, lastWatered: null, subscribed: false, lastSent: null };
+    if (Number.isInteger(b.settings.region) && b.settings.region >= 0 && b.settings.region < REGIONS.length) u.region = b.settings.region;
+    if (CROPS[b.settings.crop]) u.crop = b.settings.crop;
+    if (LANGS.includes(b.settings.lang)) u.lang = b.settings.lang;
+    await env.USERS.put("u:" + me.id, JSON.stringify(u));
+    return json(request, { ok: true, settings: publicSettings(u) });
+  }
+  return json(request, { ok: true });
+}
+
 async function apiApply(request, env, bot) {
   const b = await request.json().catch(() => null);
   if (!b || b.website) return json(request, { ok: true }); // "website" is a hidden trap field bots fill in
@@ -185,6 +235,8 @@ export default {
     try {
       if (request.method === "GET" && url.pathname === "/api/plan") return await apiPlan(request);
       if (request.method === "POST" && url.pathname === "/api/detect") return await apiDetect(request, env);
+      if (request.method === "POST" && url.pathname === "/api/auth") return await apiAuth(request, env);
+      if ((request.method === "GET" || request.method === "PUT") && url.pathname === "/api/me") return await apiMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/chat") return await apiChat(request, env);
       if (request.method === "POST" && url.pathname === "/api/apply") return await apiApply(request, env, bot);
     } catch (e) {
