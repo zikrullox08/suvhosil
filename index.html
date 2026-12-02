@@ -1244,6 +1244,8 @@ var INFO = ["problem","how","model","who","season","risks","next"];
     if(PAGE === "demo") end.parentNode.insertBefore(sec, end);
     else sec.hidden = true;   // kept hidden (not removed) so the page code that fills them still works
   });
+  // the website has no demo material: the demo card goes too
+  if(PAGE === "site"){ var dt=document.getElementById("demo-teaser"); if(dt) dt.hidden = true; }
   // the website menu shows only the tools (plus one "Demo" link to the presentation)
   if(PAGE === "site") INFO.forEach(function(id){
     document.querySelectorAll('#home .nav a[href="#'+id+'"]').forEach(function(a){ a.parentNode.hidden = true; });
