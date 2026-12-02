@@ -151,26 +151,30 @@ async function apiLoginStart(request, env) {
   const ip = request.headers.get("CF-Connecting-IP") || "x";
   if (!(await underCap(env, "cap:login:" + ip, 40))) return json(request, { error: "limit" }, 429);
   const code = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
-  await env.USERS.put("login:" + code, JSON.stringify({ status: "pending" }), { expirationTtl: 900 });
+  const now = Math.floor(Date.now() / 1000);
+  // codes live in D1, which every Cloudflare location sees at once (KV can lag up to a minute)
+  await env.DB.prepare("DELETE FROM logins WHERE created < ?").bind(now - 3600).run();
+  await env.DB.prepare("INSERT INTO logins (code, status, created) VALUES (?, 'pending', ?)").bind(code, now).run();
   return json(request, { code, url: "https://t.me/suvhosilbot?start=login_" + code });
 }
 async function apiLoginPoll(request, env) {
   const code = new URL(request.url).searchParams.get("code") || "";
   if (!/^[a-f0-9]{32}$/.test(code)) return json(request, { error: "bad" }, 400);
-  const rec = await env.USERS.get("login:" + code, "json");
-  if (!rec) return json(request, { status: "expired" });
+  const rec = await env.DB.prepare("SELECT status, uid, first_name, username, created FROM logins WHERE code = ?").bind(code).first();
+  if (!rec || rec.created < Date.now() / 1000 - 900) return json(request, { status: "expired" });
   if (rec.status !== "ok") return json(request, { status: "pending" });
-  await env.USERS.delete("login:" + code);
-  const user = { id: rec.id, first_name: rec.first_name, username: rec.username, photo_url: "" };
+  await env.DB.prepare("DELETE FROM logins WHERE code = ?").bind(code).run(); // one use only
+  const user = { id: rec.uid, first_name: rec.first_name || "", username: rec.username || "", photo_url: "" };
   const settings = await env.USERS.get("u:" + user.id, "json");
   return json(request, { status: "ok", token: await makeSession(user, env.SESSION_SECRET), user, settings: publicSettings(settings) });
 }
 function makeOnLogin(env) {
   return async ({ chat, from, code, user, send }) => {
     const lang = user.lang || "uz";
-    const rec = await env.USERS.get("login:" + code, "json");
-    if (!rec || rec.status !== "pending") return send(chat, LOGIN_OLD[lang] || LOGIN_OLD.uz);
-    await env.USERS.put("login:" + code, JSON.stringify({ status: "ok", id: String(chat), first_name: String(from.first_name || "").slice(0, 60), username: String(from.username || "").slice(0, 40) }), { expirationTtl: 300 });
+    const res = await env.DB.prepare("UPDATE logins SET status = 'ok', uid = ?, first_name = ?, username = ? WHERE code = ? AND status = 'pending' AND created > ?")
+      .bind(String(chat), String(from.first_name || "").slice(0, 60), String(from.username || "").slice(0, 40), code, Math.floor(Date.now() / 1000) - 900).run();
+    console.log("login confirm", code.slice(0, 6), "changed:", res.meta && res.meta.changes);
+    if (!res.meta || !res.meta.changes) return send(chat, LOGIN_OLD[lang] || LOGIN_OLD.uz);
     return send(chat, LOGIN_TX[lang] || LOGIN_TX.uz);
   };
 }

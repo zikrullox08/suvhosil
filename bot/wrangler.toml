@@ -12,6 +12,12 @@ crons = ["*/10 1 * * *"]
 binding = "USERS"
 id = "367aaa9f2b344364943fa93856052daa"
 
+# Sign-in codes (strongly consistent, unlike KV)
+[[d1_databases]]
+binding = "DB"
+database_name = "suvhosil"
+database_id = "bb1849ea-0c03-4e51-976b-ad04207c1505"
+
 # Free AI models (photo diagnosis)
 [ai]
 binding = "AI"
