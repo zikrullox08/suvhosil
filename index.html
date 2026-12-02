@@ -1991,20 +1991,34 @@ function loadNeed(year){
   var c=WXREG[dy.settings.region]||WXREG[0], end=new Date(); end.setDate(end.getDate()-6);
   if(year>end.getFullYear()){ needCache[key]={none:true}; return; }
   needLoading[key]=true;
-  var get=function(u){ return fetch(u).then(function(r){ return r.ok?r.json():Promise.reject(r.status); }).then(function(j){ if(!j||!j.daily||!j.daily.time) throw 0; return j; }); };
-  var data={time:[],et0_fao_evapotranspiration:[],precipitation_sum:[]}, jobs=[];
-  // one request per month: small requests load fast, and one bad month doesn't block the rest
-  for(var m=0;m<12;m++){
-    var from=new Date(year,m,1); if(from>end) break;
-    var to=new Date(year,m+1,0); if(to>end) to=end;
+  // months that are fully in the past never change, so they are kept on this device
+  var store="suvhosil-need-"+dy.settings.region+"-"+year, saved={};
+  try{ saved=JSON.parse(localStorage.getItem(store)||"{}")||{}; }catch(e){ saved={}; }
+  var get=function(u){ return fetch(u).then(function(r){ return r.ok?r.json():Promise.reject(r.status); }).then(function(j){ if(!j||!j.daily||!j.daily.time) throw 0; return j.daily; }); };
+  var data={time:[],et0_fao_evapotranspiration:[],precipitation_sum:[]}, months=[];
+  for(var m=0;m<12;m++){ var from=new Date(year,m,1); if(from>end) break; months.push(m); }
+  needCache[key]=data;
+  function add(d){ d.time.forEach(function(t,i){ data.time.push(t); data.et0_fao_evapotranspiration.push(d.et0_fao_evapotranspiration[i]); data.precipitation_sum.push(d.precipitation_sum[i]); }); }
+  // one small request per month, one after another (the weather service limits bursts);
+  // the historical-forecast service first (recent years), the weather archive as backup
+  (function next(i){
+    if(i>=months.length){ needLoading[key]=false; if(!data.time.length){ needCache[key]={none:true,at:Date.now()}; setTimeout(renderDiary,61000); } renderDiary(); return; }
+    var m=months[i];
+    if(saved[m]){ add(saved[m]); return next(i+1); }
+    var from=new Date(year,m,1), to=new Date(year,m+1,0), full=to<=end; if(!full) to=end;
     var q="?latitude="+c[0]+"&longitude="+c[1]+"&start_date="+iso(from)+"&end_date="+iso(to)+"&daily=et0_fao_evapotranspiration,precipitation_sum&timezone=Asia%2FTashkent";
-    // weather archive first; the historical-forecast service is the backup when the archive is down
-    jobs.push(get("https://archive-api.open-meteo.com/v1/archive"+q).catch(function(qq){ return function(){ return get("https://historical-forecast-api.open-meteo.com/v1/forecast"+qq); }; }(q))
-      .then(function(j){ var d=j.daily; d.time.forEach(function(t,i){ data.time.push(t); data.et0_fao_evapotranspiration.push(d.et0_fao_evapotranspiration[i]); data.precipitation_sum.push(d.precipitation_sum[i]); }); })
-      .catch(function(){}));
-  }
-  Promise.all(jobs).then(function(){ needCache[key] = data.time.length ? data : {none:true}; needLoading[key]=false; renderDiary(); });
+    get("https://historical-forecast-api.open-meteo.com/v1/forecast"+q)
+      .catch(function(){ return get("https://archive-api.open-meteo.com/v1/archive"+q); })
+      .then(function(d){ add(d); if(full){ saved[m]=d; try{ localStorage.setItem(store,JSON.stringify(saved)); }catch(e){} } })
+      .catch(function(){})
+      .then(function(){ renderDiary(); setTimeout(function(){ next(i+1); },150); });
+  })(0);
 }
+// The crop-need history loads only once the farmer scrolls to the diary.
+var diaryVisible=false;
+try{
+  new IntersectionObserver(function(es){ if(es[0].isIntersecting&&!diaryVisible){ diaryVisible=true; renderDiary(); } },{rootMargin:"200px"}).observe(document.getElementById("diary"));
+}catch(e){ diaryVisible=true; }
 function needByMonth(year){
   var d=needCache[dy.settings.region+"|"+year]; if(!d||d.none||!d.time) return null;
   var kc=DYKC[dy.settings.crop]||1, out=[0,0,0,0,0,0,0,0,0,0,0,0], has=[0,0,0,0,0,0,0,0,0,0,0,0];
@@ -2022,7 +2036,8 @@ function stat(label,big,sub,cls){ return '<div class="dy-stat'+(cls?' '+cls:'')+
 var dyInsightNow="";
 function renderDiary(){
   var y=dyView.y, m=dyView.m, a=monthAgg(y,m), need=needByMonth(y), key=dy.settings.region+"|"+y;
-  if(!needCache[key]) loadNeed(y);
+  if(!needLoading[key]&&needCache[key]&&needCache[key].none&&needCache[key].at&&Date.now()-needCache[key].at>60000) delete needCache[key]; // try again after a minute
+  if(!needCache[key]&&diaryVisible) loadNeed(y);
   dyEl("dyMonth").textContent=DY("months")[m]+" "+y;
   dyEl("dyExBadge").hidden=!dy.example;
   var nm = need ? need[m] : null;
@@ -2217,6 +2232,7 @@ function route(){
   if(app){ window.scrollTo(0,0); requestAnimationFrame(function(){ window.scrollTo(0,0); }); return; }
   placeNow();
   if(h && h!=="home"){ var t=document.getElementById(h); if(t) t.scrollIntoView(); }
+  if(h==="diary"&&!diaryVisible){ diaryVisible=true; renderDiary(); }
   else if(h==="home") window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
