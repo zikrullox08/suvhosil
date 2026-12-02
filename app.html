@@ -1,0 +1,2274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>window.SH_PAGE="site";</script>
+</head>
+<body>
+<title>SuvHosil</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@500;600;700;800&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a deep-emerald oasis hero at sunrise (saffron light, water ripples) with a language bar and a live field phone, then a calm sage page that widens for the simulator, the season chart and the pilot form. Suzani-coloured ikat bands (emerald, pomegranate, saffron) divide the chapters. */
+:root{
+  --bg:#F2F6EF; --surface:#FFFFFF; --surface-2:#E4EDE3; --ink:#10261C; --muted:#4D6357; --line:#D2DFD3;
+  --turq:#157A4F; --on-turq:#FFFFFF; --turq-soft:#D5EEDD; --amber:#A8580C; --amber-soft:#FBE6CF; --lapis:#1D6FA8;
+  --hero-bg:#0E3A2B; --hero-ink:#F5F1E4; --hero-muted:#B7CBBE; --hero-accent:#F5B942; --hero-line:#2A5C48;
+  --chat-bg:#E6EFE6; --bubble:#FFFFFF; --bubble-ink:#10261C; --bubble-meta:#647A6C;
+  --ik-a:#157A4F; --ik-b:#B8432F; --ik-c:#E8A93A; --ik-bg:#F2F6EF;
+  --f-display:"Montserrat Alternates","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --ripple:rgba(21,122,79,.09); --ripple-line:rgba(21,122,79,.16);
+  --wrap:1160px; --text:66ch; --r:18px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0B1A14; --surface:#12271E; --surface-2:#193329; --ink:#EAF1EA; --muted:#A2B8AA; --line:#24423A;
+  --turq:#4CC98A; --on-turq:#072014; --turq-soft:#15382A; --amber:#F0B44A; --amber-soft:#3A2C10; --lapis:#79B6F0;
+  --hero-bg:#08211A; --hero-ink:#F5F1E4; --hero-muted:#A9C2B3; --hero-accent:#F5B942; --hero-line:#1F4A3A;
+  --chat-bg:#0F2219; --bubble:#183327; --bubble-ink:#EAF1EA; --bubble-meta:#93AB9C;
+  --ik-a:#2E8A5E; --ik-b:#C4553F; --ik-c:#E9B04A; --ik-bg:#0B1A14; --ripple:rgba(245,185,66,.07); --ripple-line:rgba(245,185,66,.13); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0B1A14; --surface:#12271E; --surface-2:#193329; --ink:#EAF1EA; --muted:#A2B8AA; --line:#24423A;
+  --turq:#4CC98A; --on-turq:#072014; --turq-soft:#15382A; --amber:#F0B44A; --amber-soft:#3A2C10; --lapis:#79B6F0;
+  --hero-bg:#08211A; --hero-ink:#F5F1E4; --hero-muted:#A9C2B3; --hero-accent:#F5B942; --hero-line:#1F4A3A;
+  --chat-bg:#0F2219; --bubble:#183327; --bubble-ink:#EAF1EA; --bubble-meta:#93AB9C;
+  --ik-a:#2E8A5E; --ik-b:#C4553F; --ik-c:#E9B04A; --ik-bg:#0B1A14; --ripple:rgba(245,185,66,.07); --ripple-line:rgba(245,185,66,.13); color-scheme:dark;
+}
+*{box-sizing:border-box}
+/* Background: ripples spreading from falling drops, running all the time. Fixed, so the page scrolls over still water. */
+.bg-ripples{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.ripples{position:absolute;width:0;height:0;pointer-events:none}
+.ripples i{position:absolute;left:0;top:0;width:var(--rs,800px);height:var(--rs,800px);margin:calc(var(--rs,800px) / -2) 0 0 calc(var(--rs,800px) / -2);border-radius:50%;border:1.5px solid var(--rc,var(--ripple-line));opacity:0;transform:scale(.04);animation:ripple var(--rd,10s) linear infinite}
+.ripples i:nth-child(1){animation-delay:calc(var(--rd,10s) * -0)}
+.ripples i:nth-child(2){animation-delay:calc(var(--rd,10s) * -.2)}
+.ripples i:nth-child(3){animation-delay:calc(var(--rd,10s) * -.4)}
+.ripples i:nth-child(4){animation-delay:calc(var(--rd,10s) * -.6)}
+.ripples i:nth-child(5){animation-delay:calc(var(--rd,10s) * -.8)}
+@keyframes ripple{0%{transform:scale(.04);opacity:0}8%{opacity:1}100%{transform:scale(1);opacity:0}}
+.bg-ripples .b1{left:92%;top:6%;--rs:900px;--rd:14s}
+.bg-ripples .b2{left:5%;top:95%;--rs:1000px;--rd:16s}
+.hero .ripples.r1{left:80%;top:44%;--rs:1100px;--rd:11s;--rc:rgba(245,185,66,.30)}
+.hero .ripples.r2{left:22%;top:82%;--rs:640px;--rd:8s;--rc:rgba(245,185,66,.22)}
+@media (prefers-reduced-motion:reduce){
+  .ripples i{animation:none!important;opacity:.55}
+  .ripples i:nth-child(1){transform:scale(.2)} .ripples i:nth-child(2){transform:scale(.4)} .ripples i:nth-child(3){transform:scale(.6)} .ripples i:nth-child(4){transform:scale(.8)} .ripples i:nth-child(5){transform:scale(1);opacity:.3}
+}
+
+/* ---------- opening animation: drop falls, sprout grows, S and H become SuvHosil ---------- */
+.intro{position:fixed;inset:0;z-index:100;background:#0E3A2B;display:grid;place-items:center;cursor:pointer;animation:introOut .55s ease 2.75s forwards}
+.intro-stage{display:grid;justify-items:center;gap:22px}
+.i-mark{position:relative;width:96px;height:96px}
+.i-logo{width:96px;height:96px;overflow:visible;animation:dropFall .7s cubic-bezier(.55,0,.8,.2) both}
+.i-logo .i-sprout{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);animation:sprout .5s cubic-bezier(.2,.9,.3,1.3) .85s forwards}
+.i-mark .i-ring{position:absolute;left:50%;top:78%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;border:2px solid rgba(245,185,66,.55);transform:scale(0);opacity:0;animation:splash 1.3s ease-out .62s forwards}
+.i-mark .i-ring:nth-child(2){animation-delay:.78s} .i-mark .i-ring:nth-child(3){animation-delay:.94s}
+.i-word{font:700 clamp(2.6rem,9vw,5rem)/1 var(--f-display);letter-spacing:-.03em;color:#F5F1E4;display:flex;align-items:baseline}
+.i-word .i-s,.i-word .i-h{opacity:0;transform:translateY(24px);animation:letterIn .5s cubic-bezier(.2,.9,.3,1.2) forwards}
+.i-word .i-s{animation-delay:1.15s} .i-word .i-h{animation-delay:1.3s;color:#F5B942}
+.i-word .i-uv,.i-word .i-osil{display:inline-block;overflow:hidden;max-width:0;opacity:0;white-space:nowrap;animation:grow .6s cubic-bezier(.3,.8,.3,1) 1.85s forwards}
+.i-word .i-osil{color:#F5B942;animation-delay:1.95s}
+@keyframes dropFall{0%{transform:translateY(-48vh) scale(.55,.75)}80%{transform:translateY(6px) scale(1.08,.9)}100%{transform:none}}
+@keyframes sprout{to{transform:scaleY(1)}}
+@keyframes splash{0%{transform:scale(0);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+@keyframes letterIn{to{opacity:1;transform:none}}
+@keyframes grow{to{max-width:3.2em;opacity:1}}
+@keyframes introOut{to{opacity:0;visibility:hidden}}
+.intro.out{animation:introOut .35s ease forwards}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;text-wrap:balance;margin:0;letter-spacing:-.02em}
+h2{font-size:clamp(1.7rem,1.2rem + 2.2vw,2.8rem);font-weight:700}
+h3{font-size:1.1rem;font-weight:600;letter-spacing:0}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--turq);outline-offset:3px;border-radius:6px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--turq);font-weight:500}
+.lead{font-size:1.12rem;max-width:var(--text);color:var(--muted)}
+section{padding-block:clamp(64px,8vw,112px)}
+.sec-head{display:grid;gap:14px;max-width:800px;margin-bottom:48px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 .98rem/1.1 var(--f-body);padding:15px 22px;border-radius:999px;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s ease,background .15s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn-primary{background:var(--hero-accent);color:#10261C}
+.btn-ghost{border-color:var(--hero-line);color:var(--hero-ink)}
+.btn-ghost:hover{border-color:var(--hero-accent)}
+.btn-solid{background:var(--turq);color:var(--on-turq)}
+.btn-line{border-color:var(--line);color:var(--ink);background:transparent}
+
+/* ---------- HERO ---------- */
+.hero{background:var(--hero-bg);color:var(--hero-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(700px 420px at 80% 44%, rgba(245,185,66,.18), transparent 70%)}
+.langbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding-top:14px;position:relative}
+.langbar svg{width:18px;height:18px;stroke:var(--hero-muted);fill:none;stroke-width:1.6;flex:none}
+.langs{display:flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--hero-line);border-radius:999px}
+.langs button{font:500 .82rem/1 var(--f-body);color:var(--hero-muted);background:transparent;border:0;padding:8px 12px;border-radius:999px;cursor:pointer}
+.langs button:hover{color:var(--hero-ink)}
+.langs button[aria-pressed="true"]{background:var(--hero-accent);color:#10261C}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:16px 22px;position:relative}
+.logo{display:flex;align-items:center;gap:10px;font:800 1.25rem/1 var(--f-display);text-decoration:none;color:var(--hero-ink);letter-spacing:-.02em}
+.logo svg{width:32px;height:32px;flex:none}
+.logo .lm-h{color:var(--hero-accent)}
+footer .logo .lm-h{color:var(--turq)}
+.nav ul{display:flex;gap:24px;list-style:none;margin:0;padding:0;font-size:.93rem}
+.nav ul a{text-decoration:none;color:var(--hero-muted)}
+.nav ul a:hover{color:var(--hero-ink)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center;padding-block:40px 96px;position:relative}
+.hero-grid > *{min-width:0}
+.hero .eyebrow{color:var(--hero-accent)}
+.hero h1{font-size:clamp(2.3rem,1.3rem + 4.2vw,4.6rem);font-weight:700;margin:18px 0 18px;letter-spacing:-.03em}
+.hero h1 em{font-style:normal;color:var(--hero-accent);padding-bottom:.12em;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2740%27 height=%2712%27%3E%3Cpath d=%27M0 7 Q10 1 20 7 T40 7%27 fill=%27none%27 stroke=%27%23F5B942%27 stroke-width=%272.6%27 stroke-linecap=%27round%27/%3E%3C/svg%3E") left bottom/40px 12px repeat-x}
+.hero .uzline{font-style:italic;color:var(--hero-muted);font-size:1.1rem;margin-bottom:22px}
+.hero .lead{color:var(--hero-muted);margin-bottom:34px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:38px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:.88rem;color:var(--hero-muted);list-style:none;padding:0;margin:0}
+.facts li{display:flex;align-items:center;gap:8px}
+.facts li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--hero-accent);flex:none}
+
+.phone-stage{position:relative;justify-self:center;width:100%;max-width:360px}
+.phone{background:#06180F;border-radius:38px;padding:12px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08) inset}
+.screen{background:var(--chat-bg);border-radius:28px;overflow:hidden}
+.chat-top{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--bubble);border-bottom:1px solid var(--line)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--turq);display:grid;place-items:center;flex:none}
+.avatar svg{width:20px;height:20px}
+.chat-top b{display:block;font-size:.95rem;color:var(--bubble-ink)}
+.chat-top small{font-size:.75rem;color:var(--bubble-meta)}
+.tr-toggle{margin-left:auto;font:600 .72rem/1 var(--f-mono);letter-spacing:.06em;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--bubble-ink);cursor:pointer}
+.tr-toggle[aria-pressed="true"]{background:var(--turq);color:var(--on-turq);border-color:var(--turq)}
+.chat{display:flex;flex-direction:column;gap:9px;padding:16px 14px 18px;min-height:380px}
+.day{align-self:center;font-size:.7rem;color:var(--bubble-meta);background:var(--bubble);padding:3px 10px;border-radius:99px}
+.bubble{background:var(--bubble);color:var(--bubble-ink);border-radius:16px 16px 16px 5px;padding:9px 12px 7px;font-size:.88rem;line-height:1.45;max-width:92%;box-shadow:0 1px 1px rgba(0,0,0,.06);animation:pop .5s both}
+.bubble b{font-weight:600}
+.bubble .tr{display:block;color:var(--bubble-meta);font-size:.8rem;margin-top:4px;border-top:1px dashed var(--line);padding-top:4px}
+.bubble time{display:block;text-align:right;font-size:.66rem;color:var(--bubble-meta);margin-top:2px}
+.tag{display:inline-block;font:600 .7rem/1 var(--f-mono);padding:3px 6px;border-radius:5px;margin-right:4px;vertical-align:1px}
+.tag.go{background:var(--amber-soft);color:var(--amber)}
+.tag.ok{background:var(--turq-soft);color:var(--turq)}
+@keyframes pop{from{transform:translateY(8px) scale(.98)}to{transform:none}}
+.readout{position:absolute;left:-64px;bottom:42px;background:rgba(6,24,15,.92);border:1px solid var(--hero-line);border-radius:12px;padding:12px 14px;font:400 .72rem/1.65 var(--f-mono);color:var(--hero-muted);backdrop-filter:blur(6px);min-width:200px}
+.readout b{color:var(--hero-accent);font-weight:500}
+.readout .live{display:inline-flex;align-items:center;gap:6px;color:var(--hero-ink);margin-bottom:4px}
+.readout .live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--hero-accent);animation:blink 2s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+.ikat{display:block;width:100%;height:30px}
+.ik-bg{fill:var(--ik-bg)} .ik-a{fill:var(--ik-a)} .ik-b{fill:var(--ik-b)} .ik-c{fill:var(--ik-c)}
+
+/* ---------- PROBLEM ---------- */
+.problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+.problem-grid > *{min-width:0}
+.twice{display:grid;gap:18px;margin-top:32px}
+.twice > div{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;padding-top:18px;border-top:1px solid var(--line)}
+.twice .n{font:800 1.6rem/1 var(--f-display);color:var(--amber)}
+.twice h3{margin-bottom:4px}
+.twice p{color:var(--muted)}
+.big-stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:32px}
+.big-stat .num{font:800 clamp(4rem,3rem + 4vw,6.5rem)/.9 var(--f-display);color:var(--lapis);letter-spacing:-.04em}
+.big-stat .num small{font-size:.45em;vertical-align:.9em;margin-left:4px}
+.big-stat p{margin-top:14px;font-size:1.05rem}
+.big-stat .src{font-size:.78rem;color:var(--muted);margin-top:10px}
+.causes{display:grid;gap:10px;margin-top:24px;padding:0;list-style:none}
+.causes li{display:flex;gap:12px;align-items:baseline;font-size:.97rem}
+.causes li::before{content:"→";font:500 .8rem/1 var(--f-mono);color:var(--turq);min-width:20px}
+
+/* ---------- HOW ---------- */
+.how{background:var(--surface)}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;position:relative;list-style:none;margin:0;padding:0}
+.flow::before{content:"";position:absolute;left:8%;right:8%;top:38px;border-top:2px dashed var(--line)}
+.flow .drop{position:absolute;top:31px;left:8%;width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--turq);animation:travel 7s linear infinite}
+@keyframes travel{0%{left:8%;opacity:0}6%{opacity:1}94%{opacity:1}100%{left:90%;opacity:0}}
+.step{position:relative;display:grid;gap:10px;align-content:start}
+.step .ico{width:76px;height:76px;border-radius:22px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;position:relative;z-index:1}
+.step .ico svg{width:38px;height:38px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.step .ico svg .acc{stroke:var(--turq)}
+.step .k{font:500 .75rem/1.2 var(--f-mono);color:var(--turq);letter-spacing:.08em}
+.step p{color:var(--muted);font-size:.95rem}
+.step.later .ico{border-style:dashed;background:transparent}
+.step.later .k{color:var(--amber)}
+
+/* ---------- SIMULATOR ---------- */
+.sim{display:grid;grid-template-columns:380px 1fr;gap:28px;align-items:start}
+.sim > *{min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.panel + .panel{margin-top:16px}
+.panel h3{font-size:.95rem;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.ctrl{display:grid;gap:6px;margin-bottom:16px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl label{display:flex;justify-content:space-between;gap:10px;font-size:.86rem;color:var(--muted)}
+.ctrl label output{font-family:var(--f-mono);color:var(--ink);font-weight:500;white-space:nowrap}
+select,input[type=text],input[type=number]{font:inherit;font-size:.95rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+input[type=range]{width:100%;accent-color:var(--turq)}
+.gauge{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,#C98A0C,#B0B050 30%,#1BA39C 60%,#2B4BA8)}
+.gauge i{position:absolute;top:-4px;width:2px;height:16px;background:var(--ink)}
+.gauge i::after{content:attr(data-l);position:absolute;top:17px;left:50%;transform:translateX(-50%);font:500 .62rem/1 var(--f-mono);color:var(--muted);white-space:nowrap}
+.gauge-wrap{padding-bottom:16px}
+.fieldset-title{display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.sim-out{display:grid;gap:16px}
+.map{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+.map .plot{stroke:var(--surface);stroke-width:4;transition:fill .4s ease}
+.map .lbl{font:600 15px var(--f-body);fill:#0B1028;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:4px}
+.map .pct{font:600 30px var(--f-display);fill:#0B1028;paint-order:stroke;stroke:rgba(255,255,255,.7);stroke-width:5px}
+.map .canal{fill:none;stroke:#1BA39C;stroke-width:7;stroke-linecap:round}
+.map .canal-hi{fill:none;stroke:rgba(255,255,255,.55);stroke-width:2;stroke-dasharray:6 10;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+.map .sensor{fill:#0B1028;stroke:#fff;stroke-width:2}
+.map .ping{fill:none;stroke:#0B1028;stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:ping 2.6s ease-out infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.4);opacity:0}}
+.legend{display:flex;align-items:center;gap:10px;font:500 .72rem/1 var(--f-mono);color:var(--muted);padding:12px 4px 2px;flex-wrap:wrap}
+.legend .bar{flex:1;min-width:120px;height:6px;border-radius:3px;background:linear-gradient(90deg,#C98A0C,#B0B050 30%,#1BA39C 60%,#2B4BA8)}
+.msg{background:var(--chat-bg);border-radius:var(--r);padding:18px}
+.msg .bubble{max-width:100%;animation:none}
+.msg-lines{display:grid;gap:8px;margin-top:6px}
+.msg-line{display:grid;gap:2px}
+.msg-line .en{font-size:.8rem;color:var(--bubble-meta)}
+.note{font-size:.8rem;color:var(--muted);margin-top:10px}
+
+/* ---------- DISEASE DETECTOR ---------- */
+.detect{background:var(--surface)}
+.detect-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:48px;align-items:start}
+.detect-grid > *{min-width:0}
+.dsteps{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:20px;counter-reset:d}
+.dsteps li{display:grid;grid-template-columns:44px 1fr;gap:14px;counter-increment:d}
+.dsteps li::before{content:counter(d);width:44px;height:44px;border-radius:50%;border:2px solid var(--turq);color:var(--turq);display:grid;place-items:center;font:600 1rem/1 var(--f-display)}
+.dsteps p{color:var(--muted);font-size:.95rem;margin-top:2px}
+.scan{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:16px}
+.dropzone{position:relative;display:grid;grid-template-columns:132px 1fr;gap:18px;align-items:center;border:2px dashed var(--line);border-radius:12px;padding:14px;cursor:pointer;background:var(--surface);transition:border-color .15s ease}
+.dropzone:hover,.dropzone.drag{border-color:var(--turq)}
+.dropzone input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.dropzone:focus-within{outline:3px solid var(--turq);outline-offset:3px}
+.dz-text{display:grid;gap:6px;min-width:0}
+.dz-text b{font-family:var(--f-display);font-weight:600;font-size:1rem;color:var(--turq)}
+.dz-text span{font-size:.85rem;color:var(--muted)}
+.thumb{position:relative;width:132px;max-width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--turq-soft);display:grid;place-items:center}
+.thumb img,.thumb svg{width:100%;height:100%;object-fit:cover;display:block}
+.scanline{position:absolute;left:0;right:0;top:0;height:3px;background:#F5B942;box-shadow:0 0 14px 2px #F5B942;display:none}
+.thumb.busy .scanline{display:block;animation:scan 1.4s ease-in-out infinite alternate}
+@keyframes scan{to{top:calc(100% - 3px)}}
+.scan-row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.scan-row .field{flex:1 1 200px}
+.doc-msg{font-size:.88rem;color:var(--muted)}
+.doc-msg.err{color:var(--amber)}
+.diag{border-top:1px solid var(--line);padding-top:18px;display:grid;gap:16px}
+.diag-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.diag-head .left{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.status{font:600 .72rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:99px}
+.status.healthy{background:var(--turq-soft);color:var(--turq)}
+.status.disease,.status.pest{background:var(--amber-soft);color:var(--amber)}
+.status.deficiency{background:var(--surface-2);color:var(--lapis)}
+.status.unclear,.status.not_plant{background:var(--surface-2);color:var(--muted)}
+.badge{font:600 .66rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--line);padding:5px 8px;border-radius:6px}
+.conf{display:flex;align-items:center;gap:5px;font-size:.8rem;color:var(--muted)}
+.conf i{width:16px;height:6px;border-radius:3px;background:var(--line)}
+.conf i.on{background:var(--turq)}
+.diag h3{font-size:1.3rem}
+.diag-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.diag-cols > div{min-width:0}
+.diag h4{font:600 .7rem/1.2 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.diag ul{margin:0;padding-left:18px;font-size:.92rem;display:grid;gap:5px}
+.expert{background:var(--amber-soft);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:.88rem}
+.disclaimer{font-size:.78rem;color:var(--muted)}
+
+/* ---------- WEATHER + WATERING CALENDAR ---------- */
+.wx{background:var(--surface)}
+.wx-ctrls{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-bottom:18px}
+.wx-ctrls .field{flex:1 1 180px;min-width:0}
+.wx-ctrls .btn{padding:11px 16px;font-size:.9rem}
+.wx-status{font-size:.82rem;color:var(--muted);margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wx-status .live{display:inline-flex;align-items:center;gap:6px;font:600 .7rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:99px;background:var(--turq-soft);color:var(--turq)}
+.wx-status .ex{font:600 .7rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:99px;border:1px dashed var(--line)}
+.wx-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.wxd{border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:14px 12px;display:grid;gap:8px;align-content:start;min-width:0}
+.wxd.water{border-color:var(--amber);background:var(--amber-soft)}
+.wxd.rain{border-color:var(--lapis)}
+.wxd .dn{font:600 .95rem/1.1 var(--f-display)}
+.wxd .dt{font:400 .72rem/1 var(--f-mono);color:var(--muted);margin-top:3px}
+.wxd svg{width:34px;height:34px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wxd svg .sun{stroke:var(--amber)} .wxd svg .drop{stroke:var(--lapis)}
+.wxd .t{font:600 1.05rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+.wxd .t small{font-weight:500;color:var(--muted);font-size:.8em}
+.wxd .meta{font:400 .72rem/1.5 var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.wxd .st{justify-self:start;font:600 .68rem/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 7px;border-radius:6px}
+.wxd.water .st{background:var(--amber);color:var(--surface)}
+.wxd.skip .st{background:var(--surface-2);color:var(--muted)}
+.wxd.rain .st{background:var(--lapis);color:var(--surface)}
+.wxd .tip{font-size:.75rem;color:var(--ink)}
+.wx-sum{margin-top:18px;padding:16px 18px;border-radius:14px;background:var(--chat-bg);display:flex;gap:12px;align-items:flex-start}
+.wx-sum b{font-family:var(--f-display);font-weight:600}
+.wx-sum svg{width:22px;height:22px;flex:none;margin-top:2px}
+@media (max-width:900px){ .wx-days{grid-template-columns:1fr} .wxd{grid-template-columns:auto auto 1fr auto;align-items:center;gap:6px 14px} .wxd .meta{grid-column:1/-1} .wxd .tip{grid-column:1/-1} .wxd .st{justify-self:end} }
+
+/* ---------- WATER DIARY ---------- */
+.dy-top{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+.dy-top > *{min-width:0}
+.dy-set{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dy-set .field{min-width:0}
+.dy-set .wide{grid-column:1/-1}
+.dy-add{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.dy-add .btn{grid-column:1/-1;justify-content:center}
+.dy-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.dy-tools .btn{padding:9px 14px;font-size:.85rem}
+.dy-monthnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.dy-monthnav b{font:700 1.25rem/1.1 var(--f-display)}
+.dy-monthnav button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:1.1rem}
+.dy-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dy-stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:4px;min-width:0}
+.dy-stat span{font:500 .68rem/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dy-stat b{font:700 1.35rem/1.1 var(--f-display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dy-stat small{color:var(--muted);font-size:.78rem;font-variant-numeric:tabular-nums}
+.dy-stat.need b{color:var(--amber)}
+.dy-insight{margin-top:12px;padding:14px 16px;border-radius:14px;background:var(--chat-bg);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.dy-insight p{flex:1 1 260px;font-weight:500}
+.dy-insight.over{background:var(--amber-soft)}
+.dy-chart{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 10px;overflow-x:auto}
+.dy-chart h3{font-size:.95rem;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dy-chart svg{display:block;width:100%;min-width:560px;height:auto}
+.dy-chart .lg{display:flex;gap:16px;font-size:.78rem;color:var(--muted);flex-wrap:wrap}
+.dy-chart .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dy-year{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px;font-size:.88rem;color:var(--muted)}
+.dy-year b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dy-list{margin-top:18px}
+.dy-list h3{font-size:.95rem;margin-bottom:8px}
+.dy-row{display:grid;grid-template-columns:110px 1fr 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem;font-variant-numeric:tabular-nums}
+.dy-row button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:.8rem;text-decoration:underline}
+.dy-empty{color:var(--muted);font-size:.92rem;padding:10px 0}
+.dy-ex{display:inline-block;font:600 .68rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:6px;border:1px dashed var(--amber);color:var(--amber);margin-bottom:10px}
+@media (max-width:980px){ .dy-top{grid-template-columns:1fr} .dy-stats{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:420px){ .dy-row{grid-template-columns:90px 1fr auto} .dy-row .m3{display:none} }
+
+/* ---------- AI AGRONOMIST ---------- */
+.ai-fab{position:fixed;z-index:60;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;padding:10px 18px 10px 10px;border-radius:999px;border:0;background:var(--hero-accent);color:#10261C;font:700 .95rem/1 var(--f-display);cursor:pointer;box-shadow:0 14px 30px -10px rgba(0,0,0,.45);transition:transform .15s ease}
+.ai-fab:hover{transform:translateY(-2px)}
+.ai-fab .ai-ic{position:relative;width:40px;height:40px;border-radius:50%;background:#0E3A2B;display:grid;place-items:center}
+.ai-fab .ai-ic svg{width:24px;height:24px}
+.ai-fab .ai-ic::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #0E3A2B;opacity:.5;animation:fabPulse 2.4s ease-out infinite}
+@keyframes fabPulse{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.35);opacity:0}}
+.ai-panel{position:fixed;z-index:61;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(400px,calc(100vw - 32px));height:min(600px,calc(100dvh - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 70px -20px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden;animation:panelIn .25s ease}
+@keyframes panelIn{from{transform:translateY(16px);opacity:0}}
+.ai-head{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#0E3A2B;color:#F5F1E4}
+.ai-head svg{width:34px;height:34px;flex:none}
+.ai-head div{flex:1;min-width:0}
+.ai-head b{display:block;font-family:var(--f-display);font-size:1rem}
+.ai-head small{font-size:.76rem;color:#B7CBBE}
+.ai-x{width:34px;height:34px;border-radius:50%;border:1px solid #2A5C48;background:transparent;color:#F5F1E4;font-size:1.2rem;cursor:pointer;flex:none}
+.ai-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--chat-bg)}
+.ai-msg{max-width:88%;padding:10px 12px;border-radius:16px;font-size:.9rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-msg.bot{background:var(--bubble);color:var(--bubble-ink);border-bottom-left-radius:5px;align-self:flex-start}
+.ai-msg.me{background:var(--turq);color:var(--on-turq);border-bottom-right-radius:5px;align-self:flex-end}
+.ai-msg.typing{color:var(--bubble-meta)}
+.ai-act{align-self:flex-start;font:600 .72rem/1.2 var(--f-mono);letter-spacing:.04em;color:var(--turq);background:var(--turq-soft);padding:6px 9px;border-radius:8px;text-decoration:none}
+.ai-chips{display:flex;gap:6px;padding:10px 12px 0;overflow-x:auto;background:var(--surface)}
+.ai-chips button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;font:500 .8rem/1.1 var(--f-body);cursor:pointer}
+.ai-form{display:flex;gap:8px;padding:10px 12px}
+.ai-form input{flex:1;min-width:0;font:inherit;font-size:.95rem;padding:11px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ai-form .btn{padding:10px 16px;font-size:.9rem}
+.ai-note{font-size:.7rem;color:var(--muted);padding:0 14px 10px}
+.ask-ai{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--turq);background:transparent;color:var(--turq);border-radius:999px;padding:8px 14px;font:600 .84rem/1.1 var(--f-body);cursor:pointer}
+.ask-ai::before{content:"✦"}
+@media (max-width:600px){ .ai-fab .ai-lbl{display:none} .ai-fab{padding:8px} .ai-panel{height:calc(100dvh - 24px);bottom:calc(12px + env(safe-area-inset-bottom,0px))} }
+
+/* live bot message in the hero */
+.live-cap{display:flex;align-items:center;gap:8px;font:600 .72rem/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--hero-accent);margin:0 0 12px}
+.live-cap::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--hero-accent);animation:blink 2s infinite;flex:none}
+.live-msg{white-space:pre-wrap;font-size:.8rem;line-height:1.5;max-width:100%;animation:none}
+.bubble-btn{display:block;text-align:center;text-decoration:none;font-size:.82rem;font-weight:600;color:var(--turq);background:var(--bubble);border-radius:12px;padding:10px;margin-top:2px}
+.bubble-btn:hover{text-decoration:underline}
+.live-ctrls{display:flex;gap:10px;margin-top:14px}
+.live-ctrls label{flex:1;display:grid;gap:4px;font-size:.72rem;color:var(--hero-muted);min-width:0}
+.live-ctrls select{background:rgba(255,255,255,.06);color:var(--hero-ink);border-color:var(--hero-line);padding:8px 10px;font-size:.85rem}
+.live-ctrls select option{color:#10261C}
+.hero .chat{min-height:0;max-height:440px;overflow-y:auto}
+/* demo teaser + demo page */
+.demo-teaser{padding-block:40px}
+.demo-card{display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:center;text-decoration:none;color:inherit;border:1px dashed var(--turq);border-radius:var(--r);padding:24px 28px;background:var(--surface)}
+.demo-card:hover{border-style:solid}
+.demo-card .eyebrow{grid-column:1/-1}
+.demo-card p{color:var(--muted);font-size:.95rem}
+.demo-card b{font-family:var(--f-display);color:var(--turq);white-space:nowrap}
+.demo-banner{border:1px dashed var(--amber);background:var(--amber-soft);border-radius:var(--r);padding:16px 18px;margin:18px 0 8px;font-size:.95rem}
+.demo-grid{display:grid;grid-template-columns:360px 1fr;gap:40px;align-items:start;margin-top:26px}
+.demo-grid > *{min-width:0}
+.demo-grid .phone-stage{justify-self:start}
+#demoApp #simulator{padding-top:40px}
+#demoApp .readout{position:relative;left:auto;bottom:auto;margin-top:16px}
+@media (max-width:980px){ .demo-grid{grid-template-columns:1fr} .demo-card{grid-template-columns:1fr} }
+.demo-enter-top{margin-left:8px;padding:10px 16px;font-size:.9rem}
+.demo-enter-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;margin:18px 0 6px;padding:18px 20px;border-radius:var(--r);background:var(--hero-bg);color:var(--hero-ink)}
+.demo-enter-box p{flex:1 1 300px;color:var(--hero-muted)}
+.demo-final{background:var(--hero-bg);color:var(--hero-ink);text-align:center}
+.demo-final .wrap{display:grid;justify-items:center;gap:16px}
+.demo-final .lead{color:var(--hero-muted)}
+@media (max-width:980px){ .demo-enter-top{margin-left:0} }
+.form-note{font-size:.8rem;color:var(--muted)}
+.form-ok{border:1px solid var(--turq);background:var(--turq-soft);border-radius:12px;padding:14px 16px;font-weight:500}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* teaser on the main page */
+.teaser{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.teaser > *{min-width:0}
+.teaser .btn{margin-top:30px}
+.teaser-card{position:relative;display:block;border-radius:24px;overflow:hidden;aspect-ratio:4/3;max-width:100%;background:var(--hero-bg);text-decoration:none;color:var(--hero-ink)}
+.teaser-card svg{position:absolute;inset:12% 22% 22%;width:56%;height:66%}
+.teaser-card .scanline{display:block;animation:scan2 2.6s ease-in-out infinite alternate}
+@keyframes scan2{from{top:12%}to{top:78%}}
+.teaser-card .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:.9rem;color:var(--hero-muted);border-top:1px solid var(--hero-line)}
+.teaser-card .cap b{color:var(--hero-accent);font-weight:600}
+.teaser-card:hover .cap b{text-decoration:underline}
+
+/* ---------- DETECTOR APP (its own page, route #detector) ---------- */
+.app{min-height:100%}
+.app-top{background:var(--hero-bg);color:var(--hero-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.app-top-in{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;padding-block:14px}
+.app-name{font:600 .88rem/1 var(--f-display);color:var(--hero-accent);padding-left:16px;border-left:1px solid var(--hero-line)}
+.app-top .langs{margin-left:auto}
+.app-main{padding-block:26px 88px}
+.back{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--ink)}
+.app-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:44px;align-items:start;margin-top:22px}
+.app-grid > *{min-width:0}
+.app h1{font-size:clamp(2rem,1.4rem + 2.6vw,3.3rem);font-weight:800;letter-spacing:-.03em;margin:14px 0 16px}
+.tips{margin-top:30px;border-top:1px solid var(--line);padding-top:20px}
+.tips h3{font-size:.95rem;margin-bottom:12px}
+.tips ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tips li{display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:.95rem;color:var(--muted)}
+.tips li::before{content:"";width:12px;height:12px;margin-top:6px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--turq)}
+.app .scan{background:var(--surface);padding:22px}
+.app .dropzone{grid-template-columns:1fr;background:var(--bg);padding:12px}
+.app .thumb{width:100%;aspect-ratio:4/3;background:#CFE6D2}
+.app .thumb svg{object-fit:contain}
+.app .dz-text{text-align:center;padding:4px 0 6px}
+.app .scan-row .btn{flex:1 1 200px;justify-content:center}
+
+/* ---------- MODEL ---------- */
+.model-grid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.model-grid > div{padding:30px 26px;display:grid;gap:12px;align-content:start;border-right:1px solid var(--line)}
+.model-grid > div:last-child{border-right:0}
+.model-grid .k{font:500 .75rem/1 var(--f-mono);color:var(--turq);letter-spacing:.1em;text-transform:uppercase}
+.model-grid h3{font-size:1.25rem}
+.model-grid p{color:var(--muted);font-size:.97rem}
+.covers{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;list-style:none;padding:0}
+.covers li{border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:.92rem;background:var(--surface);display:flex;gap:8px}
+.covers li::before{content:"✓";color:var(--turq);font-weight:600}
+
+/* ---------- WHO ---------- */
+.who{background:var(--surface)}
+.who-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:20px}
+.who-card{border:1px solid var(--line);border-radius:var(--r);padding:28px;display:grid;gap:12px;align-content:start;background:var(--bg)}
+.who-card.first{background:var(--hero-bg);color:var(--hero-ink);border-color:var(--hero-bg)}
+.who-card.first p{color:var(--hero-muted)}
+.who-card.first .pill{background:var(--hero-accent);color:#10261C}
+.pill{justify-self:start;font:600 .7rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:var(--turq-soft);color:var(--turq)}
+.who-card h3{font-size:1.3rem}
+.who-card p{color:var(--muted);font-size:.97rem}
+.crops{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.crops span{font:500 .75rem/1 var(--f-mono);padding:6px 9px;border-radius:6px;border:1px solid var(--hero-line);color:var(--hero-ink)}
+
+/* ---------- SEASON ---------- */
+.gantt-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.gantt{display:grid;grid-template-columns:minmax(220px,1.6fr) repeat(12,minmax(48px,1fr));min-width:860px;position:relative}
+.gantt > div{padding:12px 8px;border-bottom:1px solid var(--line);font-size:.9rem}
+.gantt .mh{font:500 .72rem/1 var(--f-mono);color:var(--muted);text-align:center;padding-block:14px;letter-spacing:.05em}
+.gantt .mh.yr{color:var(--turq)}
+.gantt .rl{padding-left:18px;display:flex;align-items:center}
+.gantt .bar{border-radius:7px;margin-block:4px;align-self:center;height:24px;padding:0}
+.gantt .b-team{background:var(--lapis)}
+.gantt .b-build{background:var(--amber)}
+.gantt .b-season{background:var(--turq)}
+.gantt .b-sell{background:var(--ink);opacity:.8}
+.gantt .last{border-bottom:0}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--amber);pointer-events:none}
+.now span{position:absolute;top:-1px;left:4px;font:600 .62rem/1.2 var(--f-mono);color:var(--amber);white-space:nowrap;background:var(--surface);padding:2px 4px}
+.measure{margin-top:28px;overflow-x:auto}
+.measure table{width:100%;border-collapse:collapse;min-width:560px;font-variant-numeric:tabular-nums}
+.measure caption{text-align:left;caption-side:top;padding:0 0 12px;font-family:var(--f-display);font-weight:600;font-size:1.05rem}
+.measure th,.measure td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:.93rem}
+.measure th{font:500 .72rem/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.measure td.tbd{font-family:var(--f-mono);color:var(--muted)}
+.measure td.unit{font-family:var(--f-mono);color:var(--turq)}
+
+/* ---------- HARD PARTS ---------- */
+.hard-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.hard{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.hard > div{padding:22px;display:grid;gap:8px;align-content:start}
+.hard .risk{border-right:1px solid var(--line)}
+.hard .lab{font:600 .7rem/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase}
+.hard .risk .lab{color:var(--amber)}
+.hard .plan .lab{color:var(--turq)}
+.hard h3{font-size:1rem}
+.hard p{font-size:.92rem;color:var(--muted)}
+
+/* ---------- NEXT ---------- */
+.next{background:var(--hero-bg);color:var(--hero-ink)}
+.next .eyebrow{color:var(--hero-accent)}
+.next .lead{color:var(--hero-muted)}
+.next-chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.next-chips div{border:1px solid var(--hero-line);border-radius:16px;padding:18px 20px;display:grid;gap:6px;flex:1 1 220px}
+.next-chips b{font-family:var(--f-display);font-weight:600;font-size:1rem}
+.next-chips span{font-size:.9rem;color:var(--hero-muted)}
+
+/* ---------- PILOT ---------- */
+.pilot-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.pilot-grid > *{min-width:0}
+.need{display:grid;gap:14px;margin-top:28px}
+.need > div{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.need .ic{width:44px;height:44px;border-radius:12px;background:var(--turq-soft);display:grid;place-items:center}
+.need .ic svg{width:22px;height:22px;stroke:var(--turq);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.need p{color:var(--muted);font-size:.95rem}
+form{display:grid;gap:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row2 > *{min-width:0}
+.field{display:grid;gap:6px}
+.field > label,.field legend{font-size:.86rem;color:var(--muted)}
+fieldset{border:0;padding:0;margin:0}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.roles label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer;font-size:.92rem;background:var(--bg)}
+.roles input{accent-color:var(--turq)}
+.roles label:has(input:checked){border-color:var(--turq);background:var(--turq-soft)}
+.result{border:1px dashed var(--turq);border-radius:var(--r);padding:18px;background:var(--bg)}
+.result pre{white-space:pre-wrap;font:400 .85rem/1.6 var(--f-mono);margin:10px 0 14px;color:var(--ink)}
+.result .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.result small{color:var(--muted)}
+
+footer{border-top:1px solid var(--line);padding-block:36px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+footer .logo{color:var(--ink);font-size:1.05rem}
+
+@media (max-width:1060px){ .nav ul{gap:16px;font-size:.86rem} }
+@media (max-width:980px){
+  .hero-grid,.problem-grid,.pilot-grid,.detect-grid,.teaser,.app-grid{grid-template-columns:1fr;gap:40px}
+  .app-top .langs{margin-left:0}
+  .sim{grid-template-columns:1fr}
+  .who-grid{grid-template-columns:1fr}
+  .readout{left:auto;right:-8px;bottom:-26px}
+  .phone-stage{margin-bottom:24px}
+  .hard-grid{grid-template-columns:1fr}
+  .nav ul{display:none}
+}
+@media (max-width:820px){
+  .flow{grid-template-columns:1fr;gap:22px}
+  .flow::before{left:37px;right:auto;top:30px;bottom:30px;border-top:0;border-left:2px dashed var(--line)}
+  .flow .drop{display:none}
+  .step{grid-template-columns:76px 1fr;column-gap:18px}
+  .step .ico{grid-row:span 3}
+  .model-grid{grid-template-columns:1fr}
+  .model-grid > div{border-right:0;border-bottom:1px solid var(--line)}
+  .model-grid > div:last-child{border-bottom:0}
+  .diag-cols{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .langbar{justify-content:flex-start}
+  .langbar svg{display:none}
+  .langs button{padding:8px 10px;font-size:.78rem}
+  .hard{grid-template-columns:1fr}
+  .hard .risk{border-right:0;border-bottom:1px solid var(--line)}
+  .row2{grid-template-columns:1fr}
+  .readout{position:relative;right:auto;bottom:auto;margin-top:14px;min-width:0}
+  .phone-stage{margin-bottom:0}
+  .dropzone{grid-template-columns:96px 1fr;gap:14px}
+  .thumb{width:96px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="bleed" x="0" y="-20%" width="100%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.7 0.03" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="ikatp" width="96" height="30" patternUnits="userSpaceOnUse">
+      <rect width="96" height="30" class="ik-bg"/>
+      <path d="M0 15 L24 1 L48 15 L24 29Z" class="ik-a"/>
+      <path d="M48 15 L72 1 L96 15 L72 29Z" class="ik-b"/>
+      <path d="M24 8 L33 15 L24 22 L15 15Z" class="ik-c"/>
+      <path d="M72 8 L81 15 L72 22 L63 15Z" class="ik-bg"/>
+      <path d="M72 11 L76 15 L72 19 L68 15Z" class="ik-c"/>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-stage">
+    <div class="i-mark"><span class="i-ring"></span><span class="i-ring"></span><span class="i-ring"></span><svg viewBox="0 0 32 32" class="i-logo" aria-hidden="true"><path class="i-drop" d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><g class="i-sprout"><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></g></svg></div>
+    <div class="i-word"><span class="i-s">S</span><span class="i-uv">uv</span><span class="i-h">H</span><span class="i-osil">osil</span></div>
+  </div>
+</div>
+<script>try{if(sessionStorage.getItem("suvhosil-intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.getElementById("intro").remove();}catch(e){}</script>
+<div class="bg-ripples" aria-hidden="true"><div class="ripples b1"><i></i><i></i><i></i><i></i><i></i></div><div class="ripples b2"><i></i><i></i><i></i><i></i><i></i></div></div>
+<div id="home">
+<header class="hero">
+  <div class="ripples r1" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="ripples r2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="langbar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+      <div class="langs" role="group" aria-label="Language / Til / Язык">
+        <button type="button" data-lang="uz" lang="uz">Oʻzbekcha</button>
+        <button type="button" data-lang="uzc" lang="uz-Cyrl">Ўзбекча</button>
+        <button type="button" data-lang="ru" lang="ru">Русский</button>
+        <button type="button" data-lang="en" lang="en">English</button>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="#top" id="top">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></svg>
+        <span>suv<span class="lm-h">hosil</span></span>
+      </a>
+      <ul>
+        <li><a href="#how" data-i18n="nav.how">How it works</a></li>
+        <li><a href="./" data-i18n="nav.demo">Demo</a></li>
+        <li><a href="#weather" data-i18n="nav.wx">Weather</a></li>
+        <li><a href="#diary" data-i18n="nav.dy">Water diary</a></li>
+        <li><a href="#detector" data-i18n="nav.det">Disease detector</a></li>
+        <li><a href="#model" data-i18n="nav.model">Model</a></li>
+        <li><a href="#season" data-i18n="nav.season">Season plan</a></li>
+      </ul>
+      <a class="btn btn-ghost" href="#pilot" style="padding:11px 18px;font-size:.9rem" data-i18n="nav.pilot">Host a pilot</a>
+    </nav>
+
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow" data-i18n="hero.eyebrow">Smart irrigation · Disease detection · Uzbekistan</p>
+        <h1 data-i18n="hero.h1">Water by <em>need</em>, not by habit.</h1>
+        <p class="uzline" data-i18n="hero.sub">Odatga emas, ehtiyojga qarab sugʻoring.</p>
+        <p class="lead" data-i18n="hero.lead">Small sensors in your soil, the weather forecast and your crop's needs, turned into one plain message in Uzbek each morning: which field to water, when, and for how long. And when a leaf looks sick, one photo tells you what it is.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="https://t.me/suvhosilbot" target="_blank" rel="noopener"><span data-i18n="hero.cta1">Open the bot in Telegram</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
+          <a class="btn btn-ghost" href="#detector" data-i18n="hero.cta2">Check a sick leaf</a>
+        </div>
+        <ul class="facts">
+          <li data-i18n="hero.f1">No hardware to buy</li>
+          <li data-i18n="hero.f2">Paid per hectare, per season</li>
+          <li data-i18n="hero.f3">LoRa radio where mobile signal is weak</li>
+        </ul>
+      </div>
+
+      <div class="phone-stage">
+        <p class="live-cap" data-i18n="live.cap">Live · today's message from the bot</p>
+        <div class="phone">
+          <div class="screen">
+            <div class="chat-top">
+              <div class="avatar"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#fff"/><path d="M16 27.2v-8.6" stroke="#157A4F" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#157A4F"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#157A4F"/></svg></div>
+              <div><b>SuvHosil bot</b><small>@suvhosilbot</small></div>
+            </div>
+            <div class="chat" aria-live="polite">
+              <div class="bubble live-msg" id="liveMsg"></div>
+              <a class="bubble-btn" href="https://t.me/suvhosilbot" target="_blank" rel="noopener" data-i18n="live.btn">Get this every morning in Telegram →</a>
+            </div>
+          </div>
+        </div>
+        <div class="live-ctrls">
+          <label><span data-i18n="wx.region">Region</span><select id="liveRegion"></select></label>
+          <label><span data-i18n="wx.crop">Crop</span><select id="liveCrop"></select></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<svg class="ikat" preserveAspectRatio="none" aria-hidden="true"><rect width="100%" height="30" fill="url(#ikatp)" filter="url(#bleed)"/></svg>
+
+<main>
+<section id="problem">
+  <div class="wrap problem-grid">
+    <div>
+      <p class="eyebrow" data-i18n="prob.eyebrow">The problem</p>
+      <h2 style="margin-top:14px" data-i18n="prob.h2">Farmers pay for water twice.</h2>
+      <div class="twice">
+        <div><span class="n">1</span><div><h3 data-i18n="prob.1h">Once in the canal and the pump</h3><p data-i18n="prob.1p">Flood irrigation and watering on a fixed schedule send water to fields that don't need it, and every extra hour of pumping is paid for in electricity or diesel.</p></div></div>
+        <div><span class="n">2</span><div><h3 data-i18n="prob.2h">Again at harvest</h3><p data-i18n="prob.2p">Too much water drowns roots and washes out fertilizer. Too little at the wrong stage, like cotton at flowering, cuts the yield. Both show up on the scale in autumn.</p></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="big-stat">
+        <div class="num">~90<small>%</small></div>
+        <p data-i18n="prob.stat">of the water Uzbekistan withdraws goes to agriculture. Saving even a small share of it matters at national scale.</p>
+        <p class="src" data-i18n="prob.src">Approximate share, based on FAO AQUASTAT estimates.</p>
+      </div>
+      <ul class="causes">
+        <li data-i18n="prob.c1">Lower levels in the Amu Darya and Syr Darya each dry year</li>
+        <li data-i18n="prob.c2">Hotter summers that raise crop water demand</li>
+        <li data-i18n="prob.c3">Irrigation decided by habit and calendar, not by what the soil says</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="how.eyebrow">How it works</p>
+      <h2 data-i18n="how.h2">From a sensor in the soil to a message on your phone.</h2>
+      <p class="lead" data-i18n="how.lead">Five steps, in the order the data travels. The farmer only ever sees the fourth one.</p>
+    </div>
+    <ol class="flow">
+      <span class="drop" aria-hidden="true"></span>
+      <li class="step">
+        <div class="ico"><svg viewBox="0 0 40 40"><path d="M4 26h32"/><path d="M20 8v26" class="acc"/><rect x="16" y="28" width="8" height="8" rx="2" class="acc"/><path d="M8 32h4M28 32h4M10 36h3M27 36h3"/></svg></div>
+        <span class="k" data-i18n="how.s1k">01 · IN THE SOIL</span>
+        <h3 data-i18n="how.s1h">Sensors measure moisture</h3>
+        <p data-i18n="how.s1p">Small probes at root depth in different parts of each field read soil moisture, and some also soil temperature.</p>
+      </li>
+      <li class="step">
+        <div class="ico"><svg viewBox="0 0 40 40"><path d="M20 22v14"/><circle cx="20" cy="18" r="3" class="acc"/><path d="M13 11a10 10 0 0 0 0 14M27 11a10 10 0 0 1 0 14" class="acc"/><path d="M8 6a17 17 0 0 0 0 24M32 6a17 17 0 0 1 0 24"/></svg></div>
+        <span class="k" data-i18n="how.s2k">02 · OVER THE AIR</span>
+        <h3 data-i18n="how.s2h">Data travels by radio</h3>
+        <p data-i18n="how.s2p">Readings go out over mobile networks or LoRa, a long-range, low-power radio that works far from good internet.</p>
+      </li>
+      <li class="step">
+        <div class="ico"><svg viewBox="0 0 40 40"><path d="M12 22a6 6 0 0 1 1-12 8 8 0 0 1 15 2 5 5 0 0 1 0 10z"/><path d="M15 28l-2 4M21 28l-2 4M27 28l-2 4" class="acc"/></svg></div>
+        <span class="k" data-i18n="how.s3k">03 · IN THE MODEL</span>
+        <h3 data-i18n="how.s3h">Combined with forecast and crop</h3>
+        <p data-i18n="how.s3p">Soil readings meet the weather forecast and the crop's needs: cotton, wheat, vegetables or orchards, each at its growth stage.</p>
+      </li>
+      <li class="step">
+        <div class="ico"><svg viewBox="0 0 40 40"><rect x="11" y="4" width="18" height="32" rx="4"/><path d="M15 13h10M15 18h7" class="acc"/><path d="M15 23h9"/></svg></div>
+        <span class="k" data-i18n="how.s4k">04 · ON YOUR PHONE</span>
+        <h3 data-i18n="how.s4h">One message in Uzbek</h3>
+        <p data-i18n="how.s4p">A Telegram bot tells the farmer what to do, field by field, in plain words. No dashboards to learn.</p>
+      </li>
+      <li class="step later">
+        <div class="ico"><svg viewBox="0 0 40 40"><path d="M4 20h10M26 20h10"/><path d="M14 14v12l12-12v12z" class="acc"/><path d="M20 20v-10M16 10h8"/></svg></div>
+        <span class="k" data-i18n="how.s5k">05 · LATER</span>
+        <h3 data-i18n="how.s5h">Pumps and valves act on it</h3>
+        <p data-i18n="how.s5p">Once trust is earned, the same advice can open valves and start pumps automatically.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<svg class="ikat" preserveAspectRatio="none" aria-hidden="true"><rect width="100%" height="30" fill="url(#ikatp)" filter="url(#bleed)"/></svg>
+
+<section class="demo-teaser" id="demo-teaser">
+  <div class="wrap">
+    <a class="demo-card" href="./">
+      <span class="eyebrow" data-i18n="demo.tEyebrow">Demo</span>
+      <div><h3 data-i18n="demo.tTitle">See how the field sensors will work</h3><p data-i18n="demo.tText">Three example fields: move the soil-moisture sliders and watch the bot's advice change.</p></div>
+      <b data-i18n="demo.tGo">Open the demo →</b>
+    </a>
+  </div>
+</section>
+
+<!-- WEATHER + WATERING CALENDAR -->
+<section class="wx" id="weather">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="wx.eyebrow">Weather &amp; watering calendar</p>
+      <h2 data-i18n="wx.h2">Seven days ahead: when it rains, when to water.</h2>
+      <p class="lead" data-i18n="wx.lead">The real forecast for your region, turned into a watering plan for your crop. Pick your region, your crop and when you last watered.</p>
+    </div>
+    <div class="wx-ctrls">
+      <div class="field"><label for="wxRegion" data-i18n="wx.region">Region</label><select id="wxRegion"></select></div>
+      <div class="field"><label for="wxCrop" data-i18n="wx.crop">Crop</label><select id="wxCrop"></select></div>
+      <div class="field"><label for="wxLast" data-i18n="wx.last">Last watered</label><select id="wxLast"></select></div>
+      <button class="btn btn-line" type="button" id="wxLoc" data-i18n="wx.loc">Use my location</button>
+    </div>
+    <p class="wx-status" id="wxStatus" aria-live="polite"></p>
+    <div class="wx-days" id="wxDays"></div>
+    <div class="wx-sum" style="flex-wrap:wrap"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#157A4F"/><path d="M16 27.2v-8.6" stroke="#F2F6EF" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#F2F6EF"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#F2F6EF"/></svg><div><b id="wxSum"></b><p class="note" style="margin-top:4px" data-i18n="wx.note">Watering days are estimated from evaporation and rain, without sensors. With SuvHosil sensors in the field, the plan uses the real soil moisture.</p></div><button class="ask-ai" type="button" data-ask="wx" data-i18n="wx.askAi">Ask AI about this plan</button></div>
+  </div>
+</section>
+
+<!-- WATER DIARY -->
+<section id="diary">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="dy.eyebrow">Water diary</p>
+      <h2 data-i18n="dy.h2">How much water did your field use this month?</h2>
+      <p class="lead" data-i18n="dy.lead">Write down each watering. SuvHosil adds it up by month and year, counts electricity and cost, and compares it with what your crop really needed in that weather.</p>
+    </div>
+    <div class="dy-top">
+      <div>
+        <div class="panel">
+          <h3 data-i18n="dy.setH">Your field and pump</h3>
+          <div class="dy-set">
+            <div class="field"><label for="dyArea" data-i18n="dy.area">Area, ha</label><input type="number" id="dyArea" min="0.1" step="0.1" inputmode="decimal"></div>
+            <div class="field"><label for="dyFlow" data-i18n="dy.flow">Pump flow, m³/hour</label><input type="number" id="dyFlow" min="1" step="1" inputmode="decimal"></div>
+            <div class="field"><label for="dyPower" data-i18n="dy.power">Pump power, kW</label><input type="number" id="dyPower" min="0" step="0.5" inputmode="decimal"></div>
+            <div class="field"><label for="dyPrice" data-i18n="dy.price">Electricity, soʻm per kWh</label><input type="number" id="dyPrice" min="0" step="10" inputmode="decimal"></div>
+            <div class="field"><label for="dyRegion" data-i18n="wx.region">Region</label><select id="dyRegion"></select></div>
+            <div class="field"><label for="dyCrop" data-i18n="wx.crop">Crop</label><select id="dyCrop"></select></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3 data-i18n="dy.addH">Add a watering</h3>
+          <form class="dy-add" id="dyForm">
+            <div class="field"><label for="dyDate" data-i18n="dy.date">Date</label><input type="date" id="dyDate" required></div>
+            <div class="field"><label for="dyHours" data-i18n="dy.hours">Pump hours</label><input type="number" id="dyHours" min="0.5" max="24" step="0.5" inputmode="decimal" required></div>
+            <button class="btn btn-solid" type="submit" data-i18n="dy.add">Add</button>
+          </form>
+          <div class="dy-tools">
+            <button class="btn btn-line" type="button" id="dyExample" data-i18n="dy.example">Load an example season</button>
+            <button class="btn btn-line" type="button" id="dyCsv" data-i18n="dy.csv">Download CSV</button>
+            <button class="btn btn-line" type="button" id="dyClear" data-i18n="dy.clear">Clear diary</button>
+          </div>
+          <p class="note" data-i18n="dy.local">Your diary is saved only on this device.</p>
+        </div>
+      </div>
+      <div>
+        <span class="dy-ex" id="dyExBadge" hidden data-i18n="dy.exBadge">Example data</span>
+        <div class="dy-monthnav"><button type="button" id="dyPrev" aria-label="Previous month">‹</button><b id="dyMonth"></b><button type="button" id="dyNext" aria-label="Next month">›</button></div>
+        <div class="dy-stats" id="dyStats"></div>
+        <div class="dy-insight" id="dyInsight"><p id="dyInsightText"></p><button class="ask-ai" type="button" data-ask="dy" data-i18n="dy.askAi">Ask AI how to save water</button></div>
+        <div class="dy-chart">
+          <h3><span id="dyYearTitle"></span><span class="lg"><span><i style="background:var(--turq)"></i><span data-i18n="dy.lgUsed">water you gave</span></span><span><i style="background:var(--amber)"></i><span data-i18n="dy.lgNeed">crop need (weather)</span></span></span></h3>
+          <svg id="dyChart" viewBox="0 0 640 220" role="img" aria-label="Water given and crop need by month"></svg>
+          <div class="dy-year" id="dyYear"></div>
+        </div>
+        <div class="dy-list"><h3 data-i18n="dy.listH">Waterings this month</h3><div id="dyList"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DISEASE DETECTOR: teaser here, the tool itself lives on its own page (#detector) -->
+<section class="detect" id="disease">
+  <div class="wrap teaser">
+    <div>
+      <p class="eyebrow" data-i18n="det.eyebrow">Crop disease detector · second service</p>
+      <h2 style="margin-top:14px" data-i18n="det.h2">Photograph a sick leaf. Find out what it is.</h2>
+      <p class="lead" style="margin-top:16px" data-i18n="det.lead">A farmer sends a photo of a leaf, fruit or stem. The platform checks it for disease, pests or nutrient problems and answers in plain language with what to do next.</p>
+      <ol class="dsteps">
+        <li><div><h3 data-i18n="det.s1h">Take a photo</h3><p data-i18n="det.s1p">One close-up in daylight, from the phone or straight in the Telegram bot.</p></div></li>
+        <li><div><h3 data-i18n="det.s2h">The detector looks for signs</h3><p data-i18n="det.s2p">Spots, mould, curling, holes, discolouration. It names the most likely cause and says how sure it is.</p></div></li>
+        <li><div><h3 data-i18n="det.s3h">Get the next step</h3><p data-i18n="det.s3p">What to do today, how to stop it spreading, and when to call the agronomist.</p></div></li>
+      </ol>
+      <a class="btn btn-solid" href="#detector"><span data-i18n="det.open">Open the disease detector</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
+    </div>
+    <a class="teaser-card" href="#detector">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M50 94 C49 82 48 74 47 67 C37 73 21 74 12 64 C22 60 30 54 34 48 C22 46 10 36 9 23 C24 25 34 32 40 40 C38 28 40 16 50 5 C60 16 62 28 60 40 C66 32 76 25 91 23 C90 36 78 46 66 48 C70 54 78 60 88 64 C79 74 63 73 53 67 C52 74 51 82 50 94Z" fill="#5E9B4A"/>
+        <path d="M50 92 L50 30 M50 62 L24 40 M50 62 L76 40 M50 66 L20 62 M50 66 L80 62" stroke="#3F7533" stroke-width="1.4" fill="none"/>
+        <g fill="#7A4A1E" stroke="#3E2410" stroke-width="1.2"><circle cx="36" cy="44" r="4"/><circle cx="62" cy="36" r="3"/><circle cx="68" cy="56" r="4.5"/><circle cx="30" cy="60" r="3"/></g>
+        <g fill="none" stroke="#F5B942" stroke-width="1" stroke-dasharray="2 2"><circle cx="36" cy="44" r="8"/><circle cx="68" cy="56" r="9"/></g>
+      </svg>
+      <span class="scanline"></span>
+      <span class="cap"><span data-i18n="det.card">Its own page, made for phones</span><b data-i18n="det.cardGo">Open →</b></span>
+    </a>
+  </div>
+</section>
+
+<section id="model">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="model.eyebrow">The model</p>
+      <h2 data-i18n="model.h2">You never buy a sensor.</h2>
+      <p class="lead" data-i18n="model.lead">SuvHosil sells a service, not hardware. The sensors stay our property: we install them, maintain them and replace them when a tractor finds one.</p>
+    </div>
+    <div class="model-grid">
+      <div><span class="k" data-i18n="model.m1k">We own</span><h3 data-i18n="model.m1h">Sensors, gateways, upkeep</h3><p data-i18n="model.m1p">Installed before the season, checked during it, collected after harvest. Dust, heat and breakage are our problem.</p></div>
+      <div><span class="k" data-i18n="model.m2k">You pay</span><h3 data-i18n="model.m2h">Per hectare, per season</h3><p data-i18n="model.m2p">One seasonal subscription covers the advice, the monitoring and the support. Bigger farms pay for more hectares, not more devices.</p></div>
+      <div><span class="k" data-i18n="model.m3k">You can stop</span><h3 data-i18n="model.m3h">We take the sensors back</h3><p data-i18n="model.m3p">No contract that outlives its value. If the subscription ends, the equipment comes home with us.</p></div>
+    </div>
+    <ul class="covers">
+      <li data-i18n="model.c1">Daily advice in Uzbek</li>
+      <li data-i18n="model.c2">Field-by-field monitoring</li>
+      <li data-i18n="model.c3">Disease detection from photos</li>
+      <li data-i18n="model.c4">Sensor repair and replacement</li>
+      <li data-i18n="model.c5">Agronomist support</li>
+      <li data-i18n="model.c6">End-of-season water report</li>
+    </ul>
+  </div>
+</section>
+
+<section class="who" id="who">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="who.eyebrow">Who it's for</p>
+      <h2 data-i18n="who.h2">Three kinds of customer, one first target.</h2>
+    </div>
+    <div class="who-grid">
+      <article class="who-card first">
+        <span class="pill" data-i18n="who.p1">First customer</span>
+        <h3 data-i18n="who.h1">Cotton and grain clusters</h3>
+        <p data-i18n="who.d1">Companies managing thousands of hectares, with agronomists on staff and a pump electricity bill they can measure. One contract covers many fields, and the savings add up fast.</p>
+        <div class="crops"><span data-i18n="who.chip1">paxta · cotton</span><span data-i18n="who.chip2">bugʻdoy · wheat</span><span data-i18n="who.chip3">1 000+ ha</span></div>
+      </article>
+      <article class="who-card">
+        <span class="pill" data-i18n="who.p2">High value</span>
+        <h3 data-i18n="who.h2b">Orchards and greenhouses</h3>
+        <p data-i18n="who.d2">Apples, cherries, grapes and greenhouse vegetables earn so much per hectare that every drop and every sick tree counts.</p>
+      </article>
+      <article class="who-card">
+        <span class="pill" data-i18n="who.p3">Co-funding</span>
+        <h3 data-i18n="who.h3">Government and international programs</h3>
+        <p data-i18n="who.d3">Water saving is a national priority, and development partners such as the World Bank, UN agencies and GIZ fund projects like this one.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<svg class="ikat" preserveAspectRatio="none" aria-hidden="true"><rect width="100%" height="30" fill="url(#ikatp)" filter="url(#bleed)"/></svg>
+
+<section id="season">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="sea.eyebrow">Season plan · 2027</p>
+      <h2 data-i18n="sea.h2">Start small: one farm, one season, real numbers.</h2>
+      <p class="lead" data-i18n="sea.lead">Farmers trust what they see in their own field. So the first year is one free pilot on 2–5 hectares, measured against a neighbouring field without sensors.</p>
+    </div>
+    <div class="gantt-wrap" role="region" aria-label="Pilot timeline, December 2026 to November 2027" tabindex="0">
+      <div class="gantt" id="gantt"></div>
+    </div>
+    <div class="measure">
+      <table>
+        <caption data-i18n="sea.cap">What we will measure in the pilot</caption>
+        <thead><tr><th data-i18n="sea.th1">Metric</th><th data-i18n="sea.th2">Unit</th><th data-i18n="sea.th3">Sensor field</th><th data-i18n="sea.th4">Control field</th></tr></thead>
+        <tbody>
+          <tr><td data-i18n="sea.m1">Water applied</td><td class="unit" data-i18n="sea.u1">m³ / ha</td><td class="tbd" data-i18n="sea.tbd">Oct 2027</td><td class="tbd" data-i18n="sea.tbd">Oct 2027</td></tr>
+          <tr><td data-i18n="sea.m2">Pump energy</td><td class="unit" data-i18n="sea.u2">kWh / ha</td><td class="tbd" data-i18n="sea.tbd">Oct 2027</td><td class="tbd" data-i18n="sea.tbd">Oct 2027</td></tr>
+          <tr><td data-i18n="sea.m3">Irrigation events</td><td class="unit" data-i18n="sea.u3">count</td><td class="tbd" data-i18n="sea.tbd">Oct 2027</td><td class="tbd" data-i18n="sea.tbd">Oct 2027</td></tr>
+          <tr><td data-i18n="sea.m4">Harvest</td><td class="unit" data-i18n="sea.u4">t / ha</td><td class="tbd" data-i18n="sea.tbd">Oct 2027</td><td class="tbd" data-i18n="sea.tbd">Oct 2027</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="risks" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="risk.eyebrow">The hard parts</p>
+      <h2 data-i18n="risk.h2">What can go wrong, and the plan for it.</h2>
+    </div>
+    <div class="hard-grid">
+      <div class="hard"><div class="risk"><span class="lab" data-i18n="risk.r">Risk</span><h3 data-i18n="risk.r1h">Farmers don't trust apps</h3><p data-i18n="risk.r1p">Traditional farms won't change habits on a promise.</p></div><div class="plan"><span class="lab" data-i18n="risk.p">Plan</span><h3 data-i18n="risk.p1h">Show it in their field</h3><p data-i18n="risk.p1p">A side-by-side pilot and an agronomist who speaks their language. Results first, sales later.</p></div></div>
+      <div class="hard"><div class="risk"><span class="lab" data-i18n="risk.r">Risk</span><h3 data-i18n="risk.r2h">Hardware breaks</h3><p data-i18n="risk.r2p">Dust, 45 °C heat, tractors and theft.</p></div><div class="plan"><span class="lab" data-i18n="risk.p">Plan</span><h3 data-i18n="risk.p2h">Build for the field</h3><p data-i18n="risk.p2p">Sealed enclosures, buried probes with marked posts, spare stock and scheduled maintenance visits.</p></div></div>
+      <div class="hard"><div class="risk"><span class="lab" data-i18n="risk.r">Risk</span><h3 data-i18n="risk.r3h">Slow sales cycles</h3><p data-i18n="risk.r3p">Clusters and programs take months to decide.</p></div><div class="plan"><span class="lab" data-i18n="risk.p">Plan</span><h3 data-i18n="risk.p3h">Start the talks early</h3><p data-i18n="risk.p3p">Pitch with pilot data in autumn, apply for grants in parallel, sign before the next spring.</p></div></div>
+      <div class="hard"><div class="risk"><span class="lab" data-i18n="risk.r">Risk</span><h3 data-i18n="risk.r4h">Wrong diagnosis</h3><p data-i18n="risk.r4p">A photo can look like one disease and be another.</p></div><div class="plan"><span class="lab" data-i18n="risk.p">Plan</span><h3 data-i18n="risk.p4h">Agronomist in the loop</h3><p data-i18n="risk.p4p">The detector says how sure it is, and anything that needs chemicals goes to an agronomist first.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="next" id="next">
+  <div class="wrap">
+    <div class="sec-head" style="margin-bottom:0">
+      <p class="eyebrow" data-i18n="next.eyebrow">Beyond water</p>
+      <h2 data-i18n="next.h2">Every season of data makes the next service possible.</h2>
+      <p class="lead" data-i18n="next.lead">Once sensors and photos come in from hundreds of fields, the same data can answer more questions than “when should I water?”</p>
+    </div>
+    <div class="next-chips">
+      <div><b data-i18n="next.1h">Disease forecasts</b><span data-i18n="next.1p">Warnings before spots appear, from humidity and temperature patterns.</span></div>
+      <div><b data-i18n="next.2h">Harvest prediction</b><span data-i18n="next.2p">Yield estimates from a season of water and heat data.</span></div>
+      <div><b data-i18n="next.3h">Fertilizer advice</b><span data-i18n="next.3p">Timing feed with irrigation so it reaches the roots instead of the drain.</span></div>
+      <div><b data-i18n="next.4h">Automatic valves</b><span data-i18n="next.4p">Advice that turns into action, with the farmer able to override.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="pilot">
+  <div class="wrap pilot-grid">
+    <div>
+      <p class="eyebrow" data-i18n="pil.eyebrow">Spring 2027 pilot</p>
+      <h2 style="margin-top:14px" data-i18n="pil.h2">We're looking for two people.</h2>
+      <div class="need">
+        <div><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7zM12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/></svg></span><div><h3 data-i18n="pil.n1h">An agronomist</h3><p data-i18n="pil.n1p">On the team or as an advisor. Someone who knows crops, soil and the people who farm them, and wants to see water saved.</p></div></div>
+        <div><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l7-5 7 5v10"/><path d="M10 20v-5h4v5"/></svg></span><div><h3 data-i18n="pil.n2h">One farm or orchard</h3><p data-i18n="pil.n2p">Willing to test SuvHosil for free on 2–5 hectares through one full season, with a control field next to it.</p></div></div>
+      </div>
+    </div>
+    <div class="panel" style="padding:26px">
+      <form id="pilotForm" novalidate>
+        <fieldset class="field">
+          <legend data-i18n="pil.iam">I am</legend>
+          <div class="roles">
+            <label><input type="radio" name="role" id="r-farm" value="0" checked> <span data-i18n="pil.r1">A farm or orchard</span></label>
+            <label><input type="radio" name="role" id="r-agro" value="1"> <span data-i18n="pil.r2">An agronomist</span></label>
+            <label><input type="radio" name="role" id="r-org" value="2"> <span data-i18n="pil.r3">A cluster or program</span></label>
+          </div>
+        </fieldset>
+        <div class="row2">
+          <div class="field"><label for="fname" data-i18n="pil.name">Name</label><input type="text" id="fname" data-i18n-ph="pil.phname" placeholder="e.g. Akmal Karimov" autocomplete="name"></div>
+          <div class="field"><label for="region" data-i18n="pil.region">Region</label><select id="region"></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="crop" data-i18n="pil.crop">Main crop</label><select id="crop"></select></div>
+          <div class="field"><label for="ha" data-i18n="pil.ha">Hectares</label><input type="number" id="ha" min="0" step="0.5" data-i18n-ph="pil.phha" placeholder="e.g. 4"></div>
+        </div>
+        <div class="field"><label for="phone" data-i18n="pil.phone">Phone</label><input type="tel" id="phone" placeholder="+998 90 123 45 67" autocomplete="tel"></div>
+        <div class="hp" aria-hidden="true"><label for="website">Website</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+        <button class="btn btn-solid" type="submit" id="sendBtn" style="justify-self:start" data-i18n="pil.btn">Send my request</button>
+        <p class="form-note" data-i18n="pil.privacy">Your name and phone go only to the SuvHosil team.</p>
+        <p class="doc-msg" id="formMsg" aria-live="polite"></p>
+        <p class="form-ok" id="formOk" hidden></p>
+        <div class="result" id="result" hidden>
+          <strong data-i18n="pil.ready">Your request is ready to send</strong>
+          <pre id="resultText"></pre>
+          <div class="acts"><button class="btn btn-solid" type="button" id="copyBtn" style="padding:11px 18px" data-i18n="pil.copy">Copy text</button><small id="copyMsg"></small></div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#157A4F"/><path d="M16 27.2v-8.6" stroke="#F2F6EF" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#F2F6EF"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#F2F6EF"/></svg>suv<span class="lm-h">hosil</span></span>
+    <span data-i18n="foot"><i>SuvHosil</i> joins two Uzbek words: <i>suv</i>, water, and <i>hosil</i>, harvest. Less water wasted, a healthier crop.</span>
+  </div>
+</footer>
+</div>
+
+<!-- ===== DEMO: separate page, shown at #demo ===== -->
+<div class="app" id="demoApp" hidden>
+  <header class="app-top">
+    <div class="wrap app-top-in">
+      <a class="logo" href="app.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></svg><span>suv<span class="lm-h">hosil</span></span></a>
+      <span class="app-name" data-i18n="demo.appname">Demo</span>
+      <div class="langs" role="group" aria-label="Language / Til / Язык">
+        <button type="button" data-lang="uz" lang="uz">Oʻzbekcha</button>
+        <button type="button" data-lang="uzc" lang="uz-Cyrl">Ўзбекча</button>
+        <button type="button" data-lang="ru" lang="ru">Русский</button>
+        <button type="button" data-lang="en" lang="en">English</button>
+      </div>
+      <a class="btn btn-primary demo-enter-top" href="app.html" data-i18n="demo.enter">Enter the website →</a>
+    </div>
+  </header>
+  <main class="wrap app-main" style="padding-bottom:0">
+    <p class="eyebrow" style="margin-top:10px" data-i18n="demo.eyebrow">Demo · how it will work</p>
+    <h1 data-i18n="demo.h1">This is a demo. The fields and sensors here are examples.</h1>
+    <div class="demo-enter-box">
+      <p data-i18n="demo.enterText">The real tools are on the website: live weather and watering calendar, water diary, disease detector and the AI agronomist.</p>
+      <a class="btn btn-solid" href="app.html" data-i18n="demo.enter">Enter the website →</a>
+    </div>
+    <p class="demo-banner" data-i18n="demo.lead">Real SuvHosil field sensors start with the spring 2027 pilot. Until then, this page shows how they will turn soil moisture into the morning message. Everything on the main site is live: the bot, the weather calendar and the disease detector.</p>
+    <div class="demo-grid">
+      <div class="phone-stage">
+        <p class="live-cap" style="color:var(--amber)" data-i18n="demo.chatCap">Example · a morning message with field sensors</p>
+        <div class="phone">
+          <div class="screen">
+            <div class="chat-top">
+              <div class="avatar"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#fff"/><path d="M16 27.2v-8.6" stroke="#157A4F" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#157A4F"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#157A4F"/></svg></div>
+              <div><b>SuvHosil bot</b><small data-i18n="chat.sub">3 fields · 12 sensors online</small></div>
+              <button class="tr-toggle" id="trToggle" type="button" aria-pressed="false">EN</button>
+            </div>
+            <div class="chat" id="chat">
+              <span class="day uzt">Bugun · 06:00</span>
+              <div class="bubble"><span class="uzt">Xayrli tong! Bugungi maslahat:</span><span class="tr" data-tr="t1" hidden></span><time>06:00</time></div>
+              <div class="bubble"><span class="uzt"><span class="tag go">SUV</span><b>2-dala (paxta):</b> ertaga ertalab sugʻoring, taxminan 4 soat.</span><span class="tr" data-tr="t2" hidden></span><time>06:00</time></div>
+              <div class="bubble"><span class="uzt"><span class="tag ok">OK</span><b>1-dala (bugʻdoy):</b> bu hafta sugʻorish shart emas.</span><span class="tr" data-tr="t3" hidden></span><time>06:00</time></div>
+              <div class="bubble"><span class="uzt"><span class="tag ok">OK</span><b>3-dala (bogʻ):</b> namlik 28%. 3 kundan keyin sugʻorish kerak boʻladi.</span><span class="tr" data-tr="t4" hidden></span><time>06:01</time></div>
+              <div class="bubble"><span class="uzt">Shanba kuni 6 mm yomgʻir kutilmoqda.</span><span class="tr" data-tr="t5" hidden></span><time>06:01</time></div>
+            </div>
+          </div>
+        </div>
+        <div class="readout" aria-label="Example sensor reading">
+          <span class="live">Sensor D2-04</span><br>
+          depth&nbsp;&nbsp;&nbsp;&nbsp;30 cm<br>
+          moisture <b>23.1% VWC</b><br>
+          soil&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;27.8 °C<br>
+          LoRa&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;−112 dBm · 12 min
+        </div>
+      </div>
+
+      <div>
+        <h3 data-i18n="demo.howH">What the sensors add</h3>
+        <p class="lead" style="margin-top:10px" data-i18n="demo.howP">Today the bot estimates watering from the weather alone. With sensors in the soil it knows the real moisture in each part of the field, so the advice is field-by-field and much more exact.</p>
+      </div>
+    </div>
+  </main>
+<section id="simulator">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="sim.eyebrow">Field simulator</p>
+      <h2 data-i18n="sim.h2">Move the sliders. Read tomorrow's message.</h2>
+      <p class="lead" data-i18n="sim.lead">A simplified version of the advice logic. Change the crop, the soil moisture each sensor reports and the forecast, and watch the farm map and the bot message update.</p>
+    </div>
+    <div class="sim">
+      <div>
+        <div class="panel">
+          <h3 data-i18n="sim.forecast">Forecast · next 3 days</h3>
+          <div class="ctrl">
+            <label for="rain"><span data-i18n="sim.rain">Rain expected</span> <output id="rainOut">0 mm</output></label>
+            <input type="range" id="rain" min="0" max="25" step="1" value="0">
+          </div>
+          <div class="ctrl">
+            <label for="temp"><span data-i18n="sim.temp">Daytime high</span> <output id="tempOut">34 °C</output></label>
+            <input type="range" id="temp" min="18" max="44" step="1" value="34">
+          </div>
+        </div>
+        <div id="fieldCtrls"></div>
+      </div>
+      <div class="sim-out">
+        <div class="map">
+          <svg viewBox="0 0 520 360" role="img" aria-label="Farm map with three fields colored by soil moisture">
+            <defs>
+              <pattern id="rows" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+                <path d="M0 5h10" stroke="rgba(11,16,40,.14)" stroke-width="1.4"/>
+              </pattern>
+            </defs>
+            <polygon class="plot" id="p0" points="18,24 252,14 260,172 28,180"/>
+            <polygon class="plot" id="p1" points="272,16 502,30 494,174 280,170"/>
+            <polygon class="plot" id="p2" points="28,202 494,196 504,342 18,338"/>
+            <polygon points="18,24 252,14 260,172 28,180" fill="url(#rows)" pointer-events="none"/>
+            <polygon points="272,16 502,30 494,174 280,170" fill="url(#rows)" pointer-events="none"/>
+            <polygon points="28,202 494,196 504,342 18,338" fill="url(#rows)" pointer-events="none"/>
+            <path class="canal" d="M0 190 C 120 184, 260 196, 520 186"/>
+            <path class="canal" d="M266 14 L 268 188"/>
+            <path class="canal-hi" d="M0 190 C 120 184, 260 196, 520 186"/>
+            <path class="canal-hi" d="M266 14 L 268 188"/>
+            <g id="sensors"></g>
+            <text class="lbl" x="40" y="50" id="l0"></text>
+            <text class="pct" x="40" y="88" id="v0"></text>
+            <text class="lbl" x="292" y="56" id="l1"></text>
+            <text class="pct" x="292" y="94" id="v1"></text>
+            <text class="lbl" x="44" y="232" id="l2"></text>
+            <text class="pct" x="44" y="270" id="v2"></text>
+            <text x="470" y="182" font-family="JetBrains Mono, monospace" font-size="10" fill="#0B1028" text-anchor="end" opacity=".7" id="aryq">aryq</text>
+          </svg>
+          <div class="legend"><span data-i18n="sim.dry">dry 12%</span><span class="bar"></span><span data-i18n="sim.wet">saturated 42%</span><span data-i18n="sim.vwc">· soil moisture, VWC</span></div>
+        </div>
+        <div class="msg" aria-live="polite">
+          <div class="bubble">
+            <b>SuvHosil bot</b> · <span class="mono uzt" style="font-size:.75rem">ertaga 06:00</span>
+            <div class="msg-lines" id="msgLines"></div>
+          </div>
+          <p class="note" data-i18n="sim.note">Simplified model for demonstration. Real advice also uses soil type, growth stage, sensor depth and field calibration done with an agronomist.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+  <section class="demo-final">
+    <div class="wrap">
+      <h2 data-i18n="demo.finalH">Ready to try the real thing?</h2>
+      <p class="lead" data-i18n="demo.enterText">The real tools are on the website: live weather and watering calendar, water diary, disease detector and the AI agronomist.</p>
+      <a class="btn btn-primary" href="app.html" data-i18n="demo.enter">Enter the website →</a>
+    </div>
+  </section>
+</div>
+
+<!-- ===== DISEASE DETECTOR: separate page, shown at #detector ===== -->
+<div class="app" id="detectorApp" hidden>
+  <header class="app-top">
+    <div class="wrap app-top-in">
+      <a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></svg><span>suv<span class="lm-h">hosil</span></span></a>
+      <span class="app-name" data-i18n="det.appname">Disease detector</span>
+      <div class="langs" role="group" aria-label="Language / Til / Язык">
+        <button type="button" data-lang="uz" lang="uz">Oʻzbekcha</button>
+        <button type="button" data-lang="uzc" lang="uz-Cyrl">Ўзбекча</button>
+        <button type="button" data-lang="ru" lang="ru">Русский</button>
+        <button type="button" data-lang="en" lang="en">English</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap app-main">
+    <a class="back" href="#home" data-i18n="det.back">← Back to the main page</a>
+    <div class="app-grid">
+      <div>
+        <p class="eyebrow" data-i18n="det.appEyebrow">Crop disease detector</p>
+        <h1 data-i18n="det.appH1">Is your crop sick? Show us a photo.</h1>
+        <p class="lead" data-i18n="det.appLead">Upload one clear photo. The detector names the most likely disease, pest or nutrient problem and tells you what to do today.</p>
+        <div class="tips">
+          <h3 data-i18n="det.tipsH">For a good photo</h3>
+          <ul>
+            <li data-i18n="det.tip1">One leaf, fruit or stem filling most of the picture</li>
+            <li data-i18n="det.tip2">Daylight, no flash, no shadow over the spots</li>
+            <li data-i18n="det.tip3">Hold the phone still so the picture is sharp</li>
+          </ul>
+        </div>
+      </div>
+      <div class="scan">
+      <label class="dropzone" id="dropzone" for="photo">
+        <span class="thumb" id="thumb">
+          <svg viewBox="0 0 100 100" id="exampleLeaf" aria-hidden="true">
+            <rect width="100" height="100" fill="#CFE6D2"/>
+            <path d="M50 94 C49 82 48 74 47 67 C37 73 21 74 12 64 C22 60 30 54 34 48 C22 46 10 36 9 23 C24 25 34 32 40 40 C38 28 40 16 50 5 C60 16 62 28 60 40 C66 32 76 25 91 23 C90 36 78 46 66 48 C70 54 78 60 88 64 C79 74 63 73 53 67 C52 74 51 82 50 94Z" fill="#5E9B4A"/>
+            <path d="M50 92 L50 30 M50 62 L24 40 M50 62 L76 40 M50 66 L20 62 M50 66 L80 62" stroke="#3F7533" stroke-width="1.4" fill="none"/>
+            <g fill="#7A4A1E" stroke="#3E2410" stroke-width="1.2"><circle cx="36" cy="44" r="4"/><circle cx="62" cy="36" r="3"/><circle cx="68" cy="56" r="4.5"/><circle cx="30" cy="60" r="3"/><circle cx="55" cy="22" r="2.5"/></g>
+            <g fill="none" stroke="#D9C24A" stroke-width="1.2" opacity=".8"><circle cx="36" cy="44" r="6.5"/><circle cx="68" cy="56" r="7"/></g>
+          </svg>
+          <img id="preview" alt="" hidden>
+          <span class="scanline"></span>
+        </span>
+        <span class="dz-text">
+          <b data-i18n="det.upload">Take or choose a photo</b>
+          <span data-i18n="det.hint">A close-up of one leaf, fruit or stem in daylight. JPG, PNG or WebP.</span>
+        </span>
+        <input type="file" id="photo" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <div class="scan-row">
+        <div class="field"><label for="dcrop" data-i18n="det.crop">Crop</label><select id="dcrop"></select></div>
+        <button class="btn btn-solid" type="button" id="checkBtn" data-i18n="det.btn">Check my crop</button>
+      </div>
+      <p class="doc-msg" id="docMsg" aria-live="polite"></p>
+      <div class="diag" id="diag"></div>
+      <button class="ask-ai" type="button" data-ask="det" style="justify-self:start" data-i18n="det.askAi">Ask AI a follow-up question</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<button class="ai-fab" id="aiFab" type="button" aria-expanded="false" aria-controls="aiPanel"><span class="ai-ic"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="i-drop" d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><g class="i-sprout"><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></g></svg></span><span class="ai-lbl" data-i18n="ai.btn">AI agronomist</span></button>
+<div class="ai-panel" id="aiPanel" role="dialog" aria-labelledby="aiTitle" hidden>
+  <div class="ai-head"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="i-drop" d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><g class="i-sprout"><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></g></svg><div><b id="aiTitle" data-i18n="ai.title">AI agronomist</b><small data-i18n="ai.sub">Ask about watering, crops or this site</small></div><button class="ai-x" id="aiClose" type="button" aria-label="Close">×</button></div>
+  <div class="ai-log" id="aiLog" aria-live="polite"></div>
+  <div class="ai-chips" id="aiChips"></div>
+  <form class="ai-form" id="aiForm"><input id="aiInput" autocomplete="off" maxlength="600" data-i18n-ph="ai.ph" placeholder="Type your question…"><button class="btn btn-solid" type="submit" data-i18n="ai.send">Send</button></form>
+  <p class="ai-note" data-i18n="ai.note">AI can make mistakes. For any chemical, ask an agronomist first.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var PAGE = window.SH_PAGE === "demo" ? "demo" : "site";
+/* ================= TRANSLATIONS ================= */
+var RU = {
+"nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды",
+"wx.askAi":"Спросить ИИ об этом плане","det.askAi":"Задать ИИ уточняющий вопрос",
+"dy.eyebrow":"Дневник воды","dy.h2":"Сколько воды ушло на поле в этом месяце?",
+"dy.lead":"Записывайте каждый полив. SuvHosil посчитает воду по месяцам и за год, электричество и расходы и сравнит с тем, сколько воды реально было нужно культуре при такой погоде.",
+"dy.setH":"Поле и насос","dy.area":"Площадь, га","dy.flow":"Подача насоса, м³/час","dy.power":"Мощность насоса, кВт","dy.price":"Электричество, сум за кВт·ч",
+"dy.addH":"Добавить полив","dy.date":"Дата","dy.hours":"Часы работы насоса","dy.add":"Добавить",
+"dy.example":"Загрузить пример сезона","dy.csv":"Скачать CSV","dy.clear":"Очистить дневник","dy.local":"Дневник хранится только на этом устройстве.",
+"dy.exBadge":"Пример данных","dy.askAi":"Спросить ИИ, как сэкономить воду","dy.lgUsed":"вы дали воды","dy.lgNeed":"потребность культуры (по погоде)","dy.listH":"Поливы в этом месяце",
+"ai.btn":"ИИ-агроном","ai.title":"ИИ-агроном","ai.sub":"Спросите о поливе, культурах или сайте","ai.ph":"Напишите вопрос…","ai.send":"Отправить","ai.note":"ИИ может ошибаться. Перед любой химией посоветуйтесь с агрономом.",
+
+"live.cap":"Онлайн · сегодняшнее сообщение бота","live.btn":"Получать это каждое утро в Telegram →",
+"demo.tEyebrow":"Демо","demo.tTitle":"Посмотрите, как будут работать датчики в поле","demo.tText":"Три примерных поля: двигайте ползунки влажности почвы и смотрите, как меняется совет бота.","demo.tGo":"Открыть демо →",
+"demo.appname":"Демо","demo.enter":"Перейти на сайт →","demo.enterText":"Настоящие инструменты — на сайте: прогноз погоды и календарь полива, дневник воды, детектор болезней и ИИ-агроном.","demo.finalH":"Готовы попробовать по-настоящему?","demo.eyebrow":"Демо · как это будет работать","demo.h1":"Это демо. Поля и датчики здесь условные.",
+"demo.lead":"Настоящие датчики SuvHosil появятся в пилоте весной 2027 года. А пока эта страница показывает, как они будут превращать влажность почвы в утреннее сообщение. Всё на главном сайте работает по-настоящему: бот, календарь погоды и детектор болезней.",
+"demo.chatCap":"Пример · утреннее сообщение с датчиками в поле","demo.howH":"Что дают датчики","demo.howP":"Сейчас бот оценивает полив только по погоде. С датчиками в почве он знает реальную влажность в каждой части поля, поэтому совет точнее и для каждого поля свой.",
+"pil.phone":"Телефон","pil.privacy":"Имя и телефон видит только команда SuvHosil.",
+"nav.sim":"Симулятор","nav.det":"Болезни растений","nav.model":"Модель","nav.season":"План сезона","nav.pilot":"Стать пилотом",
+"hero.eyebrow":"Умный полив · Определение болезней · Узбекистан",
+"hero.h1":"Поливайте по <em>потребности</em>, а не по привычке.",
+"hero.sub":"Odatga emas, ehtiyojga qarab sugʻoring.",
+"hero.lead":"Небольшие датчики в почве, прогноз погоды и потребности вашей культуры каждое утро превращаются в одно простое сообщение на узбекском: какое поле поливать, когда и сколько. А если лист выглядит больным, одно фото подскажет, что с ним.",
+"hero.cta1":"Открыть бота в Telegram","hero.cta2":"Проверить больной лист",
+"hero.f1":"Не нужно покупать оборудование","hero.f2":"Оплата за гектар за сезон","hero.f3":"Радио LoRa там, где слабая связь",
+"chat.sub":"3 поля · 12 датчиков онлайн",
+"prob.eyebrow":"Проблема","prob.h2":"Фермер платит за воду дважды.",
+"prob.1h":"Первый раз: в канале и на насосе","prob.1p":"Полив напуском и по жёсткому графику отправляет воду на поля, которым она не нужна, а каждый лишний час работы насоса оплачивается электричеством или дизелем.",
+"prob.2h":"Второй раз: на урожае","prob.2p":"Избыток воды душит корни и вымывает удобрения. Нехватка в неподходящий момент, например при цветении хлопка, снижает урожай. И то и другое видно на весах осенью.",
+"prob.stat":"забираемой в Узбекистане воды уходит на сельское хозяйство. Даже небольшая экономия важна в масштабах страны.",
+"prob.src":"Приблизительная доля по оценкам FAO AQUASTAT.",
+"prob.c1":"Падение уровня Амударьи и Сырдарьи в каждый засушливый год","prob.c2":"Более жаркое лето, которое повышает потребность растений в воде","prob.c3":"Полив по привычке и календарю, а не по состоянию почвы",
+"how.eyebrow":"Как это работает","how.h2":"От датчика в почве до сообщения в телефоне.","how.lead":"Пять шагов в том порядке, в котором идут данные. Фермер видит только четвёртый.",
+"how.s1k":"01 · В ПОЧВЕ","how.s1h":"Датчики измеряют влажность","how.s1p":"Небольшие зонды на глубине корней в разных частях поля измеряют влажность почвы, а некоторые и её температуру.",
+"how.s2k":"02 · ПО ВОЗДУХУ","how.s2h":"Данные передаются по радио","how.s2p":"Показания уходят по мобильной сети или через LoRa: дальнобойное радио с низким энергопотреблением, которое работает и там, где плохой интернет.",
+"how.s3k":"03 · В МОДЕЛИ","how.s3h":"Объединяются с прогнозом и культурой","how.s3p":"Показания почвы сопоставляются с прогнозом погоды и потребностями культуры: хлопок, пшеница, овощи или сад, каждая на своей стадии роста.",
+"how.s4k":"04 · В ТЕЛЕФОНЕ","how.s4h":"Одно сообщение на узбекском","how.s4p":"Telegram-бот простыми словами говорит фермеру, что делать на каждом поле. Никаких сложных панелей.",
+"how.s5k":"05 · ПОЗЖЕ","how.s5h":"Насосы и клапаны срабатывают сами","how.s5p":"Когда появится доверие, тот же совет сможет сам открывать клапаны и запускать насосы.",
+"sim.eyebrow":"Симулятор поля","sim.h2":"Двигайте ползунки. Читайте завтрашнее сообщение.","sim.lead":"Упрощённая версия логики советов. Меняйте культуру, влажность по датчикам и прогноз, и карта с сообщением бота сразу обновятся.",
+"sim.forecast":"Прогноз · ближайшие 3 дня","sim.rain":"Ожидаемый дождь","sim.temp":"Дневная температура",
+"sim.dry":"сухо 12%","sim.wet":"насыщено 42%","sim.vwc":"· влажность почвы, VWC",
+"sim.note":"Упрощённая модель для демонстрации. Настоящие советы учитывают тип почвы, стадию роста, глубину датчиков и калибровку с агрономом.",
+"nav.wx":"Погода","wx.eyebrow":"Погода и календарь полива","wx.h2":"Семь дней вперёд: когда дождь, когда поливать.",
+"wx.lead":"Настоящий прогноз для вашего региона, превращённый в план полива для вашей культуры. Выберите регион, культуру и когда вы поливали в последний раз.",
+"wx.region":"Регион","wx.crop":"Культура","wx.last":"Последний полив","wx.loc":"Моё местоположение",
+"wx.note":"Дни полива рассчитаны по испарению и дождю, без датчиков. С датчиками SuvHosil на поле план учитывает реальную влажность почвы.",
+"det.eyebrow":"Определение болезней растений · второй сервис","det.h2":"Сфотографируйте больной лист. Узнайте, что с ним.",
+"det.lead":"Фермер отправляет фото листа, плода или стебля. Платформа проверяет его на болезни, вредителей и нехватку питания и простыми словами объясняет, что делать дальше.",
+"det.s1h":"Сделайте фото","det.s1p":"Один крупный план при дневном свете, с телефона или прямо в Telegram-боте.",
+"det.s2h":"Детектор ищет признаки","det.s2p":"Пятна, плесень, скручивание, дыры, изменение цвета. Он называет самую вероятную причину и степень уверенности.",
+"det.s3h":"Получите следующий шаг","det.s3p":"Что сделать сегодня, как остановить распространение и когда звать агронома.",
+"det.upload":"Сделайте или выберите фото","det.hint":"Крупный план одного листа, плода или стебля при дневном свете. JPG, PNG или WebP.",
+"det.crop":"Культура","det.btn":"Проверить растение",
+"det.open":"Открыть детектор болезней","det.card":"Отдельная страница, сделанная для телефона","det.cardGo":"Открыть →",
+"det.appname":"Детектор болезней","det.back":"← Назад на главную","det.appEyebrow":"Детектор болезней растений",
+"det.appH1":"Растение заболело? Покажите фото.","det.appLead":"Загрузите одно чёткое фото. Детектор назовёт самую вероятную болезнь, вредителя или нехватку питания и подскажет, что сделать сегодня.",
+"det.tipsH":"Как сделать хорошее фото","det.tip1":"Один лист, плод или стебель занимает большую часть кадра","det.tip2":"Дневной свет, без вспышки и без тени на пятнах","det.tip3":"Держите телефон неподвижно, чтобы фото было чётким",
+"model.eyebrow":"Модель","model.h2":"Вы никогда не покупаете датчики.","model.lead":"SuvHosil продаёт сервис, а не оборудование. Датчики остаются нашей собственностью: мы их устанавливаем, обслуживаем и меняем, если на них наехал трактор.",
+"model.m1k":"Наше","model.m1h":"Датчики, шлюзы, обслуживание","model.m1p":"Устанавливаем до сезона, проверяем в течение сезона, забираем после уборки. Пыль, жара и поломки — наша забота.",
+"model.m2k":"Вы платите","model.m2h":"За гектар, за сезон","model.m2p":"Одна сезонная подписка включает советы, мониторинг и поддержку. Крупные хозяйства платят за гектары, а не за устройства.",
+"model.m3k":"Можно остановить","model.m3h":"Мы забираем датчики","model.m3p":"Никаких договоров, которые живут дольше своей пользы. Закончилась подписка, и оборудование уезжает с нами.",
+"model.c1":"Ежедневные советы на узбекском","model.c2":"Мониторинг каждого поля","model.c3":"Определение болезней по фото","model.c4":"Ремонт и замена датчиков","model.c5":"Поддержка агронома","model.c6":"Отчёт о воде в конце сезона",
+"who.eyebrow":"Для кого","who.h2":"Три типа клиентов, одна первая цель.",
+"who.p1":"Первый клиент","who.h1":"Хлопково-зерновые кластеры","who.d1":"Компании с тысячами гектаров, собственными агрономами и счётом за электричество насосов, который можно измерить. Один договор покрывает много полей, и экономия быстро растёт.",
+"who.chip1":"paxta · хлопок","who.chip2":"bugʻdoy · пшеница","who.chip3":"1 000+ га",
+"who.p2":"Высокая ценность","who.h2b":"Сады и теплицы","who.d2":"Яблоки, черешня, виноград и тепличные овощи приносят столько с гектара, что важна каждая капля и каждое больное дерево.",
+"who.p3":"Софинансирование","who.h3":"Государственные и международные программы","who.d3":"Экономия воды — государственный приоритет, а партнёры вроде Всемирного банка, агентств ООН и GIZ финансируют такие проекты.",
+"sea.eyebrow":"План сезона · 2027","sea.h2":"Начать с малого: одно хозяйство, один сезон, реальные цифры.","sea.lead":"Фермеры верят тому, что видят на своём поле. Поэтому первый год — это один бесплатный пилот на 2–5 гектарах в сравнении с соседним полем без датчиков.",
+"sea.cap":"Что мы измерим в пилоте","sea.th1":"Показатель","sea.th2":"Единица","sea.th3":"Поле с датчиками","sea.th4":"Контрольное поле",
+"sea.m1":"Подано воды","sea.m2":"Энергия насоса","sea.m3":"Число поливов","sea.m4":"Урожай","sea.u1":"м³ / га","sea.u2":"кВт·ч / га","sea.u3":"раз","sea.u4":"т / га","sea.tbd":"окт. 2027",
+"risk.eyebrow":"Сложности","risk.h2":"Что может пойти не так, и план на этот случай.","risk.r":"Риск","risk.p":"План",
+"risk.r1h":"Фермеры не доверяют приложениям","risk.r1p":"Традиционные хозяйства не меняют привычки из-за обещаний.","risk.p1h":"Показать на их поле","risk.p1p":"Пилот рядом с контрольным полем и агроном, говорящий на их языке. Сначала результат, потом продажи.",
+"risk.r2h":"Оборудование ломается","risk.r2p":"Пыль, жара 45 °C, тракторы и кражи.","risk.p2h":"Строить для поля","risk.p2p":"Герметичные корпуса, закопанные зонды с отметками, запас устройств и плановые выезды на обслуживание.",
+"risk.r3h":"Долгие продажи","risk.r3p":"Кластеры и программы решают месяцами.","risk.p3h":"Начинать переговоры рано","risk.p3p":"Осенью показать данные пилота, параллельно подавать на гранты, подписать договоры до следующей весны.",
+"risk.r4h":"Неверный диагноз","risk.r4p":"На фото одна болезнь может выглядеть как другая.","risk.p4h":"Агроном в процессе","risk.p4p":"Детектор сообщает, насколько он уверен, а всё, что требует химии, сначала проверяет агроном.",
+"next.eyebrow":"Не только вода","next.h2":"Каждый сезон данных открывает следующий сервис.","next.lead":"Когда датчики и фото будут приходить с сотен полей, те же данные ответят не только на вопрос «когда поливать?»",
+"next.1h":"Прогноз болезней","next.1p":"Предупреждение ещё до появления пятен, по влажности и температуре.",
+"next.2h":"Прогноз урожая","next.2p":"Оценка урожая по данным о воде и жаре за сезон.",
+"next.3h":"Советы по удобрениям","next.3p":"Подкормка в такт с поливом, чтобы она доходила до корней, а не в дренаж.",
+"next.4h":"Автоматические клапаны","next.4p":"Совет превращается в действие, а фермер всегда может вмешаться.",
+"pil.eyebrow":"Пилот весной 2027","pil.h2":"Мы ищем двух людей.",
+"pil.n1h":"Агроном","pil.n1p":"В команде или как советник. Человек, который знает культуры, почву и тех, кто их выращивает, и хочет сэкономить воду.",
+"pil.n2h":"Одно хозяйство или сад","pil.n2p":"Готовое бесплатно испытать SuvHosil на 2–5 гектарах в течение полного сезона, с контрольным полем рядом.",
+"pil.iam":"Я","pil.r1":"Хозяйство или сад","pil.r2":"Агроном","pil.r3":"Кластер или программа","pil.name":"Имя","pil.region":"Регион","pil.crop":"Основная культура","pil.ha":"Гектары",
+"pil.phname":"например, Акмал Каримов","pil.phha":"например, 4","pil.btn":"Отправить заявку","pil.ready":"Заявка готова к отправке","pil.copy":"Скопировать текст",
+"foot":"<i>SuvHosil</i> соединяет два узбекских слова: <i>suv</i> — вода и <i>hosil</i> — урожай. Меньше потерь воды, здоровее урожай."
+};
+var UZ = {
+"nav.how":"Qanday ishlaydi","nav.demo":"Namoyish","nav.dy":"Suv kundaligi",
+"wx.askAi":"Bu reja haqida AI dan soʻrash","det.askAi":"AI ga qoʻshimcha savol berish",
+"dy.eyebrow":"Suv kundaligi","dy.h2":"Bu oy dalangizga qancha suv ketdi?",
+"dy.lead":"Har bir sugʻorishni yozib boring. SuvHosil suvni oy va yil boʻyicha hisoblaydi, elektr va xarajatni chiqaradi hamda shu ob-havoda ekiningizga haqiqatda qancha suv kerak boʻlganini solishtiradi.",
+"dy.setH":"Dala va nasos","dy.area":"Maydon, ga","dy.flow":"Nasos unumi, m³/soat","dy.power":"Nasos quvvati, kVt","dy.price":"Elektr, 1 kVt·soat uchun soʻm",
+"dy.addH":"Sugʻorish qoʻshish","dy.date":"Sana","dy.hours":"Nasos ishlagan soat","dy.add":"Qoʻshish",
+"dy.example":"Namuna mavsumni yuklash","dy.csv":"CSV yuklab olish","dy.clear":"Kundalikni tozalash","dy.local":"Kundalik faqat shu qurilmada saqlanadi.",
+"dy.exBadge":"Namuna maʼlumot","dy.askAi":"Suvni qanday tejashni AI dan soʻrash","dy.lgUsed":"siz bergan suv","dy.lgNeed":"ekin ehtiyoji (ob-havo boʻyicha)","dy.listH":"Bu oydagi sugʻorishlar",
+"ai.btn":"AI agronom","ai.title":"AI agronom","ai.sub":"Sugʻorish, ekinlar yoki sayt haqida soʻrang","ai.ph":"Savolingizni yozing…","ai.send":"Yuborish","ai.note":"AI xato qilishi mumkin. Har qanday kimyoviy vositadan oldin agronom bilan maslahatlashing.",
+
+"live.cap":"Jonli · botning bugungi xabari","live.btn":"Buni har kuni ertalab Telegramda oling →",
+"demo.tEyebrow":"Namoyish","demo.tTitle":"Daladagi sensorlar qanday ishlashini koʻring","demo.tText":"Uchta namuna dala: tuproq namligi slayderlarini suring va bot maslahati qanday oʻzgarishini koʻring.","demo.tGo":"Namoyishni ochish →",
+"demo.appname":"Namoyish","demo.enter":"Saytga kirish →","demo.enterText":"Haqiqiy vositalar saytda: jonli ob-havo va sugʻorish taqvimi, suv kundaligi, kasallik detektori va AI agronom.","demo.finalH":"Haqiqiysini sinab koʻrishga tayyormisiz?","demo.eyebrow":"Namoyish · qanday ishlaydi","demo.h1":"Bu namoyish. Bu yerdagi dalalar va sensorlar namuna.",
+"demo.lead":"Haqiqiy SuvHosil sensorlari 2027-yil bahorgi pilotda ishga tushadi. Ungacha bu sahifa ular tuproq namligini ertalabki xabarga qanday aylantirishini koʻrsatadi. Asosiy saytdagi hamma narsa haqiqiy: bot, ob-havo taqvimi va kasallik detektori.",
+"demo.chatCap":"Namuna · dalada sensorlar boʻlgandagi ertalabki xabar","demo.howH":"Sensorlar nima beradi","demo.howP":"Hozir bot sugʻorishni faqat ob-havoga qarab hisoblaydi. Tuproqda sensorlar boʻlsa, u dalaning har bir qismidagi haqiqiy namlikni biladi, shuning uchun maslahat har bir dala uchun aniqroq boʻladi.",
+"pil.phone":"Telefon","pil.privacy":"Ismingiz va telefoningizni faqat SuvHosil jamoasi koʻradi.",
+"nav.sim":"Simulyator","nav.det":"Kasallikni aniqlash","nav.model":"Model","nav.season":"Mavsum rejasi","nav.pilot":"Pilotga qoʻshiling",
+"hero.eyebrow":"Aqlli sugʻorish · Kasallikni aniqlash · Oʻzbekiston",
+"hero.h1":"Odatga emas, <em>ehtiyojga</em> qarab sugʻoring.",
+"hero.sub":"",
+"hero.lead":"Tuprogʻingizdagi kichik sensorlar, ob-havo prognozi va ekiningiz ehtiyoji har kuni ertalab bitta oddiy xabarga aylanadi: qaysi dalani, qachon va qancha vaqt sugʻorish kerak. Barg kasal koʻrinsa, bitta surat uning nima ekanini aytib beradi.",
+"hero.cta1":"Botni Telegramda ochish","hero.cta2":"Kasal bargni tekshiring",
+"hero.f1":"Uskuna sotib olish shart emas","hero.f2":"Har gektar, har mavsum uchun toʻlov","hero.f3":"Aloqa zaif joyda LoRa radiosi",
+"chat.sub":"3 ta dala · 12 ta sensor ulangan",
+"prob.eyebrow":"Muammo","prob.h2":"Fermer suv uchun ikki marta toʻlaydi.",
+"prob.1h":"Birinchi marta: kanal va nasosda","prob.1p":"Bostirib sugʻorish va qatʼiy jadval boʻyicha sugʻorish suvni unga muhtoj boʻlmagan dalalarga yuboradi. Nasosning har bir ortiqcha soati elektr yoki dizel bilan toʻlanadi.",
+"prob.2h":"Ikkinchi marta: hosilda","prob.2p":"Ortiqcha suv ildizlarni boʻgʻadi va oʻgʻitni yuvib ketadi. Notoʻgʻri bosqichda suv yetishmasa, masalan paxta gullaganda, hosil kamayadi. Ikkalasi ham kuzda tarozida koʻrinadi.",
+"prob.stat":"Oʻzbekistonda olinadigan suvning shuncha qismi qishloq xoʻjaligiga sarflanadi. Uning ozgina qismini tejash ham mamlakat miqyosida muhim.",
+"prob.src":"Taxminiy ulush, FAO AQUASTAT baholari asosida.",
+"prob.c1":"Har qurgʻoqchil yilda Amudaryo va Sirdaryoda suv sathining pasayishi","prob.c2":"Ekinlarning suvga talabini oshiradigan issiq yozlar","prob.c3":"Tuproq holatiga emas, odat va kalendarga qarab sugʻorish",
+"how.eyebrow":"Qanday ishlaydi","how.h2":"Tuproqdagi sensordan telefoningizdagi xabargacha.","how.lead":"Maʼlumot qaysi tartibda yursa, shu tartibdagi besh qadam. Fermer faqat toʻrtinchisini koʻradi.",
+"how.s1k":"01 · TUPROQDA","how.s1h":"Sensorlar namlikni oʻlchaydi","how.s1p":"Har bir dalaning turli joylarida ildiz chuqurligiga oʻrnatilgan kichik zondlar tuproq namligini, baʼzilari haroratini ham oʻlchaydi.",
+"how.s2k":"02 · HAVO ORQALI","how.s2h":"Maʼlumot radio orqali yetib boradi","how.s2p":"Koʻrsatkichlar mobil tarmoq yoki LoRa orqali yuboriladi. LoRa uzoqqa ishlaydigan, kam quvvat sarflaydigan radio boʻlib, internet yomon joyda ham ishlaydi.",
+"how.s3k":"03 · MODELDA","how.s3h":"Prognoz va ekin bilan birlashtiriladi","how.s3p":"Tuproq koʻrsatkichlari ob-havo prognozi va ekin ehtiyoji bilan solishtiriladi: paxta, bugʻdoy, sabzavot yoki bogʻ, har biri oʻz rivojlanish bosqichida.",
+"how.s4k":"04 · TELEFONINGIZDA","how.s4h":"Oʻzbek tilida bitta xabar","how.s4p":"Telegram bot fermerga har bir dala boʻyicha nima qilishni oddiy soʻzlar bilan aytadi. Murakkab ekranlarni oʻrganish shart emas.",
+"how.s5k":"05 · KEYINROQ","how.s5h":"Nasos va klapanlar oʻzi ishlaydi","how.s5p":"Ishonch qozonilgach, xuddi shu maslahat klapanlarni ochib, nasoslarni avtomatik ishga tushira oladi.",
+"sim.eyebrow":"Dala simulyatori","sim.h2":"Slayderlarni suring. Ertangi xabarni oʻqing.","sim.lead":"Maslahat mantiqining soddalashtirilgan varianti. Ekinni, sensorlar koʻrsatgan namlikni va prognozni oʻzgartiring: xarita va bot xabari darhol yangilanadi.",
+"sim.forecast":"Prognoz · keyingi 3 kun","sim.rain":"Kutilayotgan yomgʻir","sim.temp":"Kunduzgi harorat",
+"sim.dry":"quruq 12%","sim.wet":"toʻyingan 42%","sim.vwc":"· tuproq namligi, VWC",
+"sim.note":"Namoyish uchun soddalashtirilgan model. Haqiqiy maslahatda tuproq turi, rivojlanish bosqichi, sensor chuqurligi va agronom bilan qilingan kalibrovka ham hisobga olinadi.",
+"nav.wx":"Ob-havo","wx.eyebrow":"Ob-havo va sugʻorish taqvimi","wx.h2":"Yetti kun oldinga: qachon yomgʻir, qachon sugʻorish.",
+"wx.lead":"Viloyatingiz uchun haqiqiy ob-havo prognozi ekiningiz uchun sugʻorish rejasiga aylanadi. Viloyat, ekin va oxirgi marta qachon sugʻorganingizni tanlang.",
+"wx.region":"Viloyat","wx.crop":"Ekin","wx.last":"Oxirgi sugʻorish","wx.loc":"Mening joylashuvim",
+"wx.note":"Sugʻorish kunlari sensorsiz, bugʻlanish va yomgʻir asosida hisoblangan. Dalada SuvHosil sensorlari boʻlsa, reja tuproqning haqiqiy namligiga tayanadi.",
+"det.eyebrow":"Ekin kasalliklarini aniqlash · ikkinchi xizmat","det.h2":"Kasal bargni suratga oling. Nima ekanini bilib oling.",
+"det.lead":"Fermer barg, meva yoki poyaning suratini yuboradi. Platforma uni kasallik, zararkunanda yoki oziqa yetishmasligi belgilariga tekshiradi va keyin nima qilish kerakligini oddiy tilda aytadi.",
+"det.s1h":"Suratga oling","det.s1p":"Kunduzi yaqindan bitta surat, telefondan yoki toʻgʻridan-toʻgʻri Telegram botda.",
+"det.s2h":"Detektor belgilarni qidiradi","det.s2p":"Dogʻlar, mogʻor, buralish, teshiklar, rang oʻzgarishi. U eng ehtimolli sababni aytadi va qanchalik ishonchli ekanini koʻrsatadi.",
+"det.s3h":"Keyingi qadamni biling","det.s3p":"Bugun nima qilish, tarqalishini qanday toʻxtatish va qachon agronomga murojaat qilish kerak.",
+"det.upload":"Suratga oling yoki tanlang","det.hint":"Kunduzgi yorugʻlikda bitta barg, meva yoki poyaning yaqindan surati. JPG, PNG yoki WebP.",
+"det.crop":"Ekin","det.btn":"Ekinimni tekshirish",
+"det.open":"Kasallik detektorini ochish","det.card":"Telefon uchun moslangan alohida sahifa","det.cardGo":"Ochish →",
+"det.appname":"Kasallik detektori","det.back":"← Bosh sahifaga qaytish","det.appEyebrow":"Ekin kasalliklari detektori",
+"det.appH1":"Ekiningiz kasalmi? Suratini koʻrsating.","det.appLead":"Bitta aniq surat yuklang. Detektor eng ehtimolli kasallik, zararkunanda yoki oziqa yetishmasligini aytadi va bugun nima qilish kerakligini koʻrsatadi.",
+"det.tipsH":"Yaxshi surat uchun","det.tip1":"Bitta barg, meva yoki poya suratning katta qismini egallasin","det.tip2":"Kunduzgi yorugʻlik, chaqnoqsiz, dogʻlar ustida soya boʻlmasin","det.tip3":"Surat aniq chiqishi uchun telefonni qimirlatmang",
+"model.eyebrow":"Model","model.h2":"Siz hech qachon sensor sotib olmaysiz.","model.lead":"SuvHosil uskuna emas, xizmat sotadi. Sensorlar bizning mulkimiz boʻlib qoladi: ularni biz oʻrnatamiz, xizmat koʻrsatamiz va traktor bosib ketsa, almashtiramiz.",
+"model.m1k":"Bizniki","model.m1h":"Sensorlar, shlyuzlar, texnik xizmat","model.m1p":"Mavsumdan oldin oʻrnatiladi, mavsum davomida tekshiriladi, hosildan keyin yigʻib olinadi. Chang, issiq va buzilishlar bizning tashvishimiz.",
+"model.m2k":"Siz toʻlaysiz","model.m2h":"Har gektar, har mavsum uchun","model.m2p":"Bitta mavsumiy obuna maslahat, monitoring va yordamni oʻz ichiga oladi. Katta xoʻjaliklar qurilma soni uchun emas, gektar uchun toʻlaydi.",
+"model.m3k":"Toʻxtatish mumkin","model.m3h":"Sensorlarni qaytarib olamiz","model.m3p":"Foydasidan uzoq yashaydigan shartnoma yoʻq. Obuna tugasa, uskunani olib ketamiz.",
+"model.c1":"Oʻzbek tilida kunlik maslahat","model.c2":"Har bir dala monitoringi","model.c3":"Surat orqali kasallikni aniqlash","model.c4":"Sensorlarni taʼmirlash va almashtirish","model.c5":"Agronom yordami","model.c6":"Mavsum yakunidagi suv hisoboti",
+"who.eyebrow":"Kim uchun","who.h2":"Uch xil mijoz, bitta birinchi maqsad.",
+"who.p1":"Birinchi mijoz","who.h1":"Paxta-gʻalla klasterlari","who.d1":"Minglab gektarni boshqaradigan, oʻz agronomlari bor va nasos elektr hisobini oʻlchay oladigan kompaniyalar. Bitta shartnoma koʻp dalani qamrab oladi va tejash tez yigʻiladi.",
+"who.chip1":"paxta","who.chip2":"bugʻdoy","who.chip3":"1 000+ ga",
+"who.p2":"Yuqori daromadli","who.h2b":"Bogʻlar va issiqxonalar","who.d2":"Olma, gilos, uzum va issiqxona sabzavotlari gektaridan shunchalik koʻp daromad keltiradiki, har bir suvhosil va har bir kasal daraxt muhim.",
+"who.p3":"Hamkorlikda moliyalash","who.h3":"Davlat va xalqaro dasturlar","who.d3":"Suvni tejash davlat ustuvorligi, Jahon banki, BMT agentliklari va GIZ kabi hamkorlar esa shunday loyihalarni moliyalashtiradi.",
+"sea.eyebrow":"Mavsum rejasi · 2027","sea.h2":"Kichikdan boshlang: bitta xoʻjalik, bitta mavsum, haqiqiy raqamlar.","sea.lead":"Fermerlar oʻz dalasida koʻrganiga ishonadi. Shuning uchun birinchi yil 2–5 gektarda bitta bepul pilot boʻladi va u sensorsiz qoʻshni dala bilan solishtiriladi.",
+"sea.cap":"Pilotda nimalarni oʻlchaymiz","sea.th1":"Koʻrsatkich","sea.th2":"Birlik","sea.th3":"Sensorli dala","sea.th4":"Nazorat dalasi",
+"sea.m1":"Berilgan suv","sea.m2":"Nasos energiyasi","sea.m3":"Sugʻorishlar soni","sea.m4":"Hosil","sea.u1":"m³ / ga","sea.u2":"kVt·soat / ga","sea.u3":"marta","sea.u4":"t / ga","sea.tbd":"2027-yil okt.",
+"risk.eyebrow":"Qiyin tomonlar","risk.h2":"Nima notoʻgʻri ketishi mumkin va bunga reja.","risk.r":"Xavf","risk.p":"Reja",
+"risk.r1h":"Fermerlar ilovalarga ishonmaydi","risk.r1p":"Anʼanaviy xoʻjaliklar vaʼda bilan odatini oʻzgartirmaydi.","risk.p1h":"Ularning dalasida koʻrsatish","risk.p1p":"Yonma-yon pilot va ular tilida gapiradigan agronom. Avval natija, keyin savdo.",
+"risk.r2h":"Uskuna buziladi","risk.r2p":"Chang, 45 °C issiq, traktorlar va oʻgʻirlik.","risk.p2h":"Dala uchun moslab qurish","risk.p2p":"Germetik korpuslar, belgili ustunlar bilan koʻmilgan zondlar, zaxira qurilmalar va rejali texnik koʻriklar.",
+"risk.r3h":"Savdo sekin kechadi","risk.r3p":"Klasterlar va dasturlar oylab qaror qabul qiladi.","risk.p3h":"Muzokaralarni erta boshlash","risk.p3p":"Kuzda pilot natijalarini koʻrsatish, parallel ravishda grantlarga ariza berish, keyingi bahorgacha shartnoma imzolash.",
+"risk.r4h":"Notoʻgʻri tashxis","risk.r4p":"Suratda bir kasallik boshqasiga oʻxshab koʻrinishi mumkin.","risk.p4h":"Jarayonda agronom bor","risk.p4p":"Detektor qanchalik ishonchli ekanini aytadi, kimyoviy vosita kerak boʻlgan har qanday holat avval agronomga yuboriladi.",
+"next.eyebrow":"Suvdan tashqari","next.h2":"Har bir mavsum maʼlumoti keyingi xizmatga yoʻl ochadi.","next.lead":"Yuzlab daladan sensor maʼlumotlari va suratlar kela boshlagach, ular «qachon sugʻorishim kerak?» degan savoldan koʻproq savolga javob bera oladi.",
+"next.1h":"Kasallik prognozi","next.1p":"Namlik va haroratga qarab, dogʻlar paydo boʻlishidan oldin ogohlantirish.",
+"next.2h":"Hosil prognozi","next.2p":"Mavsumdagi suv va issiqlik maʼlumotlari asosida hosilni baholash.",
+"next.3h":"Oʻgʻit boʻyicha maslahat","next.3p":"Oʻgʻitni sugʻorish bilan moslab berish, toki u zovurga emas, ildizga yetib borsin.",
+"next.4h":"Avtomatik klapanlar","next.4p":"Maslahat harakatga aylanadi, fermer esa uni istalgan payt bekor qila oladi.",
+"pil.eyebrow":"2027-yil bahorgi pilot","pil.h2":"Bizga ikki kishi kerak.",
+"pil.n1h":"Agronom","pil.n1p":"Jamoada yoki maslahatchi sifatida. Ekin, tuproq va dehqonlarni yaxshi biladigan, suv tejalishini koʻrishni istaydigan inson.",
+"pil.n2h":"Bitta xoʻjalik yoki bogʻ","pil.n2p":"SuvHosilni 2–5 gektarda bir toʻliq mavsum davomida bepul sinab koʻrishga va yonida nazorat dalasini qoldirishga tayyor.",
+"pil.iam":"Men","pil.r1":"Xoʻjalik yoki bogʻ egasiman","pil.r2":"Agronomman","pil.r3":"Klaster yoki dastur vakiliman","pil.name":"Ism","pil.region":"Viloyat","pil.crop":"Asosiy ekin","pil.ha":"Gektar",
+"pil.phname":"masalan, Akmal Karimov","pil.phha":"masalan, 4","pil.btn":"Arizani yuborish","pil.ready":"Arizangiz yuborishga tayyor","pil.copy":"Matnni nusxalash",
+"foot":"<i>SuvHosil</i>: suvni tejang, hosilni asrang."
+};
+
+/* strings built by script: {en, ru, uz} */
+var DYN = {
+  field:{en:"Field ",ru:"Поле ",uz:"-dala"},
+  crop:{en:"Crop",ru:"Культура",uz:"Ekin"},
+  moist:{en:"Soil moisture (sensor average)",ru:"Влажность почвы (среднее по датчикам)",uz:"Tuproq namligi (sensorlar oʻrtachasi)"},
+  gWater:{en:"water",ru:"полив",uz:"sugʻorish"}, gFull:{en:"full",ru:"норма",uz:"toʻla"},
+  task:{en:"Task",ru:"Задача",uz:"Vazifa"}, today:{en:"today",ru:"сегодня",uz:"bugun"},
+  months:{en:["Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"],ru:["Дек","Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя"],uz:["Dek","Yan","Fev","Mar","Apr","May","Iyun","Iyul","Avg","Sen","Okt","Noy"]},
+  rows:{en:["Find an agronomist","Sign one pilot farm (2–5 ha)","Build sensors + Telegram bot","Install and calibrate","Season: monitor and advise","Measure against control field","Pitch clusters, apply for grants"],
+        ru:["Найти агронома","Договориться с пилотным хозяйством (2–5 га)","Собрать датчики и Telegram-бота","Установка и калибровка","Сезон: мониторинг и советы","Сравнение с контрольным полем","Переговоры с кластерами, заявки на гранты"],
+        uz:["Agronom topish","Pilot xoʻjalik bilan kelishish (2–5 ga)","Sensorlar va Telegram botni yaratish","Oʻrnatish va kalibrlash","Mavsum: monitoring va maslahat","Nazorat dalasi bilan solishtirish","Klasterlarga taklif, grantlarga ariza"]},
+  regions:{en:["Tashkent","Samarkand","Fergana","Andijan","Namangan","Bukhara","Navoi","Kashkadarya","Surkhandarya","Jizzakh","Syrdarya","Khorezm","Karakalpakstan"],
+           ru:["Ташкент","Самарканд","Фергана","Андижан","Наманган","Бухара","Навои","Кашкадарья","Сурхандарья","Джизак","Сырдарья","Хорезм","Каракалпакстан"],
+           uz:["Toshkent","Samarqand","Fargʻona","Andijon","Namangan","Buxoro","Navoiy","Qashqadaryo","Surxondaryo","Jizzax","Sirdaryo","Xorazm","Qoraqalpogʻiston"]},
+  mainCrops:{en:["Cotton","Wheat","Vegetables","Orchard","Greenhouse","Not a farm"],ru:["Хлопок","Пшеница","Овощи","Сад","Теплица","Не хозяйство"],uz:["Paxta","Bugʻdoy","Sabzavot","Bogʻ","Issiqxona","Xoʻjalik emas"]},
+  roles:{en:["a farm or orchard owner","an agronomist","from a cluster or program"],ru:["владелец хозяйства или сада","агроном","представитель кластера или программы"],uz:["xoʻjalik yoki bogʻ egasiman","agronomman","klaster yoki dastur vakiliman"]},
+  noName:{en:"(your name)",ru:"(ваше имя)",uz:"(ismingiz)"},
+  copyHint:{en:"Paste it into a message to the SuvHosil team.",ru:"Вставьте его в сообщение команде SuvHosil.",uz:"Uni SuvHosil jamoasiga xabar sifatida yuboring."},
+  copied:{en:"Copied.",ru:"Скопировано.",uz:"Nusxalandi."},
+  selected:{en:"Text selected. Press Ctrl+C to copy.",ru:"Текст выделен. Нажмите Ctrl+C.",uz:"Matn belgilandi. Nusxalash uchun Ctrl+C bosing."},
+  /* detector */
+  dCrops:{en:["Not sure / other","Cotton","Wheat","Tomato","Cucumber","Potato","Apple","Grape","Apricot"],ru:["Не знаю / другое","Хлопок","Пшеница","Томат","Огурец","Картофель","Яблоня","Виноград","Абрикос"],uz:["Bilmayman / boshqa","Paxta","Bugʻdoy","Pomidor","Bodring","Kartoshka","Olma","Uzum","Oʻrik"]},
+  example:{en:"Example result",ru:"Пример результата",uz:"Namuna natija"},
+  checking:{en:"Checking the photo…",ru:"Проверяем фото…",uz:"Surat tekshirilmoqda…"},
+  another:{en:"Photo ready. Press “Check my crop”.",ru:"Фото готово. Нажмите «Проверить растение».",uz:"Surat tayyor. «Ekinimni tekshirish» tugmasini bosing."},
+  signs:{en:"What we see",ru:"Что видно",uz:"Nima koʻrinmoqda"},
+  actions:{en:"What to do now",ru:"Что делать сейчас",uz:"Hozir nima qilish kerak"},
+  prevent:{en:"Next time",ru:"В следующий раз",uz:"Keyingi safar"},
+  conf:{en:"Confidence",ru:"Уверенность",uz:"Ishonch"},
+  confLv:{en:{low:"low",medium:"medium",high:"high"},ru:{low:"низкая",medium:"средняя",high:"высокая"},uz:{low:"past",medium:"oʻrta",high:"yuqori"}},
+  expert:{en:"Show this to an agronomist before you spray anything.",ru:"Покажите это агроному, прежде чем что-то опрыскивать.",uz:"Biror narsa sepishdan oldin buni agronomga koʻrsating."},
+  disclaimer:{en:"The detector can be wrong. Check with an agronomist before using any chemical, and follow the product label.",ru:"Детектор может ошибаться. Перед применением любых химических средств посоветуйтесь с агрономом и следуйте инструкции на этикетке.",uz:"Detektor xato qilishi mumkin. Har qanday kimyoviy vositani ishlatishdan oldin agronom bilan maslahatlashing va yorliqdagi koʻrsatmaga amal qiling."},
+  offline:{en:"Live photo checks run in the Claude-hosted version of this page. This copy shows the example result.",ru:"Проверка фото работает в версии страницы на Claude. В этой копии показан пример результата.",uz:"Suratni jonli tekshirish bu sahifaning Claude’dagi versiyasida ishlaydi. Bu nusxada namuna natija koʻrsatilgan."},
+  errNoPhoto:{en:"Choose a photo first.",ru:"Сначала выберите фото.",uz:"Avval suratni tanlang."},
+  errDenied:{en:"Photo checks are turned off for this page.",ru:"Проверка фото для этой страницы отключена.",uz:"Bu sahifada surat tekshirish oʻchirilgan."},
+  errImage:{en:"This photo can't be read. Try a different JPG or PNG.",ru:"Это фото не читается. Выберите другой JPG или PNG.",uz:"Bu suratni oʻqib boʻlmadi. Boshqa JPG yoki PNG surat tanlang."},
+  errLimit:{en:"Too many checks right now. Try again later.",ru:"Сейчас слишком много проверок. Попробуйте позже.",uz:"Hozir tekshiruvlar juda koʻp. Keyinroq urinib koʻring."},
+  errGeneric:{en:"Couldn't check the photo. Try again in a moment.",ru:"Не удалось проверить фото. Попробуйте ещё раз чуть позже.",uz:"Suratni tekshirib boʻlmadi. Birozdan keyin qayta urinib koʻring."},
+  status:{en:{healthy:"Healthy",disease:"Disease found",pest:"Pest damage",deficiency:"Nutrient problem",unclear:"Not sure",not_plant:"No crop in photo"},
+          ru:{healthy:"Здоровое",disease:"Обнаружена болезнь",pest:"Вредители",deficiency:"Нехватка питания",unclear:"Неясно",not_plant:"На фото нет растения"},
+          uz:{healthy:"Sogʻlom",disease:"Kasallik aniqlandi",pest:"Zararkunanda",deficiency:"Oziqa yetishmasligi",unclear:"Aniq emas",not_plant:"Suratda ekin yoʻq"}},
+  exampleResult:{
+    en:{status:"disease",name:"Alternaria leaf spot (cotton)",confidence:"medium",signs:["Round brown spots with darker rings on older leaves","Yellowing around the spots","Spots mostly on the lower leaves"],actions:["Remove and destroy the worst-hit leaves","Don't water late in the day, so leaves dry before night","Ask your agronomist whether a fungicide is needed"],prevention:["Rotate cotton with another crop next season","Keep potassium balanced: weak plants get sick more often"],see_agronomist:true},
+    ru:{status:"disease",name:"Альтернариоз листьев (хлопок)",confidence:"medium",signs:["Круглые коричневые пятна с тёмными кольцами на старых листьях","Пожелтение вокруг пятен","Пятна в основном на нижних листьях"],actions:["Удалите и уничтожьте сильно поражённые листья","Не поливайте вечером, чтобы листья высыхали до ночи","Спросите агронома, нужен ли фунгицид"],prevention:["В следующем сезоне чередуйте хлопок с другой культурой","Следите за балансом калия: ослабленные растения болеют чаще"],see_agronomist:true},
+    uz:{status:"disease",name:"Alternarioz barg dogʻlanishi (paxta)",confidence:"medium",signs:["Eski barglarda toʻq halqali dumaloq jigarrang dogʻlar","Dogʻlar atrofida sargʻayish","Dogʻlar asosan pastki barglarda"],actions:["Eng koʻp zararlangan barglarni yigʻib, yoʻq qiling","Kechqurun sugʻormang, barglar tungacha qurisin","Fungitsid kerakmi, agronomingizdan soʻrang"],prevention:["Keyingi mavsumda paxtani boshqa ekin bilan almashtiring","Kaliy miqdorini muvozanatda saqlang: zaif oʻsimlik tezroq kasallanadi"],see_agronomist:true}
+  },
+  /* simulator */
+  rainLine:{en:"{r} mm of rain expected over the next 3 days.",ru:"В ближайшие 3 дня ожидается {r} мм дождя."},
+  heatLine:{en:"Heads up: {t} °C today. Avoid watering in the midday heat.",ru:"Внимание: днём {t} °C. Не поливайте в самую жару."},
+  /* chat translations (shown under Uzbek bubbles) */
+  t1:{en:"Good morning! Today's advice:",ru:"Доброе утро! Совет на сегодня:"},
+  t2:{en:"Field 2 (cotton): water tomorrow morning, about 4 hours.",ru:"Поле 2 (хлопок): полить завтра утром, примерно 4 часа."},
+  t3:{en:"Field 1 (wheat): no water needed this week.",ru:"Поле 1 (пшеница): на этой неделе полив не нужен."},
+  t4:{en:"Field 3 (orchard): moisture 28%. Needs water in 3 days.",ru:"Поле 3 (сад): влажность 28%. Полив через 3 дня."},
+  t5:{en:"6 mm of rain expected on Saturday.",ru:"В субботу ожидается 6 мм дождя."}
+};
+
+/* ---------- Uzbek Latin → Cyrillic ---------- */
+var MAP={a:"а",b:"б",c:"с",d:"д",e:"е",f:"ф",g:"г",h:"ҳ",i:"и",j:"ж",k:"к",l:"л",m:"м",n:"н",o:"о",p:"п",q:"қ",r:"р",s:"с",t:"т",u:"у",v:"в",x:"х",y:"й",z:"з",w:"в"};
+var AP="ʻ'‘`";
+var PROT=/(&[#a-zA-Z0-9]+;|LoRa|VWC|kWh|FAO|AQUASTAT|GIZ|JPG|PNG|WebP|Claude|Ctrl\+C|dBm|@?suvhosilbot)/;
+function cyrPlain(s){
+  var out="";
+  for(var i=0;i<s.length;i++){
+    var ch=s[i], lo=ch.toLowerCase(), up=ch!==lo, nx=(s[i+1]||"").toLowerCase(), r=null, skip=0;
+    if((lo==="o"||lo==="g") && s[i+1] && AP.indexOf(s[i+1])>-1){ r = lo==="o"?"ў":"ғ"; skip=1; }
+    else if(lo==="s"&&nx==="h"){ r="ш"; skip=1; }
+    else if(lo==="c"&&nx==="h"){ r="ч"; skip=1; }
+    else if(lo==="y"&&nx==="o"&&s[i+2]&&AP.indexOf(s[i+2])>-1){ r="й"; }
+    else if(lo==="y"&&"aoue".indexOf(nx)>-1&&nx){ r={a:"я",o:"ё",u:"ю",e:"е"}[nx]; skip=1; }
+    else if(ch==="ʼ"||ch==="’"){ r="ъ"; }
+    else if(lo==="e"){ r=/[A-Za-zʻʼ‘’']/.test(s[i-1]||"")?"е":"э"; }
+    else if(MAP[lo]){ r=MAP[lo]; }
+    if(r===null){ out+=ch; continue; }
+    out += up ? r.toUpperCase() : r; i+=skip;
+  }
+  return out;
+}
+function toCyr(v){
+  if(Array.isArray(v)) return v.map(toCyr);
+  if(v && typeof v==="object"){ var o={}; Object.keys(v).forEach(function(k){ o[k] = (k==="status"||k==="confidence") ? v[k] : toCyr(v[k]); }); return o; }
+  if(typeof v!=="string") return v;
+  return v.split(/(<[^>]*>)/).map(function(part){
+    if(part.charAt(0)==="<") return part;
+    return part.split(PROT).map(function(p,i){ return i%2 ? p : cyrPlain(p); }).join("");
+  }).join("");
+}
+
+/* ---------- language state ---------- */
+var LANG="en", EN={};
+function base(){ return LANG==="uzc" ? "uz" : LANG; }
+function D(key){
+  var e=DYN[key]; if(!e) return "";
+  var v = e[base()]; if(v===undefined) v=e.en;
+  return LANG==="uzc" ? toCyr(v) : v;
+}
+function UZT(s){ return LANG==="uzc" ? toCyr(s) : s; }   // Uzbek product text (bot messages)
+var isUz=function(){ return LANG==="uz"||LANG==="uzc"; };
+
+document.querySelectorAll("[data-i18n]").forEach(function(el){ var k=el.getAttribute("data-i18n"); if(!(k in EN)) EN[k]=el.innerHTML; });
+document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ EN["ph:"+el.getAttribute("data-i18n-ph")]=el.getAttribute("placeholder"); });
+document.querySelectorAll(".uzt").forEach(function(el){ el.setAttribute("data-orig", el.innerHTML); });
+
+function applyStatic(){
+  var dict = LANG==="ru" ? RU : (isUz() ? UZ : null);
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var k=el.getAttribute("data-i18n"), v = dict && (k in dict) ? dict[k] : EN[k];
+    if(LANG==="uzc") v=toCyr(v);
+    el.innerHTML=v; el.hidden = v==="";
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+    var k=el.getAttribute("data-i18n-ph"), v = dict && (k in dict) ? dict[k] : EN["ph:"+k];
+    el.setAttribute("placeholder", LANG==="uzc"?toCyr(v):v);
+  });
+  document.querySelectorAll(".uzt").forEach(function(el){ el.innerHTML = UZT(el.getAttribute("data-orig")); });
+  document.getElementById("aryq").textContent = UZT("aryq");
+  document.documentElement.lang = {en:"en",ru:"ru",uz:"uz",uzc:"uz-Cyrl"}[LANG];
+  document.querySelectorAll(".langs button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-lang")===LANG); });
+  // chat translation toggle
+  var tt=document.getElementById("trToggle");
+  tt.hidden = isUz(); tt.textContent = LANG==="ru" ? "RU" : "EN";
+  document.querySelectorAll("#chat .tr").forEach(function(el){ el.textContent = DYN[el.getAttribute("data-tr")][LANG==="ru"?"ru":"en"]; el.hidden = isUz() || tt.getAttribute("aria-pressed")!=="true"; });
+}
+function setLang(l){
+  LANG=l;
+  try{ localStorage.setItem("suvhosil-lang", l); }catch(e){}
+  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh();
+}
+
+/* ---------- chat toggle ---------- */
+var tt=document.getElementById("trToggle");
+tt.addEventListener("click",function(){
+  var on = tt.getAttribute("aria-pressed")!=="true";
+  tt.setAttribute("aria-pressed", on);
+  document.querySelectorAll("#chat .tr").forEach(function(el){ el.hidden=!on; });
+});
+document.querySelectorAll(".langs button").forEach(function(b){ b.addEventListener("click",function(){ setLang(b.getAttribute("data-lang")); }); });
+
+/* ================= SIMULATOR ================= */
+var CROPS = {
+  cotton:  {uz:"paxta",    en:"cotton",     ru:"хлопок",  refill:22, full:34, rate:1.0},
+  wheat:   {uz:"bugʻdoy",  en:"wheat",      ru:"пшеница", refill:20, full:32, rate:0.9},
+  veg:     {uz:"sabzavot", en:"vegetables", ru:"овощи",   refill:26, full:36, rate:0.6},
+  orchard: {uz:"bogʻ",     en:"orchard",    ru:"сад",     refill:24, full:35, rate:1.2}
+};
+var fields = [
+  {crop:"wheat",   m:33, sensors:[[90,120],[200,140]]},
+  {crop:"cotton",  m:23, sensors:[[360,130],[450,80]]},
+  {crop:"orchard", m:28, sensors:[[180,300],[300,250],[420,300]]}
+];
+var DOTS=["#22348C","#C98A0C","#0B8C86"];
+var stops=[[12,[201,138,12]],[21,[176,176,80]],[30,[27,163,156]],[42,[43,75,168]]];
+function color(v){
+  if(v<=stops[0][0]) return "rgb("+stops[0][1]+")";
+  for(var i=1;i<stops.length;i++){ if(v<=stops[i][0]){ var a=stops[i-1],b=stops[i],t=(v-a[0])/(b[0]-a[0]); return "rgb("+a[1].map(function(c,j){return Math.round(c+(b[1][j]-c)*t);}).join(",")+")"; } }
+  return "rgb("+stops[stops.length-1][1]+")";
+}
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function cropLabel(k){ var c=CROPS[k]; return isUz() ? UZT(cap(c.uz)) : cap(c[LANG])+" · "+c.uz; }
+function fieldName(i){ return isUz() ? UZT((i+1)+"-dala") : D("field")+(i+1); }
+
+var host=document.getElementById("fieldCtrls");
+fields.forEach(function(f,i){
+  var p=document.createElement("div"); p.className="panel";
+  p.innerHTML =
+    '<h3><span class="fieldset-title"><span class="dot" style="background:'+DOTS[i]+'"></span><span id="fn'+i+'"></span></span></h3>'+
+    '<div class="ctrl"><label for="crop'+i+'" id="cl'+i+'"></label><select id="crop'+i+'"></select></div>'+
+    '<div class="ctrl"><label for="m'+i+'"><span id="ml'+i+'"></span> <output id="mo'+i+'"></output></label>'+
+    '<input type="range" id="m'+i+'" min="12" max="42" step="0.5" value="'+f.m+'">'+
+    '<div class="gauge-wrap"><div class="gauge" id="g'+i+'"><i></i><i></i></div></div></div>';
+  host.appendChild(p);
+  p.querySelector("select").addEventListener("change",function(e){ f.crop=e.target.value; update(); });
+  p.querySelector("input").addEventListener("input",function(e){ f.m=parseFloat(e.target.value); update(); });
+});
+function buildFieldLabels(){
+  fields.forEach(function(f,i){
+    document.getElementById("fn"+i).textContent = fieldName(i);
+    document.getElementById("cl"+i).textContent = D("crop");
+    document.getElementById("ml"+i).textContent = D("moist");
+    var g=document.getElementById("g"+i).children; g[0].setAttribute("data-l",D("gWater")); g[1].setAttribute("data-l",D("gFull"));
+    var sel=document.getElementById("crop"+i);
+    sel.innerHTML = Object.keys(CROPS).map(function(k){ return '<option value="'+k+'"'+(k===f.crop?" selected":"")+'>'+cropLabel(k)+'</option>'; }).join("");
+  });
+}
+var sg=document.getElementById("sensors"), ns="http://www.w3.org/2000/svg";
+fields.forEach(function(f,i){
+  f.sensors.forEach(function(s,j){
+    var ping=document.createElementNS(ns,"circle"); ping.setAttribute("class","ping"); ping.setAttribute("cx",s[0]); ping.setAttribute("cy",s[1]); ping.setAttribute("r",5); ping.style.animationDelay=(i*0.7+j*0.4)+"s";
+    var dot=document.createElementNS(ns,"circle"); dot.setAttribute("class","sensor"); dot.setAttribute("cx",s[0]); dot.setAttribute("cy",s[1]); dot.setAttribute("r",5);
+    sg.appendChild(ping); sg.appendChild(dot);
+  });
+});
+var rain=document.getElementById("rain"), temp=document.getElementById("temp");
+rain.addEventListener("input",update); temp.addEventListener("input",update);
+
+function hrs(h,comma){ var s=(Math.round(h*2)/2).toString(); return comma ? s.replace(".",",") : s; }
+function advise(f,rainMm,t){
+  var c=CROPS[f.crop], dep=Math.max(0.4,0.6+(t-20)*0.08), rainEff=rainMm*0.25, early=t>=32, m=f.m;
+  if(m > c.full+4) return {st:"wet",
+    uz:"namlik juda yuqori ("+m+"%), sugʻormang.", en:"moisture too high ("+m+"%), do not water.", ru:"влажность слишком высокая ("+m+"%), не поливать."};
+  var hours, when;
+  if(m < c.refill){ when="today"; hours=(c.full-m)*0.35*c.rate; }
+  else{
+    var d=(m+rainEff-c.refill)/dep;
+    if(d<1) when="tomorrow"; else if(d<2) when="dayafter";
+    else if(d<=7){ var k=Math.ceil(d); return {st:"ok", uz:"namlik "+m+"%. "+k+" kundan keyin sugʻorish kerak boʻladi.", en:"moisture "+m+"%. Needs water in "+k+" days.", ru:"влажность "+m+"%. Полив через "+k+" дн."}; }
+    else return {st:"ok", uz:"bu hafta sugʻorish shart emas.", en:"no water needed this week.", ru:"на этой неделе полив не нужен."};
+    hours=(c.full-c.refill)*0.35*c.rate;
+  }
+  var W={
+    today:   {uz: early?"bugun kechqurun":"imkon qadar tezroq", en: early?"this evening":"as soon as possible", ru: early?"сегодня вечером":"как можно скорее"},
+    tomorrow:{uz:"ertaga "+(early?"erta tongda":"ertalab"), en:"tomorrow "+(early?"early morning":"morning"), ru:"завтра "+(early?"рано утром":"утром")},
+    dayafter:{uz:"indinga "+(early?"erta tongda":"ertalab"), en:"the day after tomorrow, "+(early?"early morning":"in the morning"), ru:"послезавтра "+(early?"рано утром":"утром")}
+  }[when];
+  return {st:"go", uz:W.uz+" sugʻoring, taxminan "+hrs(hours,true)+" soat.", en:"water "+W.en+", about "+hrs(hours)+" hours.", ru:"полить "+W.ru+", примерно "+hrs(hours,true)+" ч."};
+}
+function update(){
+  var r=+rain.value, t=+temp.value;
+  document.getElementById("rainOut").textContent=r+(LANG==="ru"?" мм":LANG==="uzc"?" мм":" mm");
+  document.getElementById("tempOut").textContent=t+" °C";
+  var showTr = !isUz(), trKey = LANG==="ru"?"ru":"en", lines="";
+  fields.forEach(function(f,i){
+    var c=CROPS[f.crop];
+    document.getElementById("mo"+i).textContent=f.m.toFixed(1)+"%";
+    var g=document.getElementById("g"+i).children, pos=function(v){ return ((v-12)/30*100)+"%"; };
+    g[0].style.left=pos(c.refill); g[1].style.left=pos(c.full);
+    document.getElementById("p"+i).style.fill=color(f.m);
+    document.getElementById("l"+i).textContent=UZT((i+1)+"-dala · "+c.uz);
+    document.getElementById("v"+i).textContent=f.m.toFixed(1)+"%";
+    var a=advise(f,r,t);
+    var tag = a.st==="go" ? '<span class="tag go">SUV</span>' : a.st==="wet" ? '<span class="tag go">STOP</span>' : '<span class="tag ok">OK</span>';
+    var trLabel = trKey==="ru" ? "Поле "+(i+1)+" ("+c.ru+"): " : "Field "+(i+1)+" ("+c.en+"): ";
+    lines += '<div class="msg-line"><span>'+tag+UZT('<b>'+(i+1)+'-dala ('+c.uz+'):</b> '+a.uz)+'</span>'+(showTr?'<span class="en">'+trLabel+a[trKey]+'</span>':'')+'</div>';
+  });
+  if(r>0) lines += '<div class="msg-line"><span>'+UZT("Keyingi 3 kunda "+r+" mm yomgʻir kutilmoqda.")+'</span>'+(showTr?'<span class="en">'+DYN.rainLine[trKey].replace("{r}",r)+'</span>':'')+'</div>';
+  if(t>=38) lines += '<div class="msg-line"><span>'+UZT("Diqqat: kunduzi "+t+" °C. Kunning issiq vaqtida sugʻormang.")+'</span>'+(showTr?'<span class="en">'+DYN.heatLine[trKey].replace("{t}",t)+'</span>':'')+'</div>';
+  document.getElementById("msgLines").innerHTML=lines;
+}
+
+/* ================= GANTT ================= */
+var GROWS=[[0,2,"b-team"],[1,3,"b-team"],[1,4,"b-build"],[3,5,"b-build"],[4,10,"b-season"],[9,11,"b-season"],[10,12,"b-sell"]];
+var gt=document.getElementById("gantt");
+function buildGantt(){
+  var months=D("months"), names=D("rows"), h='<div class="mh" style="text-align:left;padding-left:18px">'+D("task")+'</div>';
+  months.forEach(function(m,i){ h+='<div class="mh'+(i<2?" yr":"")+'">'+m+(i===0?" ’26":i===1?" ’27":"")+'</div>'; });
+  GROWS.forEach(function(r,ri){
+    var last = ri===GROWS.length-1 ? " last" : "";
+    h+='<div class="rl'+last+'">'+names[ri]+'</div>';
+    for(var c=0;c<12;c++){
+      if(c===r[0]){ h+='<div class="bar '+r[2]+last+'" style="grid-column:span '+(r[1]-r[0])+'" title="'+months[r[0]]+'–'+months[r[1]-1]+'"></div>'; c=r[1]-1; }
+      else h+='<div class="'+last.trim()+'"></div>';
+    }
+  });
+  gt.innerHTML=h; placeNow();
+}
+function placeNow(){
+  var first=gt.children[1]; if(!first) return;
+  var old=gt.querySelector(".now"); if(old) old.remove();
+  var n=document.createElement("div"); n.className="now"; n.style.left=first.offsetLeft+"px";
+  var s=document.createElement("span"); s.textContent=D("today"); n.appendChild(s); gt.appendChild(n);
+}
+window.addEventListener("resize",placeNow);
+
+/* ================= LIVE API (Cloudflare worker) ================= */
+var API="https://suvhosil-bot.suvhosil.workers.dev";
+var LIVEDYN={
+  loading:{en:"Loading today's message…",ru:"Загружаем сегодняшнее сообщение…",uz:"Bugungi xabar yuklanmoqda…"},
+  err:{en:"Couldn't load the live message right now. Open the bot in Telegram to get it.",ru:"Не удалось загрузить сообщение. Откройте бота в Telegram, чтобы получить его.",uz:"Jonli xabarni hozir yuklab boʻlmadi. Uni olish uchun botni Telegramda oching."},
+  sending:{en:"Sending…",ru:"Отправляем…",uz:"Yuborilmoqda…"},
+  sent:{en:"Sent! The SuvHosil team will contact you soon.",ru:"Отправлено! Команда SuvHosil скоро с вами свяжется.",uz:"Yuborildi! SuvHosil jamoasi tez orada siz bilan bogʻlanadi."},
+  need:{en:"Please enter your name and phone number.",ru:"Укажите имя и номер телефона.",uz:"Ismingiz va telefon raqamingizni kiriting."},
+  fail:{en:"Couldn't send right now. Please try again in a few minutes.",ru:"Не удалось отправить. Попробуйте ещё раз через несколько минут.",uz:"Hozir yuborib boʻlmadi. Bir necha daqiqadan keyin qayta urinib koʻring."},
+  limit:{en:"Too many requests from this connection today. Please try tomorrow.",ru:"Слишком много заявок с этого подключения сегодня. Попробуйте завтра.",uz:"Bugun bu ulanishdan arizalar juda koʻp. Ertaga urinib koʻring."}
+};
+function LD(k){ var e=LIVEDYN[k], v=e[base()]||e.en; return LANG==="uzc"?toCyr(v):v; }
+var liveRegion=document.getElementById("liveRegion"), liveCrop=document.getElementById("liveCrop"), liveMsg=document.getElementById("liveMsg"), liveSeq=0;
+function liveFill(){
+  var ri=Math.max(0,liveRegion.selectedIndex); fillSelect("liveRegion",D("regions")); liveRegion.selectedIndex=ri;
+  var ci=Math.max(0,liveCrop.selectedIndex); liveCrop.innerHTML=Object.keys(CROPS).map(function(k){ return '<option value="'+k+'">'+cropLabel(k)+'</option>'; }).join(""); liveCrop.selectedIndex=ci;
+}
+function loadLive(){
+  if(PAGE==="demo") return; // the demo page shows no live data
+  var seq=++liveSeq; liveMsg.textContent=LD("loading");
+  var url=API+"/api/plan?region="+Math.max(0,liveRegion.selectedIndex)+"&crop="+encodeURIComponent(liveCrop.value||"cotton")+"&lang="+LANG;
+  try{
+    fetch(url).then(function(r){ return r.ok?r.json():Promise.reject(r.status); })
+      .then(function(j){ if(seq===liveSeq) liveMsg.textContent=j.text; })
+      .catch(function(){ if(seq===liveSeq) liveMsg.textContent=LD("err"); });
+  }catch(e){ liveMsg.textContent=LD("err"); }
+}
+liveRegion.addEventListener("change",loadLive); liveCrop.addEventListener("change",loadLive);
+
+/* ================= FORM ================= */
+function fillSelect(id,list){
+  var sel=document.getElementById(id), idx=Math.max(0,sel.selectedIndex);
+  sel.innerHTML=""; list.forEach(function(t,i){ var o=document.createElement("option"); o.value=i; o.textContent=t; sel.appendChild(o); });
+  sel.selectedIndex=idx;
+}
+function fillSelects(){ fillSelect("region",D("regions")); fillSelect("crop",D("mainCrops")); fillSelect("dcrop",D("dCrops")); }
+var form=document.getElementById("pilotForm"), formDone=false;
+function requestText(){
+  var role=D("roles")[+form.querySelector("input[name=role]:checked").value];
+  var name=document.getElementById("fname").value.trim()||D("noName");
+  var region=D("regions")[document.getElementById("region").selectedIndex];
+  var crop=D("mainCrops")[document.getElementById("crop").selectedIndex];
+  var ha=document.getElementById("ha").value;
+  if(LANG==="ru") return "Здравствуйте, SuvHosil!\n\nМеня зовут "+name+", я "+role+", регион: "+region+".\nОсновная культура: "+crop+(ha?"\nПлощадь: "+ha+" га":"")+"\n\nХочу участвовать в пилоте весной 2027 года.";
+  if(isUz()) return UZT("Assalomu alaykum, SuvHosil!\n\nMen "+name+", "+region+" viloyatidan, "+role+".\nAsosiy ekin: "+crop+(ha?"\nMaydon: "+ha+" ga":"")+"\n\n2027-yil bahorgi pilotda qatnashmoqchiman.").replace(UZT(name),name);
+  return "Hello, SuvHosil!\n\nI am "+name+", "+role+" in "+region+".\nMain crop: "+crop+(ha?"\nArea: "+ha+" ha":"")+"\n\nI would like to take part in the spring 2027 pilot.";
+}
+function refreshFormText(){
+  if(formMsgKey) formMsg.textContent=LD(formMsgKey);
+  if(!formOk.hidden) formOk.textContent=LD("sent");
+  document.getElementById("copyMsg").textContent=D("copyHint");
+  if(formDone) document.getElementById("resultText").textContent=requestText();
+}
+var formMsg=document.getElementById("formMsg"), formOk=document.getElementById("formOk"), sendBtn=document.getElementById("sendBtn"), formMsgKey="";
+function setFormMsg(k,err){ formMsgKey=k; formMsg.textContent=k?LD(k):""; formMsg.className="doc-msg"+(err?" err":""); }
+form.addEventListener("submit",function(e){
+  e.preventDefault();
+  var name=document.getElementById("fname").value.trim(), phone=document.getElementById("phone").value.trim();
+  if(!name||phone.replace(/\D/g,"").length<7){ setFormMsg("need",true); return; }
+  var body={ role:D("roles")[+form.querySelector("input[name=role]:checked").value], name:name, phone:phone,
+    region:DYN.regions.uz[document.getElementById("region").selectedIndex], crop:DYN.mainCrops.en[document.getElementById("crop").selectedIndex],
+    ha:document.getElementById("ha").value, lang:LANG, website:document.getElementById("website").value };
+  sendBtn.disabled=true; setFormMsg("sending",false);
+  fetch(API+"/api/apply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+    .then(function(r){ if(r.status===429) throw "limit"; if(!r.ok) throw "fail"; return r.json(); })
+    .then(function(){ setFormMsg("",false); formOk.textContent=LD("sent"); formOk.hidden=false; form.querySelectorAll("input,select,button").forEach(function(x){ if(x.id!=="website") x.disabled=true; }); })
+    .catch(function(k){ setFormMsg(k==="limit"?"limit":"fail",true); sendBtn.disabled=false; });
+});
+document.getElementById("copyBtn").addEventListener("click",function(){
+  var pre=document.getElementById("resultText"), msg=document.getElementById("copyMsg");
+  function fallback(){ var r=document.createRange(); r.selectNodeContents(pre); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent=D("selected"); }
+  try{ navigator.clipboard.writeText(pre.textContent).then(function(){ msg.textContent=D("copied"); }, fallback); }catch(err){ fallback(); }
+});
+
+/* ================= DISEASE DETECTOR ================= */
+var photoInput=document.getElementById("photo"), preview=document.getElementById("preview"), leaf=document.getElementById("exampleLeaf"),
+    thumb=document.getElementById("thumb"), checkBtn=document.getElementById("checkBtn"), docMsg=document.getElementById("docMsg"),
+    dz=document.getElementById("dropzone"), diag=document.getElementById("diag");
+var photo=null, result=null, sampleFn=null, sampleReady=false, busy=false, msgKey="", msgErr=false;
+var DCROP_EN=["","cotton","wheat","tomato","cucumber","potato","apple","grape","apricot"];
+
+function setMsg(key,err){ msgKey=key; msgErr=!!err; docMsg.textContent = key ? D(key) : ""; docMsg.className="doc-msg"+(err?" err":""); }
+function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function renderDiag(){
+  if(msgKey) docMsg.textContent=D(msgKey);
+  var r = result || D("exampleResult"), isExample = !result;
+  diag.innerHTML="";
+  var head=el("div","diag-head"), left=el("div","left");
+  var st = ["healthy","disease","pest","deficiency","unclear","not_plant"].indexOf(r.status)>-1 ? r.status : "unclear";
+  left.appendChild(el("span","status "+st, D("status")[st]));
+  if(isExample) left.appendChild(el("span","badge",D("example")));
+  head.appendChild(left);
+  var lv=["low","medium","high"].indexOf(r.confidence);
+  if(lv>-1){ var conf=el("span","conf"); conf.appendChild(el("span",null,D("conf")+": "+D("confLv")[r.confidence])); for(var i=0;i<3;i++){ conf.appendChild(el("i",i<=lv?"on":"")); } head.appendChild(conf); }
+  diag.appendChild(head);
+  if(r.name) diag.appendChild(el("h3",null,String(r.name)));
+  var cols=el("div","diag-cols");
+  [["signs",r.signs],["actions",r.actions],["prevent",r.prevention]].forEach(function(pair){
+    var arr=Array.isArray(pair[1])?pair[1].slice(0,4):[]; if(!arr.length) return;
+    var box=el("div"); box.appendChild(el("h4",null,D(pair[0])));
+    var ul=el("ul"); arr.forEach(function(s){ ul.appendChild(el("li",null,String(s))); }); box.appendChild(ul); cols.appendChild(box);
+  });
+  diag.appendChild(cols);
+  if(r.see_agronomist) diag.appendChild(el("p","expert",D("expert")));
+  diag.appendChild(el("p","disclaimer",D("disclaimer")));
+}
+function choose(file){
+  if(!file) return;
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)){ setMsg("errImage",true); return; }
+  photo=file; result=null;
+  try{ if(preview.src) URL.revokeObjectURL(preview.src); }catch(e){}
+  preview.src=URL.createObjectURL(file); preview.hidden=false; leaf.style.display="none";
+  setMsg("another", false); renderDiag();
+}
+photoInput.addEventListener("change",function(){ choose(photoInput.files && photoInput.files[0]); });
+["dragenter","dragover"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.add("drag"); }); });
+["dragleave","drop"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.remove("drag"); }); });
+dz.addEventListener("drop",function(e){ var f=e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; choose(f); });
+
+// Makes the photo smaller (max side 1024 px, JPEG) so it uploads fast on mobile data.
+function shrinkImage(file,max){
+  return new Promise(function(resolve,reject){
+    var img=new Image(), url=URL.createObjectURL(file);
+    img.onload=function(){
+      var k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement("canvas");
+      c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg",0.85));
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); reject({code:"image_rejected"}); };
+    img.src=url;
+  });
+}
+var LANGNAME={en:"English",ru:"Russian",uz:"Uzbek in Latin script",uzc:"Uzbek in Cyrillic script"};
+checkBtn.addEventListener("click",async function(){
+  if(busy) return;
+  if(!photo){ setMsg("errNoPhoto",true); return; }
+  var cropHint=DCROP_EN[document.getElementById("dcrop").selectedIndex]||"";
+  var prompt="You are an experienced agronomist helping farmers in Uzbekistan. Look at the attached photo of a crop"+(cropHint?" (the farmer says it is "+cropHint+")":"")+". Decide whether the plant looks healthy, or shows a disease, pest damage or a nutrient problem.\n"+
+    "Reply with only a JSON object of this shape:\n"+
+    '{"status":"healthy"|"disease"|"pest"|"deficiency"|"unclear"|"not_plant","name":string,"confidence":"low"|"medium"|"high","signs":[up to 3 short strings],"actions":[up to 3 short practical steps for today],"prevention":[up to 2 short strings],"see_agronomist":boolean}\n'+
+    "Write every string value in "+LANGNAME[LANG]+", using simple words a farmer understands. \"name\" is the most likely problem and the crop, or the crop and \"healthy\". "+
+    "Never give chemical doses or product brand names: when a chemical might help, say to ask an agronomist and follow the product label, and set see_agronomist to true. "+
+    "If the photo is blurry or shows no plant, use \"unclear\" or \"not_plant\" and use \"actions\" to explain how to take a better photo.";
+  busy=true; checkBtn.disabled=true; thumb.classList.add("busy"); setMsg("checking",false);
+  try{
+    var r;
+    if(sampleReady){ r = await sampleFn.json(prompt,{images:[photo]}); }
+    else {
+      var data = await shrinkImage(photo, 1024);
+      var resp = await fetch(API+"/api/detect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:data,crop:cropHint,lang:LANG})});
+      var j = await resp.json().catch(function(){ return {}; });
+      if(resp.status===429) throw {code:"rate_limited"};
+      if(resp.status===400||resp.status===413) throw {code:"image_rejected"};
+      if(!resp.ok||!j.result) throw {code:"upstream_error"};
+      r = j.result;
+    }
+    if(!r || typeof r!=="object") throw {code:"invalid_json"};
+    result=r; setMsg("",false); renderDiag();
+  }catch(e){
+    var c=e&&e.code;
+    if(c==="not_granted"||c==="sampling_disabled"||c==="images_unavailable"||c==="not_declared"||c==="capability_disabled"){ setMsg("errDenied",true); }
+    else if(c==="image_rejected"){ setMsg("errImage",true); }
+    else if(c==="rate_limited"){ setMsg("errLimit",true); }
+    else { setMsg("errGeneric",true); }
+  }finally{
+    busy=false; checkBtn.disabled=false; thumb.classList.remove("busy");
+  }
+});
+(async function(){
+  try{
+    if(window.claude && typeof window.claude.use==="function"){
+      sampleFn = await window.claude.use("sample");
+      if(sampleFn){ var lim = await sampleFn.limits().catch(function(){ return null; }); sampleReady = !!(lim && lim.images); }
+    }
+  }catch(e){ sampleReady=false; }
+})();
+
+/* ================= WEATHER + WATERING CALENDAR ================= */
+var WXDYN={
+  days:{en:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],ru:["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],uz:["Du","Se","Chor","Pay","Ju","Shan","Yak"]},
+  today:{en:"Today",ru:"Сегодня",uz:"Bugun"},
+  last:{en:["Today","1 day ago","2 days ago","3 days ago","4 days ago","5 days ago","6 days ago","A week ago or more"],
+        ru:["Сегодня","1 день назад","2 дня назад","3 дня назад","4 дня назад","5 дней назад","6 дней назад","Неделю назад или больше"],
+        uz:["Bugun","1 kun oldin","2 kun oldin","3 kun oldin","4 kun oldin","5 kun oldin","6 kun oldin","Bir hafta va undan oldin"]},
+  water:{en:"Water",ru:"Поливать",uz:"Sugʻorish"}, skip:{en:"No water",ru:"Не нужно",uz:"Shart emas"}, rain:{en:"Rain helps",ru:"Дождь поможет",uz:"Yomgʻir yetadi"},
+  rainL:{en:"rain",ru:"дождь",uz:"yomgʻir"}, evapL:{en:"evap.",ru:"испар.",uz:"bugʻl."}, windL:{en:"wind",ru:"ветер",uz:"shamol"},
+  mm:{en:"mm",ru:"мм",uz:"mm"}, kmh:{en:"km/h",ru:"км/ч",uz:"km/soat"},
+  early:{en:"Water early in the morning.",ru:"Поливайте рано утром.",uz:"Erta tongda sugʻoring."},
+  windy:{en:"Windy: water at dawn or in the evening.",ru:"Ветрено: поливайте на рассвете или вечером.",uz:"Shamol: tong otganda yoki kechqurun sugʻoring."},
+  loading:{en:"Loading the forecast…",ru:"Загружаем прогноз…",uz:"Prognoz yuklanmoqda…"},
+  live:{en:"Live",ru:"Онлайн",uz:"Jonli"},
+  liveTxt:{en:"Forecast from Open-Meteo, updated at {t}.",ru:"Прогноз Open-Meteo, обновлён в {t}.",uz:"Open-Meteo prognozi, {t} da yangilandi."},
+  ex:{en:"Example",ru:"Пример",uz:"Namuna"},
+  exTxt:{en:"Example forecast. The live forecast loads on the public website.",ru:"Пример прогноза. Настоящий прогноз загружается на публичном сайте.",uz:"Namuna prognoz. Haqiqiy prognoz ochiq saytda yuklanadi."},
+  myLoc:{en:"My location",ru:"Моё местоположение",uz:"Mening joylashuvim"},
+  noLoc:{en:"Location isn't available here. Pick your region instead.",ru:"Местоположение здесь недоступно. Выберите регион.",uz:"Bu yerda joylashuvni aniqlab boʻlmaydi. Viloyatni tanlang."},
+  sumWater:{en:"Water on {d}.",ru:"Поливать: {d}.",uz:"Sugʻorish kunlari: {d}."},
+  sumNone:{en:"No watering needed in the next 7 days.",ru:"В ближайшие 7 дней полив не нужен.",uz:"Keyingi 7 kunda sugʻorish shart emas."},
+  sumRain:{en:" Rain on {d} does part of the job.",ru:" Дождь ({d}) сделает часть работы.",uz:" Yomgʻir ({d}) ishning bir qismini bajaradi."},
+  wcode:{en:{clear:"Clear",cloud:"Cloudy",fog:"Fog",rain:"Rain",snow:"Snow",storm:"Storm"},ru:{clear:"Ясно",cloud:"Облачно",fog:"Туман",rain:"Дождь",snow:"Снег",storm:"Гроза"},uz:{clear:"Ochiq",cloud:"Bulutli",fog:"Tuman",rain:"Yomgʻir",snow:"Qor",storm:"Momaqaldiroq"}}
+};
+function W(k){ var e=WXDYN[k], v=e[base()]; if(v===undefined) v=e.en; return LANG==="uzc"?toCyr(v):v; }
+var WXREG=[[41.31,69.28],[39.65,66.96],[40.38,71.79],[40.78,72.34],[41.0,71.67],[39.77,64.42],[40.10,65.38],[38.86,65.79],[37.22,67.28],[40.12,67.84],[40.49,68.78],[41.55,60.63],[42.46,59.60]];
+var WXCROP={cotton:{kc:1.15,raw:60},wheat:{kc:1.1,raw:55},veg:{kc:1.05,raw:30},orchard:{kc:0.95,raw:70}};
+var wx={data:null,live:false,loading:false,coords:null,updated:null,locMsg:false};
+var wxRegion=document.getElementById("wxRegion"), wxCrop=document.getElementById("wxCrop"), wxLast=document.getElementById("wxLast");
+function wxFill(){
+  var regs=D("regions").slice(); if(wx.coords) regs.push(W("myLoc"));
+  var ri=wxRegion.selectedIndex; fillSelect("wxRegion",regs);
+  wxRegion.selectedIndex = wx.coords ? regs.length-1 : Math.max(0,Math.min(ri,12));
+  var ci=Math.max(0,wxCrop.selectedIndex);
+  wxCrop.innerHTML=Object.keys(CROPS).map(function(k){ return '<option value="'+k+'">'+cropLabel(k)+'</option>'; }).join("");
+  wxCrop.selectedIndex=ci;
+  var li=wxLast.options.length ? wxLast.selectedIndex : 3; fillSelect("wxLast",W("last")); wxLast.selectedIndex=li;
+}
+function wxKind(c){ if(c<=1) return "clear"; if(c<=3) return "cloud"; if(c<=48) return "fog"; if(c>=95) return "storm"; if((c>=71&&c<=77)||c===85||c===86) return "snow"; return "rain"; }
+function wxIcon(k){
+  var cloudLow='<path d="M10 25h15a5 5 0 0 0 0-10 7 7 0 0 0-13.5 1.5A4.3 4.3 0 0 0 10 25z"/>';
+  var cloudHigh='<path d="M10 21h15a5 5 0 0 0 0-10 7 7 0 0 0-13.5 1.5A4.3 4.3 0 0 0 10 21z"/>';
+  if(k==="clear") return '<svg viewBox="0 0 36 36"><g class="sun"><circle cx="18" cy="18" r="6"/><path d="M18 4v4M18 28v4M4 18h4M28 18h4M8 8l3 3M25 25l3 3M28 8l-3 3M11 25l-3 3"/></g></svg>';
+  if(k==="cloud") return '<svg viewBox="0 0 36 36"><g class="sun"><path d="M12 12a6 6 0 0 1 9-3"/></g>'+cloudLow+'</svg>';
+  if(k==="fog") return '<svg viewBox="0 0 36 36">'+cloudHigh+'<path d="M8 26h20M11 30h14"/></svg>';
+  if(k==="snow") return '<svg viewBox="0 0 36 36">'+cloudHigh+'<path d="M13 27h.01M18 30h.01M23 27h.01" stroke-width="3"/></svg>';
+  return '<svg viewBox="0 0 36 36">'+cloudHigh+'<g class="drop"><path d="M13 25l-1.5 4M19 25l-1.5 4M25 25l-1.5 4"/></g>'+(k==="storm"?'<path class="sun" d="M19 23l-3 5h4l-2 4"/>':'')+'</svg>';
+}
+function wxExample(){
+  var t=[],d0=new Date(); d0.setHours(0,0,0,0);
+  for(var i=0;i<7;i++){ var d=new Date(d0); d.setDate(d0.getDate()+i); t.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")); }
+  return {time:t,weather_code:[0,1,0,2,61,63,1],temperature_2m_max:[31,33,36,34,29,27,30],temperature_2m_min:[17,18,20,21,18,16,17],precipitation_sum:[0,0,0,0,6,9,0],et0_fao_evapotranspiration:[5.8,6.2,6.9,6.5,4.1,3.4,5.0],wind_speed_10m_max:[12,14,18,27,20,15,11]};
+}
+function loadWx(){
+  var c = wx.coords || WXREG[Math.min(Math.max(0,wxRegion.selectedIndex),12)];
+  var url="https://api.open-meteo.com/v1/forecast?latitude="+c[0]+"&longitude="+c[1]+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration,wind_speed_10m_max&timezone=Asia%2FTashkent&forecast_days=7";
+  wx.loading=true; renderWx();
+  var done=false;
+  function finish(live,data){ if(done) return; done=true; clearTimeout(timer); wx.live=live; wx.data=data; if(live) wx.updated=new Date(); wx.loading=false; renderWx(); }
+  var timer=setTimeout(function(){ finish(false,wxExample()); },8000);
+  try{
+    fetch(url).then(function(r){ return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function(j){ if(!j||!j.daily||!j.daily.time) throw 0; finish(true,j.daily); })
+      .catch(function(){ finish(false,wxExample()); });
+  }catch(e){ finish(false,wxExample()); }
+}
+function wxPlan(){
+  var d=wx.data, cp=WXCROP[wxCrop.value]||WXCROP.cotton, last=Math.max(0,wxLast.selectedIndex), out=[];
+  var et0=function(i){ return +d.et0_fao_evapotranspiration[i]||0; };
+  var def=last*cp.kc*Math.max(et0(0),2);
+  for(var i=0;i<d.time.length;i++){
+    var rain=+d.precipitation_sum[i]||0, use=cp.kc*et0(i);
+    def=Math.max(0,def+use-0.8*rain);
+    var st="skip";
+    if(def>=cp.raw){ st="water"; def=0; }
+    else if(rain>=5) st="rain";
+    out.push({st:st,rain:rain,use:use});
+  }
+  return out;
+}
+function dayName(iso,i){ if(i===0) return W("today"); var dt=new Date(iso+"T00:00:00"); return W("days")[(dt.getDay()+6)%7]; }
+function renderWx(){
+  var stEl=document.getElementById("wxStatus"), box=document.getElementById("wxDays"), sum=document.getElementById("wxSum");
+  if(wx.loading||!wx.data){ stEl.textContent=W("loading"); box.innerHTML=""; sum.textContent=""; return; }
+  stEl.innerHTML="";
+  var pill=document.createElement("span"); pill.className=wx.live?"live":"ex"; pill.textContent=wx.live?W("live"):W("ex"); stEl.appendChild(pill);
+  var tx=document.createElement("span");
+  tx.textContent = wx.live ? W("liveTxt").replace("{t}", String(wx.updated.getHours()).padStart(2,"0")+":"+String(wx.updated.getMinutes()).padStart(2,"0")) : W("exTxt");
+  stEl.appendChild(tx);
+  if(wx.locMsg){ var lm=document.createElement("span"); lm.textContent=W("noLoc"); lm.style.color="var(--amber)"; stEl.appendChild(lm); }
+  var d=wx.data, plan=wxPlan(), h="", waterDays=[], rainDays=[];
+  d.time.forEach(function(iso,i){
+    var p=plan[i], k=wxKind(+d.weather_code[i]), tmax=Math.round(d.temperature_2m_max[i]), tmin=Math.round(d.temperature_2m_min[i]), wind=Math.round(d.wind_speed_10m_max[i]||0);
+    var nm=dayName(iso,i), dd=String(iso).slice(8,10)+"."+String(iso).slice(5,7);
+    if(p.st==="water") waterDays.push(nm); if(p.st==="rain") rainDays.push(nm);
+    var tip="";
+    if(p.st==="water"){ if(wind>=25) tip=W("windy"); else if(tmax>=30) tip=W("early"); }
+    h+='<div class="wxd '+p.st+'"><div class="head"><div class="dn">'+nm+'</div><div class="dt">'+dd+'</div></div>'+wxIcon(k)+
+       '<div class="t" title="'+W("wcode")[k]+'">'+tmax+'° <small>'+tmin+'°</small></div>'+
+       '<span class="st">'+W(p.st)+'</span>'+
+       '<div class="meta">'+W("rainL")+' '+p.rain.toFixed(1)+' '+W("mm")+' · '+W("evapL")+' '+p.use.toFixed(1)+' '+W("mm")+' · '+W("windL")+' '+wind+' '+W("kmh")+'</div>'+
+       (tip?'<div class="tip">'+tip+'</div>':'')+'</div>';
+  });
+  box.innerHTML=h;
+  var txt = waterDays.length ? W("sumWater").replace("{d}",waterDays.join(", ")) : W("sumNone");
+  if(rainDays.length) txt += W("sumRain").replace("{d}",rainDays.join(", "));
+  sum.textContent=txt;
+}
+wxRegion.addEventListener("change",function(){
+  if(wx.coords && wxRegion.selectedIndex===wxRegion.options.length-1) return;
+  wx.coords=null; wx.locMsg=false; wxFill(); loadWx();
+});
+wxCrop.addEventListener("change",renderWx); wxLast.addEventListener("change",renderWx);
+document.getElementById("wxLoc").addEventListener("click",function(){
+  function fail(){ wx.locMsg=true; renderWx(); }
+  try{
+    if(!navigator.geolocation) return fail();
+    navigator.geolocation.getCurrentPosition(function(pos){
+      wx.coords=[Math.round(pos.coords.latitude*100)/100, Math.round(pos.coords.longitude*100)/100]; wx.locMsg=false; wxFill(); loadWx();
+    }, fail, {timeout:10000, maximumAge:600000});
+  }catch(e){ fail(); }
+});
+
+/* ================= WATER DIARY ================= */
+var DYD={
+  months:{en:["January","February","March","April","May","June","July","August","September","October","November","December"],ru:["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],uz:["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"]},
+  short:{en:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],ru:["Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"],uz:["Yan","Fev","Mar","Apr","May","Iyn","Iyl","Avg","Sen","Okt","Noy","Dek"]},
+  water:{en:"Water given",ru:"Дано воды",uz:"Berilgan suv"}, elec:{en:"Electricity",ru:"Электричество",uz:"Elektr"}, cost:{en:"Cost",ru:"Расходы",uz:"Xarajat"}, need:{en:"Crop need",ru:"Потребность",uz:"Ekin ehtiyoji"},
+  perHa:{en:"m³/ha",ru:"м³/га",uz:"m³/ga"}, m3:{en:"m³",ru:"м³",uz:"m³"}, kwh:{en:"kWh",ru:"кВт·ч",uz:"kVt·soat"}, som:{en:"soʻm",ru:"сум",uz:"soʻm"}, mm:{en:"mm",ru:"мм",uz:"mm"}, h:{en:"h",ru:"ч",uz:"soat"},
+  waterings:{en:"waterings",ru:"поливов",uz:"marta sugʻorish"}, pumpH:{en:"pump hours",ru:"ч работы насоса",uz:"soat nasos ishladi"},
+  needSub:{en:"incl. normal field losses",ru:"с учётом обычных потерь",uz:"odatdagi yoʻqotishlar bilan"},
+  loading:{en:"loading…",ru:"загрузка…",uz:"yuklanmoqda…"}, na:{en:"no weather data yet",ru:"данных о погоде пока нет",uz:"ob-havo maʼlumoti hali yoʻq"},
+  empty:{en:"No waterings logged this month yet. Add the first one on the left.",ru:"В этом месяце поливов ещё нет. Добавьте первый слева.",uz:"Bu oyda hali sugʻorish yozilmagan. Birinchisini chapdan qoʻshing."},
+  over:{en:"You gave {p}% more water than the crop needed. About {m} m³ and {c} soʻm could have been saved.",ru:"Вы дали на {p}% больше воды, чем нужно культуре. Можно было сэкономить около {m} м³ и {c} сум.",uz:"Siz ekinga keraklidan {p}% koʻp suv berdingiz. Taxminan {m} m³ suv va {c} soʻm tejash mumkin edi."},
+  under:{en:"You gave {p}% less water than the crop needed. Watch for wilting on hot days.",ru:"Вы дали на {p}% меньше воды, чем нужно культуре. Следите за увяданием в жару.",uz:"Siz ekinga keraklidan {p}% kam suv berdingiz. Issiq kunlarda soʻlishni kuzating."},
+  ok:{en:"Well done: your watering matched the crop's need (within 15%).",ru:"Отлично: полив совпал с потребностью культуры (в пределах 15%).",uz:"Yaxshi: sugʻorish ekin ehtiyojiga mos keldi (15% ichida)."},
+  noNeedMonth:{en:"Logged {m} m³ this month. The crop-need comparison appears once weather history for this month is available.",ru:"В этом месяце записано {m} м³. Сравнение с потребностью появится, когда будут данные о погоде за этот месяц.",uz:"Bu oyda {m} m³ yozildi. Ehtiyoj bilan solishtirish shu oy ob-havo maʼlumoti chiqqach koʻrinadi."},
+  yearTitle:{en:"{y}: water by month, mm",ru:"{y}: вода по месяцам, мм",uz:"{y}: oylar boʻyicha suv, mm"},
+  yearTotal:{en:"Year total",ru:"Итого за год",uz:"Yil boʻyicha jami"},
+  del:{en:"Delete",ru:"Удалить",uz:"Oʻchirish"}, clearAgain:{en:"Press again to clear",ru:"Нажмите ещё раз",uz:"Yana bir marta bosing"}
+};
+function DY(k){ var e=DYD[k], v=e[base()]; if(v===undefined) v=e.en; return LANG==="uzc"?toCyr(v):v; }
+var DYKEY="suvhosil-diary";
+var dy={settings:{area:2,flow:150,power:30,price:1000,region:0,crop:"cotton"},entries:[],example:false};
+try{ var raw=localStorage.getItem(DYKEY); if(raw){ var o=JSON.parse(raw); if(o&&o.settings&&Array.isArray(o.entries)) dy=o; } }catch(e){}
+function dySave(){ try{ localStorage.setItem(DYKEY,JSON.stringify(dy)); }catch(e){} }
+var today=new Date(), dyView={y:today.getFullYear(),m:today.getMonth()};
+var dyEl=function(id){ return document.getElementById(id); };
+var DYKC={cotton:1.15,wheat:1.1,veg:1.05,orchard:0.95};
+var needCache={}, needLoading={};
+function fmt(n,d){ return Number(n).toLocaleString("ru-RU",{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); }
+function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+
+function dyFill(){
+  ["dyArea","dyFlow","dyPower","dyPrice"].forEach(function(id,i){ var k=["area","flow","power","price"][i]; if(document.activeElement!==dyEl(id)) dyEl(id).value=dy.settings[k]; });
+  fillSelect("dyRegion",D("regions")); dyEl("dyRegion").selectedIndex=dy.settings.region||0;
+  dyEl("dyCrop").innerHTML=Object.keys(CROPS).map(function(k){ return '<option value="'+k+'">'+cropLabel(k)+'</option>'; }).join("");
+  dyEl("dyCrop").value=dy.settings.crop||"cotton";
+  if(!dyEl("dyDate").value) dyEl("dyDate").value=iso(new Date());
+}
+// Crop water need per month (mm), from the real weather history of the year (Open-Meteo archive).
+function loadNeed(year){
+  var key=dy.settings.region+"|"+year;
+  if(needCache[key]||needLoading[key]) return;
+  var c=WXREG[dy.settings.region]||WXREG[0], end=new Date(); end.setDate(end.getDate()-6);
+  if(year>end.getFullYear()){ needCache[key]={none:true}; return; }
+  needLoading[key]=true;
+  // months that are fully in the past never change, so they are kept on this device
+  var store="suvhosil-need-"+dy.settings.region+"-"+year, saved={};
+  try{ saved=JSON.parse(localStorage.getItem(store)||"{}")||{}; }catch(e){ saved={}; }
+  var get=function(u){ return fetch(u).then(function(r){ return r.ok?r.json():Promise.reject(r.status); }).then(function(j){ if(!j||!j.daily||!j.daily.time) throw 0; return j.daily; }); };
+  var data={time:[],et0_fao_evapotranspiration:[],precipitation_sum:[]}, months=[];
+  for(var m=0;m<12;m++){ var from=new Date(year,m,1); if(from>end) break; months.push(m); }
+  needCache[key]=data;
+  function add(d){ d.time.forEach(function(t,i){ data.time.push(t); data.et0_fao_evapotranspiration.push(d.et0_fao_evapotranspiration[i]); data.precipitation_sum.push(d.precipitation_sum[i]); }); }
+  // one small request per month, one after another (the weather service limits bursts);
+  // the historical-forecast service first (recent years), the weather archive as backup
+  (function next(i){
+    if(i>=months.length){ needLoading[key]=false; if(!data.time.length){ needCache[key]={none:true,at:Date.now()}; setTimeout(renderDiary,61000); } renderDiary(); return; }
+    var m=months[i];
+    if(saved[m]){ add(saved[m]); return next(i+1); }
+    var from=new Date(year,m,1), to=new Date(year,m+1,0), full=to<=end; if(!full) to=end;
+    var q="?latitude="+c[0]+"&longitude="+c[1]+"&start_date="+iso(from)+"&end_date="+iso(to)+"&daily=et0_fao_evapotranspiration,precipitation_sum&timezone=Asia%2FTashkent";
+    get("https://historical-forecast-api.open-meteo.com/v1/forecast"+q)
+      .catch(function(){ return get("https://archive-api.open-meteo.com/v1/archive"+q); })
+      .then(function(d){ add(d); if(full){ saved[m]=d; try{ localStorage.setItem(store,JSON.stringify(saved)); }catch(e){} } })
+      .catch(function(){})
+      .then(function(){ renderDiary(); setTimeout(function(){ next(i+1); },150); });
+  })(0);
+}
+// The crop-need history loads only once the farmer scrolls to the diary.
+var diaryVisible=false;
+try{
+  new IntersectionObserver(function(es){ if(es[0].isIntersecting&&!diaryVisible){ diaryVisible=true; renderDiary(); } },{rootMargin:"200px"}).observe(document.getElementById("diary"));
+}catch(e){ diaryVisible=true; }
+function needByMonth(year){
+  var d=needCache[dy.settings.region+"|"+year]; if(!d||d.none||!d.time) return null;
+  var kc=DYKC[dy.settings.crop]||1, out=[0,0,0,0,0,0,0,0,0,0,0,0], has=[0,0,0,0,0,0,0,0,0,0,0,0];
+  d.time.forEach(function(t,i){ var m=+t.slice(5,7)-1, e=d.et0_fao_evapotranspiration[i], r=+d.precipitation_sum[i]||0; if(e==null) return; out[m]+=Math.max(0,kc*e-0.8*r); has[m]++; });
+  // gross need: field irrigation loses about a quarter of the water even when done well
+  return out.map(function(v,m){ return has[m]>=20 ? v/0.75 : null; });
+}
+function monthAgg(y,m){
+  var H=0,n=0, p=y+"-"+String(m+1).padStart(2,"0");
+  dy.entries.forEach(function(e){ if(e.d.slice(0,7)===p){ H+=e.h; n++; } });
+  var st=dy.settings, m3=H*st.flow, mm=st.area>0? m3/st.area/10 : 0;
+  return {H:H,n:n,m3:m3,perHa:st.area>0?m3/st.area:0,mm:mm,kwh:H*st.power,cost:H*st.power*st.price};
+}
+function stat(label,big,sub,cls){ return '<div class="dy-stat'+(cls?' '+cls:'')+'"><span>'+label+'</span><b>'+big+'</b><small>'+sub+'</small></div>'; }
+var dyInsightNow="";
+function renderDiary(){
+  var y=dyView.y, m=dyView.m, a=monthAgg(y,m), need=needByMonth(y), key=dy.settings.region+"|"+y;
+  if(!needLoading[key]&&needCache[key]&&needCache[key].none&&needCache[key].at&&Date.now()-needCache[key].at>60000) delete needCache[key]; // try again after a minute
+  if(!needCache[key]&&diaryVisible) loadNeed(y);
+  dyEl("dyMonth").textContent=DY("months")[m]+" "+y;
+  dyEl("dyExBadge").hidden=!dy.example;
+  var nm = need ? need[m] : null;
+  var needTxt = nm!=null ? fmt(nm)+" "+DY("mm") : (needLoading[key] ? DY("loading") : "—");
+  dyEl("dyStats").innerHTML=
+    stat(DY("water"), fmt(a.m3)+" "+DY("m3"), fmt(a.perHa)+" "+DY("perHa")+" · "+fmt(a.mm)+" "+DY("mm"))+
+    stat(DY("elec"), fmt(a.kwh)+" "+DY("kwh"), fmt(a.H,1)+" "+DY("pumpH"))+
+    stat(DY("cost"), fmt(a.cost)+" "+DY("som"), a.n+" "+DY("waterings"))+
+    stat(DY("need"), needTxt, nm!=null?DY("needSub"):(needLoading[key]?"":DY("na")),"need");
+  var ins=dyEl("dyInsight"), t;
+  ins.className="dy-insight";
+  if(!a.n) t=DY("empty");
+  else if(nm==null||nm<1) t=DY("noNeedMonth").replace("{m}",fmt(a.m3));
+  else {
+    var diff=(a.mm-nm)/nm*100;
+    if(diff>15){ var savedM3=(a.mm-nm)*10*dy.settings.area, savedCost=savedM3/dy.settings.flow*dy.settings.power*dy.settings.price; t=DY("over").replace("{p}",fmt(diff)).replace("{m}",fmt(savedM3)).replace("{c}",fmt(savedCost)); ins.className="dy-insight over"; }
+    else if(diff<-15) t=DY("under").replace("{p}",fmt(-diff));
+    else t=DY("ok");
+  }
+  dyEl("dyInsightText").textContent=t; dyInsightNow=t;
+  // year chart
+  var used=[], tot={m3:0,kwh:0,cost:0,n:0};
+  for(var i=0;i<12;i++){ var ai=monthAgg(y,i); used.push(ai.mm); tot.m3+=ai.m3; tot.kwh+=ai.kwh; tot.cost+=ai.cost; tot.n+=ai.n; }
+  var mx=Math.max.apply(null, used.concat(need?need.map(function(v){return v||0;}):[0]).concat([40]))*1.15;
+  var W=640,H=220,L=40,B=190,T=12,bw=(W-L-10)/12, svg="";
+  [0,.5,1].forEach(function(f){ var yy=B-(B-T)*f; svg+='<line x1="'+L+'" x2="'+(W-6)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)" stroke-width="1"/><text x="'+(L-6)+'" y="'+(yy+4)+'" text-anchor="end" font-size="10" fill="var(--muted)" font-family="JetBrains Mono, monospace">'+fmt(mx*f)+'</text>'; });
+  for(var k=0;k<12;k++){
+    var x=L+k*bw, h=(B-T)*used[k]/mx, sel=k===m;
+    svg+='<rect x="'+(x+bw*.2)+'" y="'+(B-h)+'" width="'+(bw*.6)+'" height="'+Math.max(h,0)+'" rx="4" fill="var(--turq)" opacity="'+(sel?1:.55)+'"><title>'+DY("short")[k]+": "+fmt(used[k])+" "+DY("mm")+'</title></rect>';
+    if(need&&need[k]!=null){ var ny=B-(B-T)*need[k]/mx; svg+='<line x1="'+(x+bw*.1)+'" x2="'+(x+bw*.9)+'" y1="'+ny+'" y2="'+ny+'" stroke="var(--amber)" stroke-width="3" stroke-linecap="round"><title>'+DY("need")+": "+fmt(need[k])+" "+DY("mm")+'</title></line>'; }
+    svg+='<text x="'+(x+bw/2)+'" y="'+(B+16)+'" text-anchor="middle" font-size="11" fill="'+(sel?"var(--ink)":"var(--muted)")+'" font-weight="'+(sel?700:400)+'" font-family="Onest, sans-serif">'+DY("short")[k]+'</text>';
+  }
+  dyEl("dyChart").innerHTML=svg;
+  dyEl("dyYearTitle").textContent=DY("yearTitle").replace("{y}",y);
+  dyEl("dyYear").innerHTML='<span>'+DY("yearTotal")+':</span><span><b>'+fmt(tot.m3)+'</b> '+DY("m3")+'</span><span><b>'+fmt(tot.kwh)+'</b> '+DY("kwh")+'</span><span><b>'+fmt(tot.cost)+'</b> '+DY("som")+'</span><span><b>'+tot.n+'</b> '+DY("waterings")+'</span>';
+  // this month's entries
+  var p=y+"-"+String(m+1).padStart(2,"0"), rows=dy.entries.map(function(e,i){ return [e,i]; }).filter(function(x){ return x[0].d.slice(0,7)===p; }).sort(function(a,b){ return a[0].d<b[0].d?-1:1; });
+  var list=dyEl("dyList"); list.innerHTML="";
+  if(!rows.length){ var em=document.createElement("p"); em.className="dy-empty"; em.textContent=DY("empty"); list.appendChild(em); }
+  rows.forEach(function(x){
+    var e=x[0], r=document.createElement("div"); r.className="dy-row";
+    var c1=document.createElement("span"); c1.textContent=e.d.slice(8,10)+"."+e.d.slice(5,7)+"."+e.d.slice(0,4);
+    var c2=document.createElement("span"); c2.textContent=fmt(e.h,1)+" "+DY("h");
+    var c3=document.createElement("span"); c3.className="m3"; c3.textContent=fmt(e.h*dy.settings.flow)+" "+DY("m3");
+    var b=document.createElement("button"); b.type="button"; b.textContent=DY("del");
+    b.addEventListener("click",function(){ dy.entries.splice(x[1],1); dySave(); renderDiary(); });
+    r.appendChild(c1); r.appendChild(c2); r.appendChild(c3); r.appendChild(b); list.appendChild(r);
+  });
+}
+["dyArea","dyFlow","dyPower","dyPrice"].forEach(function(id,i){
+  dyEl(id).addEventListener("input",function(){ var v=parseFloat(dyEl(id).value); if(v>=0){ dy.settings[["area","flow","power","price"][i]]=v; dySave(); renderDiary(); } });
+});
+dyEl("dyRegion").addEventListener("change",function(){ dy.settings.region=dyEl("dyRegion").selectedIndex; dySave(); renderDiary(); });
+dyEl("dyCrop").addEventListener("change",function(){ dy.settings.crop=dyEl("dyCrop").value; dySave(); renderDiary(); });
+dyEl("dyForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var d=dyEl("dyDate").value, h=parseFloat(dyEl("dyHours").value);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!(h>0)) return;
+  if(dy.example){ dy.entries=[]; dy.example=false; }
+  dy.entries.push({d:d,h:Math.min(h,24)}); dySave();
+  dyView={y:+d.slice(0,4),m:+d.slice(5,7)-1}; dyEl("dyHours").value=""; renderDiary();
+});
+dyEl("dyPrev").addEventListener("click",function(){ dyView.m--; if(dyView.m<0){ dyView.m=11; dyView.y--; } renderDiary(); });
+dyEl("dyNext").addEventListener("click",function(){ dyView.m++; if(dyView.m>11){ dyView.m=0; dyView.y++; } renderDiary(); });
+dyEl("dyExample").addEventListener("click",function(){
+  var y=new Date().getFullYear(); if(new Date().getMonth()<8) y--;
+  var plan=[["04-20",8],["05-12",9],["05-30",9],["06-09",10],["06-19",10],["06-28",10],["07-05",12],["07-12",12],["07-19",12],["07-26",12],["08-02",11],["08-10",11],["08-19",11],["08-28",11],["09-12",8]];
+  dy.entries=plan.map(function(p){ return {d:y+"-"+p[0],h:p[1]}; }); dy.example=true; dySave();
+  dyView={y:y,m:6}; renderDiary();
+});
+var clearArm=null;
+dyEl("dyClear").addEventListener("click",function(){
+  var b=dyEl("dyClear");
+  if(!clearArm){ b.textContent=DY("clearAgain"); clearArm=setTimeout(function(){ clearArm=null; b.textContent=LANG==="ru"?RU["dy.clear"]:(isUz()?UZT(UZ["dy.clear"]):EN["dy.clear"]); },3000); return; }
+  clearTimeout(clearArm); clearArm=null; dy.entries=[]; dy.example=false; dySave(); renderDiary(); applyStatic();
+});
+dyEl("dyCsv").addEventListener("click",function(){
+  var st=dy.settings, rows=[["date","pump_hours","m3","kWh","cost_som"]];
+  dy.entries.slice().sort(function(a,b){ return a.d<b.d?-1:1; }).forEach(function(e){ rows.push([e.d,e.h,(e.h*st.flow).toFixed(1),(e.h*st.power).toFixed(1),Math.round(e.h*st.power*st.price)]); });
+  var blob=new Blob([rows.map(function(r){ return r.join(","); }).join("\n")],{type:"text/csv"}), a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="suvhosil-water-diary.csv"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000);
+});
+
+/* ================= AI AGRONOMIST ================= */
+var AID={
+  hello:{en:"Hello! I'm the SuvHosil AI agronomist. Ask me about watering, crop problems or your water use. I can also open the right part of the site for you.",ru:"Здравствуйте! Я ИИ-агроном SuvHosil. Спрашивайте о поливе, болезнях растений или расходе воды. Я также могу открыть нужный раздел сайта.",uz:"Assalomu alaykum! Men SuvHosil AI agronomiman. Sugʻorish, ekin kasalliklari yoki suv sarfi haqida soʻrang. Saytning kerakli qismini ham ochib bera olaman."},
+  thinking:{en:"Thinking…",ru:"Думаю…",uz:"Oʻylayapman…"},
+  err:{en:"I couldn't answer right now. Please try again in a moment.",ru:"Сейчас не получилось ответить. Попробуйте ещё раз чуть позже.",uz:"Hozir javob bera olmadim. Birozdan keyin qayta urinib koʻring."},
+  limit:{en:"Today's AI answers are used up. Please try again tomorrow.",ru:"Лимит ответов ИИ на сегодня исчерпан. Попробуйте завтра.",uz:"Bugungi AI javoblari tugadi. Ertaga qayta urinib koʻring."},
+  chips:{en:["When should I water this week?","How much water did I use this month?","My leaves have spots","How do I join the pilot?"],ru:["Когда поливать на этой неделе?","Сколько воды я потратил в этом месяце?","На листьях пятна","Как попасть в пилот?"],uz:["Bu hafta qachon sugʻorishim kerak?","Bu oy qancha suv sarfladim?","Barglarimda dogʻlar bor","Pilotga qanday qoʻshilaman?"]},
+  askWx:{en:"Explain this week's watering plan for my field.",ru:"Объясни план полива на эту неделю для моего поля.",uz:"Dalam uchun bu haftalik sugʻorish rejasini tushuntirib bering."},
+  askDy:{en:"How can I save water based on my water diary?",ru:"Как мне сэкономить воду по моему дневнику полива?",uz:"Suv kundaligimga qarab suvni qanday tejashim mumkin?"},
+  askDet:{en:"What else should I do about this problem?",ru:"Что ещё мне сделать с этой проблемой?",uz:"Bu muammo boʻyicha yana nima qilishim kerak?"},
+  went:{en:{weather:"Opened: weather calendar",diary:"Opened: water diary",detector:"Opened: disease detector",pilot:"Opened: pilot form",demo:"Opened: demo",how:"Opened: how it works",model:"Opened: pricing model",bot:"Open @suvhosilbot in Telegram →"},
+        ru:{weather:"Открыто: календарь погоды",diary:"Открыто: дневник воды",detector:"Открыто: детектор болезней",pilot:"Открыто: заявка на пилот",demo:"Открыто: демо",how:"Открыто: как это работает",model:"Открыто: модель оплаты",bot:"Открыть @suvhosilbot в Telegram →"},
+        uz:{weather:"Ochildi: ob-havo taqvimi",diary:"Ochildi: suv kundaligi",detector:"Ochildi: kasallik detektori",pilot:"Ochildi: pilot arizasi",demo:"Ochildi: namoyish",how:"Ochildi: qanday ishlaydi",model:"Ochildi: toʻlov modeli",bot:"@suvhosilbot ni Telegramda ochish →"}}
+};
+function AI(k){ var e=AID[k], v=e[base()]; if(v===undefined) v=e.en; return LANG==="uzc"?toCyr(v):v; }
+var aiFab=dyEl("aiFab"), aiPanel=dyEl("aiPanel"), aiLog=dyEl("aiLog"), aiInput=dyEl("aiInput"), aiMsgs=[], aiBusy=false;
+function aiOpen(q){
+  aiPanel.hidden=false; aiFab.hidden=true; aiFab.setAttribute("aria-expanded","true");
+  if(!aiMsgs.length) aiRender();
+  if(q){ aiAsk(q); } else { try{ aiInput.focus({preventScroll:true}); }catch(e){} }
+}
+function aiClose(){ aiPanel.hidden=true; aiFab.hidden=false; aiFab.setAttribute("aria-expanded","false"); aiFab.focus(); }
+function aiRender(){
+  aiLog.innerHTML="";
+  var hi=document.createElement("div"); hi.className="ai-msg bot"; hi.textContent=AI("hello"); aiLog.appendChild(hi);
+  aiMsgs.forEach(function(m){
+    var d=document.createElement("div"); d.className="ai-msg "+(m.role==="user"?"me":"bot")+(m.typing?" typing":""); d.textContent=m.typing?AI("thinking"):m.content; aiLog.appendChild(d);
+    if(m.action){
+      var go=m.action.go, a=document.createElement(go==="bot"?"a":"span"); a.className="ai-act"; a.textContent=AI("went")[go]||go;
+      if(go==="bot"){ a.href="https://t.me/suvhosilbot"; a.target="_blank"; a.rel="noopener"; }
+      aiLog.appendChild(a);
+    }
+  });
+  aiLog.scrollTop=aiLog.scrollHeight;
+}
+function aiRefresh(){
+  var box=dyEl("aiChips"); box.innerHTML="";
+  AI("chips").forEach(function(c){ var b=document.createElement("button"); b.type="button"; b.textContent=c; b.addEventListener("click",function(){ aiAsk(c); }); box.appendChild(b); });
+  if(!aiPanel.hidden) aiRender();
+}
+function aiContext(){
+  var L=[], view=location.hash.replace("#","")||"home";
+  L.push("Page open now: "+view);
+  try{ L.push("Weather calendar: region "+(wx.coords?"farmer's location":DYN.regions.en[Math.max(0,wxRegion.selectedIndex)])+", crop "+wxCrop.value+". "+(dyEl("wxSum").textContent||"")); }catch(e){}
+  try{ if(wx.data&&wx.data.time){ var d=wx.data; L.push("Forecast: "+d.time.map(function(t,i){ return t.slice(5)+" "+Math.round(d.temperature_2m_max[i])+"/"+Math.round(d.temperature_2m_min[i])+"C rain "+(+d.precipitation_sum[i]||0).toFixed(1)+"mm"; }).join("; ")); } }catch(e){}
+  try{ var a=monthAgg(dyView.y,dyView.m), st=dy.settings; L.push("Water diary ("+(dy.example?"example data, ":"")+DYD.months.en[dyView.m]+" "+dyView.y+"): "+a.n+" waterings, "+Math.round(a.m3)+" m3 on "+st.area+" ha ("+Math.round(a.mm)+" mm), "+Math.round(a.kwh)+" kWh, "+Math.round(a.cost)+" som. Crop "+st.crop+", region "+DYN.regions.en[st.region]+". Note shown: "+dyInsightNow); }catch(e){}
+  try{ if(result) L.push("Last photo check: "+result.status+" - "+(result.name||"")+"; signs: "+(result.signs||[]).join(", ")); }catch(e){}
+  return L.join("\n");
+}
+function aiDo(a){
+  if(!a||a.go==="bot") return;
+  var g=a.go;
+  if(g==="weather"&&(a.region!=null||a.crop)){
+    if(a.crop) wxCrop.value=a.crop;
+    if(a.region!=null){ wx.coords=null; wx.locMsg=false; wxRegion.selectedIndex=a.region; wxFill(); loadWx(); } else { wxFill(); renderWx(); }
+  }
+  if(g==="diary"&&(a.region!=null||a.crop)){ if(a.region!=null) dy.settings.region=a.region; if(a.crop) dy.settings.crop=a.crop; dySave(); dyFill(); renderDiary(); }
+  if(PAGE==="demo"){ if(g!=="demo") location.href="app.html#"+g; return; }
+  if(g==="demo"){ location.href="./"; return; }
+  if(location.hash.replace("#","")===g) route(); else location.hash=g;
+  if(window.innerWidth<600) setTimeout(aiClose,900);
+}
+function aiAsk(q){
+  q=(q||"").trim(); if(!q||aiBusy) return;
+  if(aiPanel.hidden){ aiOpen(); }
+  aiBusy=true; aiMsgs.push({role:"user",content:q}); var wait={role:"assistant",typing:true}; aiMsgs.push(wait); aiRender();
+  var history=aiMsgs.filter(function(m){ return !m.typing; }).map(function(m){ return {role:m.role,content:m.content}; });
+  fetch(API+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history,lang:LANG,context:aiContext()})})
+    .then(function(r){ if(r.status===429) throw "limit"; if(!r.ok) throw "err"; return r.json(); })
+    .then(function(j){ wait.typing=false; wait.content=j.reply||AI("err"); wait.action=j.action||null; aiRender(); aiDo(j.action); })
+    .catch(function(k){ wait.typing=false; wait.content=AI(k==="limit"?"limit":"err"); aiRender(); })
+    .then(function(){ aiBusy=false; });
+}
+aiFab.addEventListener("click",function(){ aiOpen(); });
+dyEl("aiClose").addEventListener("click",aiClose);
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&!aiPanel.hidden) aiClose(); });
+dyEl("aiForm").addEventListener("submit",function(e){ e.preventDefault(); var q=aiInput.value; aiInput.value=""; aiAsk(q); });
+document.querySelectorAll("[data-ask]").forEach(function(b){
+  b.addEventListener("click",function(){ var k=b.getAttribute("data-ask"); aiOpen(AI(k==="wx"?"askWx":k==="dy"?"askDy":"askDet")); });
+});
+
+/* ================= OPENING ANIMATION ================= */
+function introStart(){
+  var el=document.getElementById("intro"); if(!el) return;
+  try{ sessionStorage.setItem("suvhosil-intro","1"); }catch(e){}
+  var done=function(){ if(el.parentNode) el.parentNode.removeChild(el); };
+  var skip=function(){ el.classList.add("out"); setTimeout(done,380); };
+  el.addEventListener("click",skip);
+  document.addEventListener("keydown",function k(){ document.removeEventListener("keydown",k); if(el.parentNode) skip(); });
+  setTimeout(done,3400);
+}
+
+/* ================= START ================= */
+var start="en";
+try{
+  var saved=localStorage.getItem("suvhosil-lang");
+  if(saved && /^(en|ru|uz|uzc)$/.test(saved)) start=saved;
+  else { var nl=(navigator.language||"").toLowerCase(); if(nl.indexOf("ru")===0) start="ru"; else if(nl.indexOf("uz")===0) start = nl.indexOf("cyrl")>-1 ? "uzc" : "uz"; }
+}catch(e){}
+setLang(start);
+if(PAGE==="site") loadWx();
+introStart();
+
+/* ================= ROUTER: #detector opens the detector as its own page ================= */
+var homeEl=document.getElementById("home"), appEl=document.getElementById("detectorApp"), demoEl=document.getElementById("demoApp");
+function route(){
+  var h=location.hash.replace("#","");
+  if(PAGE==="demo"){
+    // old links like suvhosil/#weather or #detector belong to the website now
+    if(h && h!=="demo" && h!=="home" && h!=="top" && h!=="simulator"){ location.replace("app.html#"+h); return; }
+    homeEl.hidden=true; appEl.hidden=true; demoEl.hidden=false;
+    if(h==="simulator"){ var sim=document.getElementById("simulator"); if(sim) sim.scrollIntoView(); }
+    return;
+  }
+  if(h==="demo"){ location.replace("./"); return; }
+  var app = h==="detector";
+  homeEl.hidden = app; appEl.hidden = !app; demoEl.hidden = true;
+  if(app){ window.scrollTo(0,0); requestAnimationFrame(function(){ window.scrollTo(0,0); }); return; }
+  placeNow();
+  if(h && h!=="home"){ var t=document.getElementById(h); if(t) t.scrollIntoView(); }
+  if(h==="diary"&&!diaryVisible){ diaryVisible=true; renderDiary(); }
+  else if(h==="home") window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+route();
+})();
+</script>
+
+</body>
+</html>

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>window.SH_PAGE="demo";</script>
 </head>
 <body>
 <title>SuvHosil</title>
@@ -401,6 +402,13 @@ input[type=range]{width:100%;accent-color:var(--turq)}
 #demoApp #simulator{padding-top:40px}
 #demoApp .readout{position:relative;left:auto;bottom:auto;margin-top:16px}
 @media (max-width:980px){ .demo-grid{grid-template-columns:1fr} .demo-card{grid-template-columns:1fr} }
+.demo-enter-top{margin-left:8px;padding:10px 16px;font-size:.9rem}
+.demo-enter-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;margin:18px 0 6px;padding:18px 20px;border-radius:var(--r);background:var(--hero-bg);color:var(--hero-ink)}
+.demo-enter-box p{flex:1 1 300px;color:var(--hero-muted)}
+.demo-final{background:var(--hero-bg);color:var(--hero-ink);text-align:center}
+.demo-final .wrap{display:grid;justify-items:center;gap:16px}
+.demo-final .lead{color:var(--hero-muted)}
+@media (max-width:980px){ .demo-enter-top{margin-left:0} }
 .form-note{font-size:.8rem;color:var(--muted)}
 .form-ok{border:1px solid var(--turq);background:var(--turq-soft);border-radius:12px;padding:14px 16px;font-weight:500}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -622,7 +630,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
       </a>
       <ul>
         <li><a href="#how" data-i18n="nav.how">How it works</a></li>
-        <li><a href="#demo" data-i18n="nav.demo">Demo</a></li>
+        <li><a href="./" data-i18n="nav.demo">Demo</a></li>
         <li><a href="#weather" data-i18n="nav.wx">Weather</a></li>
         <li><a href="#diary" data-i18n="nav.dy">Water diary</a></li>
         <li><a href="#detector" data-i18n="nav.det">Disease detector</a></li>
@@ -748,7 +756,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
 
 <section class="demo-teaser" id="demo-teaser">
   <div class="wrap">
-    <a class="demo-card" href="#demo">
+    <a class="demo-card" href="./">
       <span class="eyebrow" data-i18n="demo.tEyebrow">Demo</span>
       <div><h3 data-i18n="demo.tTitle">See how the field sensors will work</h3><p data-i18n="demo.tText">Three example fields: move the soil-moisture sliders and watch the bot's advice change.</p></div>
       <b data-i18n="demo.tGo">Open the demo →</b>
@@ -1021,7 +1029,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
 <div class="app" id="demoApp" hidden>
   <header class="app-top">
     <div class="wrap app-top-in">
-      <a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></svg><span>suv<span class="lm-h">hosil</span></span></a>
+      <a class="logo" href="app.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></svg><span>suv<span class="lm-h">hosil</span></span></a>
       <span class="app-name" data-i18n="demo.appname">Demo</span>
       <div class="langs" role="group" aria-label="Language / Til / Язык">
         <button type="button" data-lang="uz" lang="uz">Oʻzbekcha</button>
@@ -1029,12 +1037,16 @@ footer .logo{color:var(--ink);font-size:1.05rem}
         <button type="button" data-lang="ru" lang="ru">Русский</button>
         <button type="button" data-lang="en" lang="en">English</button>
       </div>
+      <a class="btn btn-primary demo-enter-top" href="app.html" data-i18n="demo.enter">Enter the website →</a>
     </div>
   </header>
   <main class="wrap app-main" style="padding-bottom:0">
-    <a class="back" href="#home" data-i18n="det.back">← Back to the main page</a>
-    <p class="eyebrow" style="margin-top:22px" data-i18n="demo.eyebrow">Demo · how it will work</p>
+    <p class="eyebrow" style="margin-top:10px" data-i18n="demo.eyebrow">Demo · how it will work</p>
     <h1 data-i18n="demo.h1">This is a demo. The fields and sensors here are examples.</h1>
+    <div class="demo-enter-box">
+      <p data-i18n="demo.enterText">The real tools are on the website: live weather and watering calendar, water diary, disease detector and the AI agronomist.</p>
+      <a class="btn btn-solid" href="app.html" data-i18n="demo.enter">Enter the website →</a>
+    </div>
     <p class="demo-banner" data-i18n="demo.lead">Real SuvHosil field sensors start with the spring 2027 pilot. Until then, this page shows how they will turn soil moisture into the morning message. Everything on the main site is live: the bot, the weather calendar and the disease detector.</p>
     <div class="demo-grid">
       <div class="phone-stage">
@@ -1135,6 +1147,13 @@ footer .logo{color:var(--ink);font-size:1.05rem}
 </section>
 
 
+  <section class="demo-final">
+    <div class="wrap">
+      <h2 data-i18n="demo.finalH">Ready to try the real thing?</h2>
+      <p class="lead" data-i18n="demo.enterText">The real tools are on the website: live weather and watering calendar, water diary, disease detector and the AI agronomist.</p>
+      <a class="btn btn-primary" href="app.html" data-i18n="demo.enter">Enter the website →</a>
+    </div>
+  </section>
 </div>
 
 <!-- ===== DISEASE DETECTOR: separate page, shown at #detector ===== -->
@@ -1210,6 +1229,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
 <script>
 (function(){
 "use strict";
+var PAGE = window.SH_PAGE === "demo" ? "demo" : "site";
 /* ================= TRANSLATIONS ================= */
 var RU = {
 "nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды",
@@ -1224,7 +1244,7 @@ var RU = {
 
 "live.cap":"Онлайн · сегодняшнее сообщение бота","live.btn":"Получать это каждое утро в Telegram →",
 "demo.tEyebrow":"Демо","demo.tTitle":"Посмотрите, как будут работать датчики в поле","demo.tText":"Три примерных поля: двигайте ползунки влажности почвы и смотрите, как меняется совет бота.","demo.tGo":"Открыть демо →",
-"demo.appname":"Демо","demo.eyebrow":"Демо · как это будет работать","demo.h1":"Это демо. Поля и датчики здесь условные.",
+"demo.appname":"Демо","demo.enter":"Перейти на сайт →","demo.enterText":"Настоящие инструменты — на сайте: прогноз погоды и календарь полива, дневник воды, детектор болезней и ИИ-агроном.","demo.finalH":"Готовы попробовать по-настоящему?","demo.eyebrow":"Демо · как это будет работать","demo.h1":"Это демо. Поля и датчики здесь условные.",
 "demo.lead":"Настоящие датчики SuvHosil появятся в пилоте весной 2027 года. А пока эта страница показывает, как они будут превращать влажность почвы в утреннее сообщение. Всё на главном сайте работает по-настоящему: бот, календарь погоды и детектор болезней.",
 "demo.chatCap":"Пример · утреннее сообщение с датчиками в поле","demo.howH":"Что дают датчики","demo.howP":"Сейчас бот оценивает полив только по погоде. С датчиками в почве он знает реальную влажность в каждой части поля, поэтому совет точнее и для каждого поля свой.",
 "pil.phone":"Телефон","pil.privacy":"Имя и телефон видит только команда SuvHosil.",
@@ -1310,7 +1330,7 @@ var UZ = {
 
 "live.cap":"Jonli · botning bugungi xabari","live.btn":"Buni har kuni ertalab Telegramda oling →",
 "demo.tEyebrow":"Namoyish","demo.tTitle":"Daladagi sensorlar qanday ishlashini koʻring","demo.tText":"Uchta namuna dala: tuproq namligi slayderlarini suring va bot maslahati qanday oʻzgarishini koʻring.","demo.tGo":"Namoyishni ochish →",
-"demo.appname":"Namoyish","demo.eyebrow":"Namoyish · qanday ishlaydi","demo.h1":"Bu namoyish. Bu yerdagi dalalar va sensorlar namuna.",
+"demo.appname":"Namoyish","demo.enter":"Saytga kirish →","demo.enterText":"Haqiqiy vositalar saytda: jonli ob-havo va sugʻorish taqvimi, suv kundaligi, kasallik detektori va AI agronom.","demo.finalH":"Haqiqiysini sinab koʻrishga tayyormisiz?","demo.eyebrow":"Namoyish · qanday ishlaydi","demo.h1":"Bu namoyish. Bu yerdagi dalalar va sensorlar namuna.",
 "demo.lead":"Haqiqiy SuvHosil sensorlari 2027-yil bahorgi pilotda ishga tushadi. Ungacha bu sahifa ular tuproq namligini ertalabki xabarga qanday aylantirishini koʻrsatadi. Asosiy saytdagi hamma narsa haqiqiy: bot, ob-havo taqvimi va kasallik detektori.",
 "demo.chatCap":"Namuna · dalada sensorlar boʻlgandagi ertalabki xabar","demo.howH":"Sensorlar nima beradi","demo.howP":"Hozir bot sugʻorishni faqat ob-havoga qarab hisoblaydi. Tuproqda sensorlar boʻlsa, u dalaning har bir qismidagi haqiqiy namlikni biladi, shuning uchun maslahat har bir dala uchun aniqroq boʻladi.",
 "pil.phone":"Telefon","pil.privacy":"Ismingiz va telefoningizni faqat SuvHosil jamoasi koʻradi.",
@@ -1665,6 +1685,7 @@ function liveFill(){
   var ci=Math.max(0,liveCrop.selectedIndex); liveCrop.innerHTML=Object.keys(CROPS).map(function(k){ return '<option value="'+k+'">'+cropLabel(k)+'</option>'; }).join(""); liveCrop.selectedIndex=ci;
 }
 function loadLive(){
+  if(PAGE==="demo") return; // the demo page shows no live data
   var seq=++liveSeq; liveMsg.textContent=LD("loading");
   var url=API+"/api/plan?region="+Math.max(0,liveRegion.selectedIndex)+"&crop="+encodeURIComponent(liveCrop.value||"cotton")+"&lang="+LANG;
   try{
@@ -2178,6 +2199,8 @@ function aiDo(a){
     if(a.region!=null){ wx.coords=null; wx.locMsg=false; wxRegion.selectedIndex=a.region; wxFill(); loadWx(); } else { wxFill(); renderWx(); }
   }
   if(g==="diary"&&(a.region!=null||a.crop)){ if(a.region!=null) dy.settings.region=a.region; if(a.crop) dy.settings.crop=a.crop; dySave(); dyFill(); renderDiary(); }
+  if(PAGE==="demo"){ if(g!=="demo") location.href="app.html#"+g; return; }
+  if(g==="demo"){ location.href="./"; return; }
   if(location.hash.replace("#","")===g) route(); else location.hash=g;
   if(window.innerWidth<600) setTimeout(aiClose,900);
 }
@@ -2219,16 +2242,23 @@ try{
   else { var nl=(navigator.language||"").toLowerCase(); if(nl.indexOf("ru")===0) start="ru"; else if(nl.indexOf("uz")===0) start = nl.indexOf("cyrl")>-1 ? "uzc" : "uz"; }
 }catch(e){}
 setLang(start);
-loadWx();
+if(PAGE==="site") loadWx();
 introStart();
 
 /* ================= ROUTER: #detector opens the detector as its own page ================= */
 var homeEl=document.getElementById("home"), appEl=document.getElementById("detectorApp"), demoEl=document.getElementById("demoApp");
 function route(){
   var h=location.hash.replace("#","");
-  var app = h==="detector", demo = h==="demo";
-  homeEl.hidden = app||demo; appEl.hidden = !app; demoEl.hidden = !demo;
-  if(demo){ window.scrollTo(0,0); requestAnimationFrame(function(){ window.scrollTo(0,0); }); return; }
+  if(PAGE==="demo"){
+    // old links like suvhosil/#weather or #detector belong to the website now
+    if(h && h!=="demo" && h!=="home" && h!=="top" && h!=="simulator"){ location.replace("app.html#"+h); return; }
+    homeEl.hidden=true; appEl.hidden=true; demoEl.hidden=false;
+    if(h==="simulator"){ var sim=document.getElementById("simulator"); if(sim) sim.scrollIntoView(); }
+    return;
+  }
+  if(h==="demo"){ location.replace("./"); return; }
+  var app = h==="detector";
+  homeEl.hidden = app; appEl.hidden = !app; demoEl.hidden = true;
   if(app){ window.scrollTo(0,0); requestAnimationFrame(function(){ window.scrollTo(0,0); }); return; }
   placeNow();
   if(h && h!=="home"){ var t=document.getElementById(h); if(t) t.scrollIntoView(); }

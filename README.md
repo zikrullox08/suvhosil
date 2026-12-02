@@ -3,6 +3,13 @@
 *Suv* (water) + *hosil* (harvest): smart irrigation and crop disease detection
 for farms in Uzbekistan. The site works in Uzbek (Latin and Cyrillic), Russian and English.
 
+## Pages
+
+- **https://zikrullox08.github.io/suvhosil/** — demo (the entry page): how SuvHosil works, with a simulator. The "Enter the website" button opens the real site.
+- **https://zikrullox08.github.io/suvhosil/app.html** — the real website: live weather and watering calendar, water diary, disease detector, AI agronomist, pilot form.
+
+`index.html` and `app.html` contain the same code; one line at the top (`window.SH_PAGE`) decides which page is shown. When you edit text, change it in both files.
+
 ## How to edit from any device
 
 1. Open this repository on github.com (phone or computer) and sign in.
