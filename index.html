@@ -424,6 +424,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .k-perks li{display:grid;grid-template-columns:22px 1fr;gap:8px}
 .k-perks li::before{content:"✓";color:var(--turq);font-weight:700}
 .tg-box{min-height:52px;display:flex;align-items:center;justify-content:center;padding:6px 0}
+.tg-btn{display:inline-flex;align-items:center;gap:10px;background:#229ED9;color:#fff;text-decoration:none;font:600 1rem/1 var(--f-body);padding:14px 22px;border-radius:14px;box-shadow:0 10px 24px -12px rgba(34,158,217,.8)}
+.tg-btn:hover{background:#1c8cc2}
 .k-note{font-size:.85rem;color:var(--muted);text-align:center;margin-top:6px}
 .k-note.err{color:var(--amber)}
 .k-user{display:flex;gap:14px;align-items:center;margin-bottom:18px}
@@ -2357,7 +2359,10 @@ var KD={
   local:{en:"Your diary is saved to your Telegram account and opens on any phone.",ru:"Дневник сохраняется в вашем Telegram-аккаунте и открывается на любом телефоне.",uz:"Kundalik Telegram akkauntingizda saqlanadi va istalgan telefonda ochiladi."},
   fail:{en:"Sign-in didn't work. Please try again.",ru:"Не удалось войти. Попробуйте ещё раз.",uz:"Kirib boʻlmadi. Qayta urinib koʻring."},
   loading:{en:"Loading the Telegram button…",ru:"Загружаем кнопку Telegram…",uz:"Telegram tugmasi yuklanmoqda…"},
-  noWidget:{en:"The Telegram button didn't load. Check the internet connection and try again.",ru:"Кнопка Telegram не загрузилась. Проверьте интернет и попробуйте ещё раз.",uz:"Telegram tugmasi yuklanmadi. Internetni tekshirib, qayta urinib koʻring."},
+  noWidget:{en:"Couldn't prepare sign-in. Check the internet connection and try again.",ru:"Не удалось подготовить вход. Проверьте интернет и попробуйте ещё раз.",uz:"Kirishni tayyorlab boʻlmadi. Internetni tekshirib, qayta urinib koʻring."},
+  tgBtn:{en:"Sign in with Telegram",ru:"Войти через Telegram",uz:"Telegram orqali kirish"},
+  howto:{en:"Telegram opens @suvhosilbot. Press Start there, then come back to this page.",ru:"Откроется @suvhosilbot в Telegram. Нажмите там Start и вернитесь на эту страницу.",uz:"Telegramda @suvhosilbot ochiladi. U yerda Start bosing va shu sahifaga qayting."},
+  waiting:{en:"Waiting for you to press Start in Telegram…",ru:"Ждём, пока вы нажмёте Start в Telegram…",uz:"Telegramda Start bosishingizni kutyapmiz…"},
   startBot:{en:"Tip: press Start in @suvhosilbot to get the morning watering plans.",ru:"Совет: нажмите Start в @suvhosilbot, чтобы получать утренние планы полива.",uz:"Maslahat: ertalabki sugʻorish rejalarini olish uchun @suvhosilbot da Start bosing."}
 };
 function KT(k){ var e=KD[k], v=e[base()]||e.en; return LANG==="uzc"?toCyr(v):v; }
@@ -2381,20 +2386,49 @@ function renderAuth(){
     if(note) note.textContent=KT("local");
   } else {
     lbl.textContent=KT("btn"); av.hidden=true; inV.hidden=true; outV.hidden=false;
+    var tsp=document.querySelector("#tgBox .tg-btn span"); if(tsp) tsp.textContent=KT("tgBtn");
   }
 }
+// Sign-in through the bot: get a one-time code, the farmer presses Start in
+// @suvhosilbot (the link opens Telegram), and this page keeps asking until it's confirmed.
+var loginCode=null, pollTimer=null, pollStarted=0;
+var TG_ICON='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M9.8 15.6 9.6 19c.4 0 .6-.2.8-.4l1.9-1.8 4 2.9c.7.4 1.2.2 1.4-.7l2.6-12.1c.2-1-.4-1.5-1.1-1.2L3.9 10.2c-1 .4-1 1-.2 1.2l4 1.3 9.3-5.9c.4-.3.8-.1.5.2z"/></svg>';
 function loadWidget(){
-  var box=dyEl("tgBox"); if(box.getAttribute("data-lang")===LANG) return;
-  box.innerHTML=""; box.setAttribute("data-lang",LANG);
-  var n=dyEl("kNote"); n.className="k-note"; n.textContent=KT("loading");
-  var sc=document.createElement("script");
-  sc.async=true; sc.src="https://telegram.org/js/telegram-widget.js?22";
-  sc.setAttribute("data-telegram-login","suvhosilbot"); sc.setAttribute("data-size","large"); sc.setAttribute("data-radius","12");
-  sc.setAttribute("data-onauth","SuvHosilAuth(user)"); sc.setAttribute("data-request-access","write");
-  sc.setAttribute("data-lang", LANG==="ru"?"ru":(isUz()?"uz":"en"));
-  sc.onload=function(){ n.textContent=""; };
-  sc.onerror=function(){ n.className="k-note err"; n.textContent=KT("noWidget"); box.removeAttribute("data-lang"); };
-  box.appendChild(sc);
+  var box=dyEl("tgBox"), n=dyEl("kNote");
+  if(loginCode&&box.firstChild){ var sp=box.querySelector("span"); if(sp) sp.textContent=KT("tgBtn"); return; }
+  box.innerHTML=""; n.className="k-note"; n.textContent=KT("loading");
+  fetch(API+"/api/login/start",{method:"POST"})
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){
+      loginCode=j.code;
+      var a=document.createElement("a"); a.className="tg-btn"; a.href=j.url; a.target="_blank"; a.rel="noopener";
+      a.innerHTML=TG_ICON; var sp=document.createElement("span"); sp.textContent=KT("tgBtn"); a.appendChild(sp);
+      a.addEventListener("click",function(){ n.className="k-note"; n.textContent=KT("waiting"); startPoll(); });
+      box.appendChild(a); n.textContent=KT("howto");
+      startPoll();
+    })
+    .catch(function(){ n.className="k-note err"; n.textContent=KT("noWidget"); });
+}
+function startPoll(){
+  clearTimeout(pollTimer); pollStarted=Date.now();
+  (function tick(){
+    if(kModal.hidden||!loginCode||(sess&&sess.user)) return;
+    fetch(API+"/api/login/poll?code="+loginCode)
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(j.status==="ok"){ loginCode=null; finishLogin(j); return; }
+        if(j.status==="expired"){ loginCode=null; loadWidget(); return; }
+        if(Date.now()-pollStarted<15*60000) pollTimer=setTimeout(tick,2000);
+      })
+      .catch(function(){ pollTimer=setTimeout(tick,4000); });
+  })();
+}
+// coming back from the Telegram app: check right away
+document.addEventListener("visibilitychange",function(){ if(!document.hidden&&!kModal.hidden&&loginCode) startPoll(); });
+function finishLogin(j){
+  sess={token:j.token,user:{id:j.user.id,first_name:j.user.first_name,username:j.user.username,photo_url:j.user.photo_url||""}};
+  try{ localStorage.setItem(SESS_KEY,JSON.stringify(sess)); }catch(e){}
+  kSettings=j.settings; dyEl("kNote").textContent=""; renderAuth(); syncAccount(true);
 }
 function openKirish(){ kModal.hidden=false; renderAuth(); if(!(sess&&sess.user)) loadWidget(); try{ dyEl("kClose").focus(); }catch(e){} }
 function closeKirish(){ kModal.hidden=true; try{ dyEl("kirishBtn").focus(); }catch(e){} }
@@ -2409,13 +2443,11 @@ window.SuvHosilAuth=function(user){
   fetch(API+"/api/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(user)})
     .then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){
-      sess={token:j.token,user:{id:j.user.id,first_name:j.user.first_name,username:j.user.username,photo_url:j.user.photo_url}};
-      try{ localStorage.setItem(SESS_KEY,JSON.stringify(sess)); }catch(e){}
-      kSettings=j.settings; n.textContent=""; renderAuth(); syncAccount(true);
+      finishLogin(j);
     })
     .catch(function(){ n.className="k-note err"; n.textContent=KT("fail"); });
 };
-function signOut(){ sess=null; kSettings=null; try{ localStorage.removeItem(SESS_KEY); }catch(e){} dyEl("tgBox").removeAttribute("data-lang"); renderAuth(); applyStatic(); renderAuth(); loadWidget(); }
+function signOut(){ sess=null; kSettings=null; loginCode=null; try{ localStorage.removeItem(SESS_KEY); }catch(e){} dyEl("tgBox").innerHTML=""; renderAuth(); applyStatic(); renderAuth(); if(!kModal.hidden) loadWidget(); }
 dyEl("kLogout").addEventListener("click",signOut);
 function saveBotSettings(){
   var body={settings:{region:dyEl("kRegion").selectedIndex,crop:dyEl("kCrop").value,lang:LANG}};

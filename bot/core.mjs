@@ -188,7 +188,8 @@ export function planText(u, d) {
 /* ---------------- the bot ---------------- */
 // store: { get(id) -> user|null, put(id, user), all() -> [[id, user], ...] }  (all async)
 // onPhoto (optional): async ({ chat, user, photo, api, send }) => …  handles leaf photos.
-export function createBot({ token, store, onPhoto }) {
+// onLogin (optional): async ({ chat, from, code, user, send }) => …  website sign-in via /start login_<code>.
+export function createBot({ token, store, onPhoto, onLogin }) {
   async function api(method, params) {
     const r = await fetch("https://api.telegram.org/bot" + token + "/" + method, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params || {}),
@@ -229,6 +230,13 @@ export function createBot({ token, store, onPhoto }) {
 
   async function onMessage(m) {
     const chat = String(m.chat.id), u = (await store.get(chat)) || blank(), text = (m.text || "").trim();
+    const login = text.match(/^\/start login_([a-f0-9]{16,64})$/);
+    if (login && onLogin) {
+      u.subscribed = true; await store.put(chat, u);
+      await onLogin({ chat, from: m.from || {}, code: login[1], user: u, send });
+      if (u.lang) return;
+      return send(chat, TX.uz.welcome + "\n\n" + TX.ru.chooseLang, langKb());
+    }
     if (text.startsWith("/start")) { u.subscribed = true; await store.put(chat, u); return send(chat, TX.uz.welcome + "\n\n" + TX.ru.chooseLang, langKb()); }
     if (!u.lang) { await store.put(chat, u); return send(chat, TX.uz.chooseLang + " / " + TX.ru.chooseLang, langKb()); }
     if (m.photo) return onPhoto ? onPhoto({ chat, user: u, photo: m.photo, api, send }) : send(chat, t(u.lang, "photo"));

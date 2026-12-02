@@ -132,6 +132,49 @@ async function apiChat(request, env) {
 }
 
 /* ---------------- Kirish (Telegram login) ---------------- */
+/* Sign-in through the bot: the site asks for a one-time code, the farmer opens
+   t.me/suvhosilbot?start=login_<code> and presses Start, the bot marks the code
+   as confirmed, and the site (which keeps asking) receives a session. */
+const LOGIN_TX = {
+  uz: "✅ Siz SuvHosil saytiga kirdingiz. Saytga qayting — u oʻzi yangilanadi.",
+  uzc: "✅ Сиз SuvHosil сайтига кирдингиз. Сайтга қайтинг — у ўзи янгиланади.",
+  ru: "✅ Вы вошли на сайт SuvHosil. Вернитесь на сайт — он обновится сам.",
+  en: "✅ You are signed in to the SuvHosil website. Go back to the site — it updates by itself.",
+};
+const LOGIN_OLD = {
+  uz: "Bu kirish havolasi eskirgan. Saytda «Kirish» tugmasini qayta bosing.",
+  uzc: "Бу кириш ҳаволаси эскирган. Сайтда «Кириш» тугмасини қайта босинг.",
+  ru: "Эта ссылка для входа устарела. Нажмите «Войти» на сайте ещё раз.",
+  en: "This sign-in link has expired. Press Sign in on the website again.",
+};
+async function apiLoginStart(request, env) {
+  const ip = request.headers.get("CF-Connecting-IP") || "x";
+  if (!(await underCap(env, "cap:login:" + ip, 40))) return json(request, { error: "limit" }, 429);
+  const code = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  await env.USERS.put("login:" + code, JSON.stringify({ status: "pending" }), { expirationTtl: 900 });
+  return json(request, { code, url: "https://t.me/suvhosilbot?start=login_" + code });
+}
+async function apiLoginPoll(request, env) {
+  const code = new URL(request.url).searchParams.get("code") || "";
+  if (!/^[a-f0-9]{32}$/.test(code)) return json(request, { error: "bad" }, 400);
+  const rec = await env.USERS.get("login:" + code, "json");
+  if (!rec) return json(request, { status: "expired" });
+  if (rec.status !== "ok") return json(request, { status: "pending" });
+  await env.USERS.delete("login:" + code);
+  const user = { id: rec.id, first_name: rec.first_name, username: rec.username, photo_url: "" };
+  const settings = await env.USERS.get("u:" + user.id, "json");
+  return json(request, { status: "ok", token: await makeSession(user, env.SESSION_SECRET), user, settings: publicSettings(settings) });
+}
+function makeOnLogin(env) {
+  return async ({ chat, from, code, user, send }) => {
+    const lang = user.lang || "uz";
+    const rec = await env.USERS.get("login:" + code, "json");
+    if (!rec || rec.status !== "pending") return send(chat, LOGIN_OLD[lang] || LOGIN_OLD.uz);
+    await env.USERS.put("login:" + code, JSON.stringify({ status: "ok", id: String(chat), first_name: String(from.first_name || "").slice(0, 60), username: String(from.username || "").slice(0, 40) }), { expirationTtl: 300 });
+    return send(chat, LOGIN_TX[lang] || LOGIN_TX.uz);
+  };
+}
+
 async function apiAuth(request, env) {
   const data = await request.json().catch(() => null);
   const user = await checkTelegram(data, env.BOT_TOKEN);
@@ -216,7 +259,7 @@ function makeOnPhoto(env) {
   };
 }
 
-const botFor = (env) => createBot({ token: env.BOT_TOKEN, store: kvStore(env.USERS), onPhoto: makeOnPhoto(env) });
+const botFor = (env) => createBot({ token: env.BOT_TOKEN, store: kvStore(env.USERS), onPhoto: makeOnPhoto(env), onLogin: makeOnLogin(env) });
 
 export default {
   async fetch(request, env) {
@@ -236,6 +279,8 @@ export default {
       if (request.method === "GET" && url.pathname === "/api/plan") return await apiPlan(request);
       if (request.method === "POST" && url.pathname === "/api/detect") return await apiDetect(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth") return await apiAuth(request, env);
+      if (request.method === "POST" && url.pathname === "/api/login/start") return await apiLoginStart(request, env);
+      if (request.method === "GET" && url.pathname === "/api/login/poll") return await apiLoginPoll(request, env);
       if ((request.method === "GET" || request.method === "PUT") && url.pathname === "/api/me") return await apiMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/chat") return await apiChat(request, env);
       if (request.method === "POST" && url.pathname === "/api/apply") return await apiApply(request, env, bot);
