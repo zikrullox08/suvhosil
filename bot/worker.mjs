@@ -2,6 +2,7 @@
 //  • /telegram      Telegram webhook for @suvhosilbot
 //  • /api/plan      today's real bot message for the website (GET ?region=&crop=&lang=)
 //  • /api/detect    crop disease detection from a photo (POST JSON {image, crop, lang})
+//  • /api/chat      AI agronomist for the website (POST JSON {messages, lang, context})
 //  • /api/apply     pilot applications from the website, forwarded to the owner's Telegram
 //  • cron           daily watering plans around 06:00 Tashkent time
 // Secrets (wrangler secret put): BOT_TOKEN, WEBHOOK_SECRET, ADMIN_CHAT_ID.
@@ -9,10 +10,12 @@
 
 import { createBot, planText, forecast, tashkentDate, REGIONS, CROPS } from "./core.mjs";
 import { detectPrompt, parseDetect, detectionText, dt } from "./detect.mjs";
+import { chat } from "./chat.mjs";
 
 const MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";      // reads the photo
 const TRANSLATOR = "@cf/mistralai/mistral-small-3.1-24b-instruct";             // translates the answer
-const DAILY_DETECT_CAP = 150;   // keeps photo checks inside the free AI allowance
+const DAILY_DETECT_CAP = 150;
+const DAILY_CHAT_CAP = 600;     // AI agronomist answers per day   // keeps photo checks inside the free AI allowance
 const ALLOWED_ORIGINS = ["https://zikrullox08.github.io", "http://localhost:5179"];
 const LANGS = ["uz", "uzc", "ru", "en"];
 
@@ -116,6 +119,15 @@ async function apiDetect(request, env) {
   catch (e) { console.error("detect:", e.message); return json(request, { error: "failed" }, 502); }
 }
 
+async function apiChat(request, env) {
+  const b = await request.json().catch(() => null);
+  if (!b) return json(request, { error: "bad" }, 400);
+  const lang = LANGS.includes(b.lang) ? b.lang : "uz";
+  if (!(await underCap(env, "cap:chat", DAILY_CHAT_CAP))) return json(request, { error: "limit" }, 429);
+  try { return json(request, await chat(env, { messages: b.messages, lang, context: typeof b.context === "string" ? b.context : "" })); }
+  catch (e) { console.error("chat:", e.message); return json(request, { error: "failed" }, 502); }
+}
+
 async function apiApply(request, env, bot) {
   const b = await request.json().catch(() => null);
   if (!b || b.website) return json(request, { ok: true }); // "website" is a hidden trap field bots fill in
@@ -173,6 +185,7 @@ export default {
     try {
       if (request.method === "GET" && url.pathname === "/api/plan") return await apiPlan(request);
       if (request.method === "POST" && url.pathname === "/api/detect") return await apiDetect(request, env);
+      if (request.method === "POST" && url.pathname === "/api/chat") return await apiChat(request, env);
       if (request.method === "POST" && url.pathname === "/api/apply") return await apiApply(request, env, bot);
     } catch (e) {
       console.error(url.pathname, e.message);
