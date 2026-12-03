@@ -4,6 +4,7 @@
 //  • /api/detect    crop disease detection from a photo (POST JSON {image, crop, lang})
 //  • /api/chat      AI agronomist for the website (POST JSON {messages, lang, context})
 //  • /api/auth      "Kirish": Telegram login → session token (POST widget data)
+//  • /api/auth/google  "Kirish" with Google: checks the Google ID token, returns a session
 //  • /api/me        the signed-in farmer: bot settings + water diary (GET, PUT)
 //  • /api/apply     pilot applications from the website, forwarded to the owner's Telegram
 //  • cron           daily watering plans around 06:00 Tashkent time
@@ -179,6 +180,22 @@ function makeOnLogin(env) {
   };
 }
 
+/* Google sign-in: the page gets an ID token from Google; Google's tokeninfo endpoint
+   checks its signature, and we check it was issued for our Client ID. Google accounts
+   are kept apart from Telegram ones ("g:<id>"): they have a water diary, no bot settings. */
+async function apiGoogle(request, env) {
+  const b = await request.json().catch(() => null);
+  const cred = b && typeof b.credential === "string" ? b.credential : "";
+  if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(cred) || cred.length > 4096) return json(request, { error: "bad_login" }, 400);
+  const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(cred));
+  if (!r.ok) return json(request, { error: "bad_login" }, 401);
+  const t = await r.json();
+  const okIss = t.iss === "accounts.google.com" || t.iss === "https://accounts.google.com";
+  if (t.aud !== env.GOOGLE_CLIENT_ID || !okIss || Number(t.exp) < Date.now() / 1000 || !t.sub) return json(request, { error: "bad_login" }, 401);
+  const user = { id: "g:" + t.sub, first_name: String(t.given_name || t.name || "").slice(0, 60), username: t.email_verified === "true" || t.email_verified === true ? String(t.email || "").slice(0, 80) : "", photo_url: /^https:\/\//.test(t.picture || "") ? t.picture : "", provider: "google" };
+  return json(request, { token: await makeSession(user, env.SESSION_SECRET), user, settings: null });
+}
+
 async function apiAuth(request, env) {
   const data = await request.json().catch(() => null);
   const user = await checkTelegram(data, env.BOT_TOKEN);
@@ -214,6 +231,7 @@ async function apiMe(request, env) {
     if (!d) return json(request, { error: "bad_diary" }, 400);
     await env.USERS.put("d:" + me.id, JSON.stringify(d));
   }
+  if (b.settings && String(me.id).startsWith("g:")) return json(request, { error: "telegram_only" }, 400);
   if (b.settings) {
     const u = (await env.USERS.get("u:" + me.id, "json")) || { lang: null, region: null, crop: null, lastWatered: null, subscribed: false, lastSent: null };
     if (Number.isInteger(b.settings.region) && b.settings.region >= 0 && b.settings.region < REGIONS.length) u.region = b.settings.region;
@@ -283,6 +301,7 @@ export default {
       if (request.method === "GET" && url.pathname === "/api/plan") return await apiPlan(request);
       if (request.method === "POST" && url.pathname === "/api/detect") return await apiDetect(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth") return await apiAuth(request, env);
+      if (request.method === "POST" && url.pathname === "/api/auth/google") return await apiGoogle(request, env);
       if (request.method === "POST" && url.pathname === "/api/login/start") return await apiLoginStart(request, env);
       if (request.method === "GET" && url.pathname === "/api/login/poll") return await apiLoginPoll(request, env);
       if ((request.method === "GET" || request.method === "PUT") && url.pathname === "/api/me") return await apiMe(request, env);

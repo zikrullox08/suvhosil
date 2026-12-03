@@ -22,5 +22,9 @@ database_id = "bb1849ea-0c03-4e51-976b-ad04207c1505"
 [ai]
 binding = "AI"
 
+# Public values (not secrets)
+[vars]
+GOOGLE_CLIENT_ID = "139389112102-3aecradmbonm0upk6a4mv5rkkanct522.apps.googleusercontent.com"
+
 [observability]
 enabled = true

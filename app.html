@@ -446,6 +446,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tg-box{min-height:52px;display:flex;align-items:center;justify-content:center;padding:6px 0}
 .tg-btn{display:inline-flex;align-items:center;gap:10px;background:#229ED9;color:#fff;text-decoration:none;font:600 1rem/1 var(--f-body);padding:14px 22px;border-radius:14px;box-shadow:0 10px 24px -12px rgba(34,158,217,.8)}
 .tg-btn:hover{background:#1c8cc2}
+.k-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.85rem;margin:6px 0}
+.k-or::before,.k-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.g-box{display:flex;justify-content:center;min-height:44px}
 .k-note{font-size:.85rem;color:var(--muted);text-align:center;margin-top:6px}
 .k-note.err{color:var(--amber)}
 .k-user{display:flex;gap:14px;align-items:center;margin-bottom:18px}
@@ -1342,23 +1345,28 @@ footer .logo{color:var(--ink);font-size:1.05rem}
     <div id="kOutView">
       <div class="k-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></svg></div>
       <h2 id="kTitle" data-i18n="k.title">Sign in</h2>
-      <p class="k-lead" data-i18n="k.lead">Sign in with Telegram: the same account as @suvhosilbot. No password needed.</p>
+      <p class="k-lead" data-i18n="k.lead">Sign in with Telegram (the same account as @suvhosilbot) or with Google. No password needed.</p>
       <ul class="k-perks">
         <li data-i18n="k.p1">Your water diary is saved to your account and opens on any phone</li>
         <li data-i18n="k.p2">Your bot settings (region, crop) are here too</li>
         <li data-i18n="k.p3">The watering calendar opens with your region and crop</li>
       </ul>
       <div class="tg-box" id="tgBox"></div>
+      <div class="k-or" data-i18n="k.or">or</div>
+      <div class="g-box" id="gBox"></div>
       <p class="k-note" id="kNote" aria-live="polite"></p>
     </div>
     <div id="kInView" hidden>
       <div class="k-user"><span class="k-av big" id="kAv2"></span><div><b id="kName"></b><small data-i18n="k.signedVia">Signed in with Telegram</small></div></div>
+      <div id="kBotSet">
       <h3 data-i18n="k.botH">Your bot settings</h3>
       <div class="row2">
         <div class="field"><label for="kRegion" data-i18n="wx.region">Region</label><select id="kRegion"></select></div>
         <div class="field"><label for="kCrop" data-i18n="wx.crop">Crop</label><select id="kCrop"></select></div>
       </div>
       <p class="k-note" id="kSaved" aria-live="polite"></p>
+      </div>
+      <p class="k-note" id="kTgOnly" hidden data-i18n="k.tgOnly">Bot settings (region, crop, morning plans) work with a Telegram account. Your water diary is saved to this Google account.</p>
       <p class="k-sync" id="kSync"></p>
       <div class="k-acts">
         <a class="btn btn-solid" href="#diary" id="kToDiary" data-i18n="k.toDiary">My water diary</a>
@@ -1411,7 +1419,7 @@ var RU = {
 "ct.tgP":"Утренние советы по поливу, проверка фото листьев и быстрые вопросы.","ct.tgBtn":"Открыть в Telegram",
 "ct.mailH":"Почта","ct.mailP":"Для кластеров, партнёров, грантовых программ и прессы.","ct.copy":"Скопировать адрес","ct.write":"Написать",
 "ct.pilotH":"Бесплатный пилот весной 2027","ct.pilotP":"2–5 гектаров, один полный сезон, в сравнении с полем без датчиков.","ct.where":"Узбекистан","ct.pilotBtn":"Подать заявку на пилот",
-"k.cta":"Открыть бота","k.title":"Вход","k.lead":"Войдите через Telegram — тот же аккаунт, что и в @suvhosilbot. Пароль не нужен.",
+"k.cta":"Открыть бота","k.title":"Вход","k.lead":"Войдите через Telegram (тот же аккаунт, что и в @suvhosilbot) или через Google. Пароль не нужен.","k.or":"или","k.tgOnly":"Настройки бота (регион, культура, утренние планы) работают с аккаунтом Telegram. Дневник воды сохраняется в этом Google-аккаунте.",
 "k.p1":"Дневник воды сохраняется в аккаунте и открывается на любом телефоне","k.p2":"Здесь же настройки бота (регион, культура)","k.p3":"Календарь полива сразу открывается для вашего региона и культуры",
 "k.signedVia":"Вход через Telegram","k.botH":"Настройки бота","k.toDiary":"Мой дневник воды","k.openBot":"Открыть бота","k.logout":"Выйти",
 "wx.askAi":"Спросить ИИ об этом плане","det.askAi":"Задать ИИ уточняющий вопрос",
@@ -1504,7 +1512,7 @@ var UZ = {
 "ct.tgP":"Ertalabki sugʻorish maslahatlari, barg suratini tekshirish va tezkor savollar.","ct.tgBtn":"Telegramda ochish",
 "ct.mailH":"Elektron pochta","ct.mailP":"Klasterlar, hamkorlar, grant dasturlari va matbuot uchun.","ct.copy":"Manzilni nusxalash","ct.write":"Yozish",
 "ct.pilotH":"Bepul pilot, 2027-yil bahori","ct.pilotP":"2–5 gektar, bir toʻliq mavsum, sensorsiz dala bilan solishtiriladi.","ct.where":"Oʻzbekiston","ct.pilotBtn":"Pilotga ariza berish",
-"k.cta":"Botni ochish","k.title":"Kirish","k.lead":"Telegram orqali kiring — @suvhosilbot bilan bir xil akkaunt. Parol kerak emas.",
+"k.cta":"Botni ochish","k.title":"Kirish","k.lead":"Telegram (@suvhosilbot bilan bir xil akkaunt) yoki Google orqali kiring. Parol kerak emas.","k.or":"yoki","k.tgOnly":"Bot sozlamalari (viloyat, ekin, ertalabki rejalar) Telegram akkaunti bilan ishlaydi. Suv kundaligingiz shu Google akkauntida saqlanadi.",
 "k.p1":"Suv kundaligingiz akkauntda saqlanadi va istalgan telefonda ochiladi","k.p2":"Bot sozlamalari (viloyat, ekin) ham shu yerda","k.p3":"Sugʻorish taqvimi viloyatingiz va ekiningiz bilan ochiladi",
 "k.signedVia":"Telegram orqali kirgansiz","k.botH":"Bot sozlamalari","k.toDiary":"Suv kundaligim","k.openBot":"Botni ochish","k.logout":"Chiqish",
 "wx.askAi":"Bu reja haqida AI dan soʻrash","det.askAi":"AI ga qoʻshimcha savol berish",
@@ -2442,7 +2450,9 @@ function renderAuth(){
   var note=document.querySelector('[data-i18n="dy.local"]');
   if(sess&&sess.user){
     lbl.textContent=sess.user.first_name||"…"; av.hidden=false; setAv(av); setAv(dyEl("kAv2"));
-    dyEl("kName").textContent=(sess.user.first_name||"")+(sess.user.username?" · @"+sess.user.username:"");
+    var isG=sess.user.provider==="google"||String(sess.user.id).indexOf("g:")===0;
+    dyEl("kName").textContent=(sess.user.first_name||"")+(sess.user.username?" · "+(isG?"":"@")+sess.user.username:"");
+    dyEl("kBotSet").hidden=isG; dyEl("kTgOnly").hidden=!isG;
     inV.hidden=false; outV.hidden=true;
     fillSelect("kRegion",D("regions"));
     dyEl("kCrop").innerHTML=Object.keys(CROPS).map(function(k){ return '<option value="'+k+'">'+cropLabel(k)+'</option>'; }).join("");
@@ -2452,6 +2462,7 @@ function renderAuth(){
   } else {
     lbl.textContent=KT("btn"); av.hidden=true; inV.hidden=true; outV.hidden=false;
     var tsp=document.querySelector("#tgBox .tg-btn span"); if(tsp) tsp.textContent=KT("tgBtn");
+    if(!kModal.hidden&&gLang&&gLang!==LANG) loadGoogle();
   }
 }
 // Sign-in through the bot: get a one-time code, the farmer presses Start in
@@ -2490,12 +2501,36 @@ function startPoll(){
 }
 // coming back from the Telegram app: check right away
 document.addEventListener("visibilitychange",function(){ if(!document.hidden&&!kModal.hidden&&loginCode) startPoll(); });
+// Sign in with Google (Google Identity Services); the server checks the token.
+var GCID="139389112102-3aecradmbonm0upk6a4mv5rkkanct522.apps.googleusercontent.com", gLang=null;
+function loadGoogle(){
+  var box=dyEl("gBox"), loc=LANG==="ru"?"ru":(isUz()?"uz":"en");
+  function render(){
+    try{
+      google.accounts.id.initialize({client_id:GCID, callback:onGoogle, ux_mode:"popup", auto_select:false});
+      box.innerHTML="";
+      google.accounts.id.renderButton(box,{theme:"outline",size:"large",shape:"pill",text:"signin_with",locale:loc,width:260});
+      gLang=LANG;
+    }catch(e){}
+  }
+  if(window.google&&google.accounts&&google.accounts.id){ if(gLang!==LANG) render(); return; }
+  if(document.getElementById("gsiScript")) return;
+  var sc=document.createElement("script"); sc.id="gsiScript"; sc.async=true; sc.src="https://accounts.google.com/gsi/client";
+  sc.onload=render; document.head.appendChild(sc);
+}
+function onGoogle(resp){
+  var n=dyEl("kNote"); n.className="k-note"; n.textContent="…";
+  fetch(API+"/api/auth/google",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({credential:resp&&resp.credential})})
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){ loginCode=null; finishLogin(j); })
+    .catch(function(){ n.className="k-note err"; n.textContent=KT("fail"); });
+}
 function finishLogin(j){
-  sess={token:j.token,user:{id:j.user.id,first_name:j.user.first_name,username:j.user.username,photo_url:j.user.photo_url||""}};
+  sess={token:j.token,user:{id:j.user.id,first_name:j.user.first_name,username:j.user.username,photo_url:j.user.photo_url||"",provider:j.user.provider||"telegram"}};
   try{ localStorage.setItem(SESS_KEY,JSON.stringify(sess)); }catch(e){}
   kSettings=j.settings; dyEl("kNote").textContent=""; renderAuth(); syncAccount(true);
 }
-function openKirish(){ kModal.hidden=false; renderAuth(); if(!(sess&&sess.user)) loadWidget(); try{ dyEl("kClose").focus(); }catch(e){} }
+function openKirish(){ kModal.hidden=false; renderAuth(); if(!(sess&&sess.user)){ loadWidget(); loadGoogle(); } try{ dyEl("kClose").focus(); }catch(e){} }
 function closeKirish(){ kModal.hidden=true; try{ dyEl("kirishBtn").focus(); }catch(e){} }
 dyEl("kirishBtn").addEventListener("click",openKirish);
 dyEl("kClose").addEventListener("click",closeKirish);
@@ -2512,7 +2547,7 @@ window.SuvHosilAuth=function(user){
     })
     .catch(function(){ n.className="k-note err"; n.textContent=KT("fail"); });
 };
-function signOut(){ sess=null; kSettings=null; loginCode=null; try{ localStorage.removeItem(SESS_KEY); }catch(e){} dyEl("tgBox").innerHTML=""; renderAuth(); applyStatic(); renderAuth(); if(!kModal.hidden) loadWidget(); }
+function signOut(){ try{ if(window.google&&google.accounts&&google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){} sess=null; kSettings=null; loginCode=null; try{ localStorage.removeItem(SESS_KEY); }catch(e){} dyEl("tgBox").innerHTML=""; renderAuth(); applyStatic(); renderAuth(); if(!kModal.hidden){ loadWidget(); gLang=null; loadGoogle(); } }
 dyEl("kLogout").addEventListener("click",signOut);
 function saveBotSettings(){
   var body={settings:{region:dyEl("kRegion").selectedIndex,crop:dyEl("kCrop").value,lang:LANG}};
@@ -2556,7 +2591,7 @@ function syncAccount(first){
       pulling=false;
       dyFill(); renderDiary(); renderAuth(); if(first) applyMySettings();
       if(!(server&&server.entries&&server.entries.length===dy.entries.length)) pushDiary();
-      if(first&&(!kSettings||!kSettings.subscribed)){ dyEl("kSaved").textContent=KT("startBot"); }
+      if(first&&!(sess.user.provider==="google")&&(!kSettings||!kSettings.subscribed)){ dyEl("kSaved").textContent=KT("startBot"); }
     })
     .catch(function(){ pulling=false; });
 }
