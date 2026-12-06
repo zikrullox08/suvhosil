@@ -6,6 +6,7 @@
 //  • /api/auth      "Kirish": Telegram login → session token (POST widget data)
 //  • /api/auth/google  "Kirish" with Google: checks the Google ID token, returns a session
 //  • /api/me        the signed-in farmer: bot settings + water diary (GET, PUT)
+//  • /api/photos/<id>  field-note photos of the signed-in farmer (GET, PUT {data}, DELETE)
 //  • /api/devices   the signed-in farmer's sensors (GET list, POST add, PUT/DELETE /api/devices/<id>)
 //  • /api/sensor    readings sent by a sensor with its own key (POST {id, key, raw, temp, battery, rssi})
 //  • /api/admin     owner-only overview: farmers, pilot requests, sensors, usage (GET)
@@ -239,7 +240,38 @@ function cleanDiary(d) {
       region: num(st.region, 0, REGIONS.length - 1, 0) | 0, crop: CROPS[st.crop] ? st.crop : "cotton" },
     entries: d.entries.filter((e) => e && /^\d{4}-\d{2}-\d{2}$/.test(e.d)).slice(0, 3000).map((e) => ({ d: e.d, h: num(e.h, 0, 24, 0) })),
     example: !!d.example,
+    // field notes: what the farmer saw (text + whether a photo exists; the photo itself is stored apart)
+    notes: (Array.isArray(d.notes) ? d.notes : []).filter((n) => n && NOTE_ID.test(n.id) && /^\d{4}-\d{2}-\d{2}$/.test(n.d)).slice(0, 1000)
+      .map((n) => ({ id: n.id, d: n.d, k: NOTE_KINDS.includes(n.k) ? n.k : "other", t: String(n.t || "").slice(0, 500), p: !!n.p, s: !!n.s })),
+    gone: (Array.isArray(d.gone) ? d.gone : []).filter((x) => typeof x === "string" && NOTE_ID.test(x)).slice(-500),
   };
+}
+const NOTE_ID = /^n[a-z0-9]{6,24}$/;
+const NOTE_KINDS = ["obs", "pest", "disease", "fert", "water", "harvest", "other"];
+const MAX_PHOTOS = 300;          // per farmer
+const DAILY_PHOTO_UPLOADS = 60;  // per farmer per day
+
+// Field-note photos: one KV value per photo ("p:<farmer>:<note id>"), a small JPEG made on the phone.
+async function apiPhotos(request, env, id) {
+  const me = await readSession(request, env.SESSION_SECRET);
+  if (!me) return json(request, { error: "signed_out" }, 401);
+  if (!NOTE_ID.test(id)) return json(request, { error: "bad_id" }, 400);
+  const key = "p:" + me.id + ":" + id;
+  if (request.method === "GET") {
+    const data = await env.USERS.get(key);
+    return data ? json(request, { data }) : json(request, { error: "not_found" }, 404);
+  }
+  if (request.method === "DELETE") { await env.USERS.delete(key); return json(request, { ok: true }); }
+  if (request.method !== "PUT") return json(request, { error: "method" }, 405);
+  const b = await request.json().catch(() => null);
+  const data = b && typeof b.data === "string" ? b.data : "";
+  if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data)) return json(request, { error: "image" }, 400);
+  if (data.length > 400000) return json(request, { error: "too_large" }, 413);
+  const list = await env.USERS.list({ prefix: "p:" + me.id + ":", limit: MAX_PHOTOS + 1 });
+  if (list.keys.length >= MAX_PHOTOS && !list.keys.some((k) => k.name === key)) return json(request, { error: "full" }, 413);
+  if (!(await underCap(env, "cap:ph:" + me.id, DAILY_PHOTO_UPLOADS))) return json(request, { error: "limit" }, 429);
+  await env.USERS.put(key, data);
+  return json(request, { ok: true });
 }
 
 /* ---------- sensors ---------- */
@@ -474,6 +506,7 @@ export default {
       if (request.method === "GET" && url.pathname === "/api/admin") return await apiAdmin(request, env);
       if (request.method === "POST" && url.pathname === "/api/admin/case") return await apiAdminCase(request, env);
       if (request.method === "POST" && url.pathname === "/api/admin/voice") return await apiAdminVoice(request, env);
+      if (url.pathname.startsWith("/api/photos/")) return await apiPhotos(request, env, url.pathname.slice(12));
       if (url.pathname === "/api/devices") return await apiDevices(request, env, null);
       const dm = url.pathname.match(/^\/api\/devices\/(sh-[a-f0-9]{6})$/);
       if (dm) return await apiDevices(request, env, dm[1]);

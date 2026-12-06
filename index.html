@@ -357,6 +357,29 @@ input[type=range]{width:100%;accent-color:var(--turq)}
 .dy-year b{color:var(--ink);font-variant-numeric:tabular-nums}
 .dy-list{margin-top:18px}
 .dy-list h3{font-size:.95rem;margin-bottom:8px}
+.dn-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px;align-items:end}
+.dn-form .dn-wide{grid-column:1/-1}
+.dn-form textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);resize:vertical;min-height:64px}
+.dn-photo{cursor:pointer;justify-content:center}
+.dn-photo input{display:none}
+.dn-prev{display:flex;align-items:center;gap:8px;grid-column:1/-1}
+.dn-prev[hidden]{display:none}
+.dn-prev img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.dn-prev button{background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline;font:inherit;font-size:.85rem}
+.dn-item{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.dn-item:first-child{border-top:0}
+.dn-item .dn-img{width:76px;height:76px;border-radius:10px;object-fit:cover;border:1px solid var(--line);cursor:zoom-in;background:var(--surface-2)}
+.dn-item .dn-noimg{width:76px;height:76px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);font-size:1.6rem}
+.dn-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.dn-chip{background:var(--turq-soft);color:var(--ink);border-radius:999px;padding:2px 9px;font-size:.8rem}
+.dn-text{margin:4px 0 6px;white-space:pre-wrap;word-break:break-word}
+.dn-acts{display:flex;gap:12px;flex-wrap:wrap}
+.dn-acts button{background:none;border:0;padding:0;color:var(--turq);font:inherit;font-size:.85rem;cursor:pointer;text-decoration:underline}
+.dn-acts button.dn-del{color:var(--muted)}
+.dn-empty{color:var(--muted);font-size:.9rem;margin:0}
+.dn-view{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.dn-view[hidden]{display:none}
+.dn-view img{max-width:100%;max-height:100%;border-radius:12px}
 .dy-row{display:grid;grid-template-columns:110px 1fr 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem;font-variant-numeric:tabular-nums}
 .dy-row button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:.8rem;text-decoration:underline}
 .dy-empty{color:var(--muted);font-size:.92rem;padding:10px 0}
@@ -1055,6 +1078,19 @@ footer .logo{color:var(--ink);font-size:1.05rem}
           </div>
           <p class="note" data-i18n="dy.local">Your diary is saved only on this device.</p>
         </div>
+        <div class="panel" id="dnPanel">
+          <h3 data-i18n="dn.h">Field notes</h3>
+          <p class="note" data-i18n="dn.lead">Write what you see in the field: pests, spots, fertilizer, harvest. Add a photo to remember it and compare later.</p>
+          <form class="dn-form" id="dnForm">
+            <div class="field"><label for="dnDate" data-i18n="dy.date">Date</label><input type="date" id="dnDate" required></div>
+            <div class="field"><label for="dnKind" data-i18n="dn.kind">Type</label><select id="dnKind"></select></div>
+            <div class="field dn-wide"><label for="dnText" data-i18n="dn.text">Note</label><textarea id="dnText" rows="2" maxlength="500"></textarea></div>
+            <div class="dn-prev" id="dnPrev" hidden><img id="dnPrevImg" alt=""><button type="button" id="dnPrevX"><span data-i18n="dn.rmPhoto">Remove photo</span></button></div>
+            <label class="btn btn-line dn-photo"><input type="file" id="dnPhoto" accept="image/*"><span data-i18n="dn.photo">📷 Add a photo</span></label>
+            <button class="btn btn-solid" type="submit" data-i18n="dn.add">Save note</button>
+          </form>
+          <p class="note" id="dnMsg" aria-live="polite"></p>
+        </div>
       </div>
       <div>
         <span class="dy-ex" id="dyExBadge" hidden data-i18n="dy.exBadge">Example data</span>
@@ -1067,6 +1103,8 @@ footer .logo{color:var(--ink);font-size:1.05rem}
           <div class="dy-year" id="dyYear"></div>
         </div>
         <div class="dy-list"><h3 data-i18n="dy.listH">Waterings this month</h3><div id="dyList"></div></div>
+        <div class="dy-list"><h3 data-i18n="dn.listH">Field notes this month</h3><div id="dnList"></div></div>
+        <div class="dn-view" id="dnView" hidden role="dialog" aria-modal="true"><img id="dnViewImg" alt=""></div>
       </div>
     </div>
   </div>
@@ -1669,7 +1707,7 @@ function fixDemoLinks(){ if(PAGE!=="demo") return; document.querySelectorAll('#d
 })();
 /* ================= TRANSLATIONS ================= */
 var RU = {
-"nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды","nav.ct":"Контакты","nav.calc":"Калькулятор","nav.fd":"Моё поле","k.admin":"Панель администратора","nav.app":"Установить приложение","det.region":"Регион (поможет предупредить соседей)","dw.title":"Карта болезней","dw.lead":"Проблемы, найденные на фото у нескольких фермеров одного региона за последние 14 дней. Перед проверкой фото выберите свой регион — это поможет предупредить соседей.","dw.how":"Регион отмечается, только когда минимум 3 разных фермера нашли одну и ту же проблему. Фермеры этого региона в @suvhosilbot получают предупреждение. Это предупреждение, а не диагноз. Имена и фото не передаются.","ad.diseaseH":"Сообщения о болезнях за 30 дней","ad.alertsH":"Отправленные предупреждения","app.ios":"На iPhone: нажмите «Поделиться» ⬆, затем «На экран Домой».",
+"nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды","nav.ct":"Контакты","nav.calc":"Калькулятор","nav.fd":"Моё поле","k.admin":"Панель администратора","nav.app":"Установить приложение","dn.h":"Заметки о поле","dn.lead":"Записывайте, что видите на поле: вредители, пятна, удобрения, урожай. Добавьте фото, чтобы помнить и сравнивать позже.","dn.kind":"Тип","dn.text":"Заметка","dn.photo":"📷 Добавить фото","dn.rmPhoto":"Убрать фото","dn.add":"Сохранить заметку","dn.listH":"Заметки за этот месяц","det.region":"Регион (поможет предупредить соседей)","dw.title":"Карта болезней","dw.lead":"Проблемы, найденные на фото у нескольких фермеров одного региона за последние 14 дней. Перед проверкой фото выберите свой регион — это поможет предупредить соседей.","dw.how":"Регион отмечается, только когда минимум 3 разных фермера нашли одну и ту же проблему. Фермеры этого региона в @suvhosilbot получают предупреждение. Это предупреждение, а не диагноз. Имена и фото не передаются.","ad.diseaseH":"Сообщения о болезнях за 30 дней","ad.alertsH":"Отправленные предупреждения","app.ios":"На iPhone: нажмите «Поделиться» ⬆, затем «На экран Домой».",
 "ad.h1":"SuvHosil — общая картина","ad.refresh":"Обновить","ad.locked":"Эту страницу может открыть только владелец. Войдите через свой Telegram или Google.",
 "ad.byRegion":"Фермеры по регионам","ad.byCrop":"По культурам и языкам","ad.pilotsH":"Заявки на пилот","ad.farmersH":"Фермеры в боте","ad.sensorsH":"Датчики",
 "fd.eyebrow":"Моё поле","fd.h2":"Влажность почвы в реальном времени с ваших датчиков",
@@ -1785,7 +1823,7 @@ var RU = {
 "foot":"<i>SuvHosil</i> соединяет два узбекских слова: <i>suv</i> — вода и <i>hosil</i> — урожай. Меньше потерь воды, здоровее урожай."
 };
 var UZ = {
-"nav.how":"Qanday ishlaydi","nav.demo":"Namoyish","nav.dy":"Suv kundaligi","nav.ct":"Aloqa","nav.calc":"Kalkulyator","nav.fd":"Mening dalam","k.admin":"Admin panel","nav.app":"Ilovani oʻrnatish","det.region":"Viloyat (qoʻshnilarni ogohlantirishga yordam beradi)","dw.title":"Kasalliklar xaritasi","dw.lead":"Soʻnggi 14 kunda bitta viloyatdagi bir nechta fermer suratida topilgan muammolar. Suratni tekshirishdan oldin viloyatingizni tanlang — bu qoʻshnilaringizni ogohlantirishga yordam beradi.","dw.how":"Viloyat faqat kamida 3 ta turli fermer bir xil muammoni topganda belgilanadi. Oʻsha viloyatdagi @suvhosilbot fermerlari ogohlantirish oladi. Bu ogohlantirish, tashxis emas. Ism va suratlar hech kimga berilmaydi.","ad.diseaseH":"30 kunlik kasallik xabarlari","ad.alertsH":"Yuborilgan ogohlantirishlar","app.ios":"iPhone telefonida: «Ulashish» ⬆ tugmasini, soʻng «Bosh ekranga qoʻshish»ni bosing.",
+"nav.how":"Qanday ishlaydi","nav.demo":"Namoyish","nav.dy":"Suv kundaligi","nav.ct":"Aloqa","nav.calc":"Kalkulyator","nav.fd":"Mening dalam","k.admin":"Admin panel","nav.app":"Ilovani oʻrnatish","dn.h":"Dala yozuvlari","dn.lead":"Dalada nimani koʻrsangiz yozib qoʻying: zararkunanda, dogʻlar, oʻgʻit, hosil. Esda qolishi va keyin solishtirish uchun surat qoʻshing.","dn.kind":"Turi","dn.text":"Yozuv","dn.photo":"📷 Surat qoʻshish","dn.rmPhoto":"Suratni olib tashlash","dn.add":"Yozuvni saqlash","dn.listH":"Shu oydagi dala yozuvlari","det.region":"Viloyat (qoʻshnilarni ogohlantirishga yordam beradi)","dw.title":"Kasalliklar xaritasi","dw.lead":"Soʻnggi 14 kunda bitta viloyatdagi bir nechta fermer suratida topilgan muammolar. Suratni tekshirishdan oldin viloyatingizni tanlang — bu qoʻshnilaringizni ogohlantirishga yordam beradi.","dw.how":"Viloyat faqat kamida 3 ta turli fermer bir xil muammoni topganda belgilanadi. Oʻsha viloyatdagi @suvhosilbot fermerlari ogohlantirish oladi. Bu ogohlantirish, tashxis emas. Ism va suratlar hech kimga berilmaydi.","ad.diseaseH":"30 kunlik kasallik xabarlari","ad.alertsH":"Yuborilgan ogohlantirishlar","app.ios":"iPhone telefonida: «Ulashish» ⬆ tugmasini, soʻng «Bosh ekranga qoʻshish»ni bosing.",
 "ad.h1":"SuvHosil bir qarashda","ad.refresh":"Yangilash","ad.locked":"Bu sahifani faqat egasi ocha oladi. Telegram yoki Google akkauntingiz orqali kiring.",
 "ad.byRegion":"Viloyatlar boʻyicha fermerlar","ad.byCrop":"Ekin va til boʻyicha","ad.pilotsH":"Pilot arizalari","ad.farmersH":"Botdagi fermerlar","ad.sensorsH":"Sensorlar",
 "fd.eyebrow":"Mening dalam","fd.h2":"Oʻz sensorlaringizdan jonli tuproq namligi",
@@ -2556,7 +2594,7 @@ function monthAgg(y,m){
 }
 function stat(label,big,sub,cls){ return '<div class="dy-stat'+(cls?' '+cls:'')+'"><span>'+label+'</span><b>'+big+'</b><small>'+sub+'</small></div>'; }
 var dyInsightNow="";
-function renderDiary(){
+function renderDiary(){ if(typeof NTX==="object"&&NTX) renderNotes();
   var y=dyView.y, m=dyView.m, a=monthAgg(y,m), need=needByMonth(y), key=dy.settings.region+"|"+y;
   if(!needLoading[key]&&needCache[key]&&needCache[key].none&&needCache[key].at&&Date.now()-needCache[key].at>60000) delete needCache[key]; // try again after a minute
   if(!needCache[key]&&diaryVisible) loadNeed(y);
@@ -2890,9 +2928,13 @@ function syncAccount(first){
         dy={settings:server.settings||local.settings,entries:all,example:!!server.example&&!all.length};
       }
       try{ localStorage.setItem(DYKEY,JSON.stringify(dy)); }catch(e){}
+      if(server){ var gone={}; (server.gone||[]).concat(local.gone||[]).forEach(function(id){ gone[id]=1; }); var byId={};
+        (server.notes||[]).concat(local.notes||[]).forEach(function(n){ if(n&&n.id&&!gone[n.id]) byId[n.id]=Object.assign(byId[n.id]||{},n); });
+        dy.notes=Object.keys(byId).map(function(k){ return byId[k]; }); dy.gone=Object.keys(gone).slice(-500);
+        try{ localStorage.setItem(DYKEY,JSON.stringify(dy)); }catch(e){} }
       pulling=false;
-      dyFill(); renderDiary(); renderAuth(); if(first) applyMySettings();
-      if(!(server&&server.entries&&server.entries.length===dy.entries.length)) pushDiary();
+      dyFill(); renderDiary(); renderAuth(); if(first) applyMySettings(); if(typeof NTX==="object"&&NTX) notesUploadPending();
+      if(!(server&&server.entries&&server.entries.length===dy.entries.length&&(server.notes||[]).length===(dy.notes||[]).length&&(server.gone||[]).length===(dy.gone||[]).length)) pushDiary();
       if(first&&!(sess.user.provider==="google")&&(!kSettings||!kSettings.subscribed)){ dyEl("kSaved").textContent=KT("startBot"); }
     })
     .catch(function(){ pulling=false; });
@@ -3249,6 +3291,125 @@ function loadWatch(){
   renderWatch();
   if(location.hash==="#detector"||location.hash==="#admin") loadWatch();
 })();
+
+/* ================= FIELD NOTES (water diary) ================= */
+var NTX={
+  kinds:{en:["👀 Observation","🐛 Pests","🍂 Disease or spots","🌱 Fertilizer","💧 Watering problem","🧺 Harvest","📝 Other"],
+         ru:["👀 Наблюдение","🐛 Вредители","🍂 Болезнь или пятна","🌱 Удобрение","💧 Проблема с поливом","🧺 Урожай","📝 Другое"],
+         uz:["👀 Kuzatuv","🐛 Zararkunanda","🍂 Kasallik yoki dogʻlar","🌱 Oʻgʻit","💧 Sugʻorish muammosi","🧺 Hosil","📝 Boshqa"]},
+  none:{en:"No notes this month.",ru:"В этом месяце заметок нет.",uz:"Bu oyda yozuv yoʻq."},
+  needText:{en:"Write a note or add a photo.",ru:"Напишите заметку или добавьте фото.",uz:"Yozuv yozing yoki surat qoʻshing."},
+  saved:{en:"Saved ✓",ru:"Сохранено ✓",uz:"Saqlandi ✓"},
+  check:{en:"🔍 Check for disease",ru:"🔍 Проверить на болезни",uz:"🔍 Kasallikka tekshirish"},
+  del:{en:"Delete",ru:"Удалить",uz:"Oʻchirish"},
+  delAgain:{en:"Tap again to delete",ru:"Нажмите ещё раз, чтобы удалить",uz:"Oʻchirish uchun yana bosing"},
+  noPhoto:{en:"Photo is on another device. Sign in there to sync it.",ru:"Фото на другом устройстве. Войдите там, чтобы синхронизировать.",uz:"Surat boshqa qurilmada. Uni sinxronlash uchun oʻsha yerda kiring."},
+  badPhoto:{en:"Couldn't read this photo. Try another one.",ru:"Не удалось прочитать фото. Попробуйте другое.",uz:"Suratni oʻqib boʻlmadi. Boshqasini tanlang."},
+  full:{en:"Photo storage is full (300 photos). Delete old notes with photos.",ru:"Место для фото заполнено (300 фото). Удалите старые заметки с фото.",uz:"Suratlar joyi toʻldi (300 ta). Suratli eski yozuvlarni oʻchiring."}
+};
+var NOTE_KINDS=["obs","pest","disease","fert","water","harvest","other"];
+function NT(k){ var e=NTX[k], b=(LANG==="uzc"?"uz":LANG), v=e[b]||e.en; return LANG==="uzc"?(Array.isArray(v)?v.map(toCyr):toCyr(v)):v; }
+// photos live on this phone (IndexedDB) and, for signed-in farmers, in their account
+var phDb=null;
+function phOpen(){ if(phDb) return phDb; phDb=new Promise(function(res,rej){ try{ var q=indexedDB.open("suvhosil",1); q.onupgradeneeded=function(){ q.result.createObjectStore("photos"); }; q.onsuccess=function(){ res(q.result); }; q.onerror=function(){ rej(q.error); }; }catch(e){ rej(e); } }); return phDb; }
+function phTx(mode,fn){ return phOpen().then(function(db){ return new Promise(function(res,rej){ var t=db.transaction("photos",mode), st=t.objectStore("photos"), q=fn(st); t.oncomplete=function(){ res(q&&q.result); }; t.onerror=function(){ rej(t.error); }; }); }); }
+function phPut(id,data){ return phTx("readwrite",function(st){ return st.put(data,id); }); }
+function phGetLocal(id){ return phTx("readonly",function(st){ return st.get(id); }); }
+function phDel(id){ return phTx("readwrite",function(st){ return st.delete(id); }).catch(function(){}); }
+var phMem={};
+function phGet(id){
+  if(phMem[id]) return Promise.resolve(phMem[id]);
+  return phGetLocal(id).catch(function(){ return null; }).then(function(d){
+    if(d){ phMem[id]=d; return d; }
+    if(!(sess&&sess.token)) return null;
+    return fetch(API+"/api/photos/"+id,{headers:authHeaders()}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
+      if(j&&j.data){ phMem[id]=j.data; phPut(id,j.data).catch(function(){}); return j.data; } return null; }).catch(function(){ return null; });
+  });
+}
+function phUpload(n){
+  if(!(sess&&sess.token)||!n.p||n.s) return Promise.resolve(false);
+  return phGetLocal(n.id).then(function(data){
+    if(!data) return false;
+    return fetch(API+"/api/photos/"+n.id,{method:"PUT",headers:authHeaders(),body:JSON.stringify({data:data})}).then(function(r){
+      if(r.ok){ n.s=true; dySave(); return true; }
+      if(r.status===413) r.json().then(function(j){ if(j&&j.error==="full") dyEl("dnMsg").textContent=NT("full"); });
+      return false; });
+  }).catch(function(){ return false; });
+}
+function notesUploadPending(){ (dy.notes||[]).filter(function(n){ return n.p&&!n.s; }).slice(0,10).reduce(function(p,n){ return p.then(function(){ return phUpload(n); }); },Promise.resolve()); }
+// small JPEG for notes (max side 960 px): fast on mobile data, small in storage
+function noteShrink(file){
+  return new Promise(function(resolve,reject){
+    var img=new Image(), url=URL.createObjectURL(file);
+    img.onload=function(){ var k=Math.min(1,960/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement("canvas");
+      c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k); c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL("image/jpeg",0.72)); };
+    img.onerror=function(){ URL.revokeObjectURL(url); reject(); };
+    img.src=url;
+  });
+}
+function dataToBlob(d){ var p=d.split(","), bin=atob(p[1]), a=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return new Blob([a],{type:"image/jpeg"}); }
+var dnPending=null, dnDelArm=null;
+function renderNotes(){
+  if(!dy.notes) dy.notes=[];
+  var ks=dyEl("dnKind"), ki=Math.max(0,ks.selectedIndex); ks.innerHTML="";
+  NT("kinds").forEach(function(t,i){ var o=document.createElement("option"); o.value=NOTE_KINDS[i]; o.textContent=t; ks.appendChild(o); }); ks.selectedIndex=ki;
+  if(!dyEl("dnDate").value) dyEl("dnDate").value=tashkentToday();
+  var p=dyView.y+"-"+String(dyView.m+1).padStart(2,"0"), box=dyEl("dnList"); box.innerHTML="";
+  var list=dy.notes.filter(function(n){ return n.d.slice(0,7)===p; }).sort(function(a,b){ return a.d<b.d?1:-1; });
+  if(!list.length){ var e=document.createElement("p"); e.className="dn-empty"; e.textContent=NT("none"); box.appendChild(e); return; }
+  var kinds=NT("kinds");
+  list.forEach(function(n){
+    var row=document.createElement("div"); row.className="dn-item";
+    var pic;
+    if(n.p){ pic=document.createElement("img"); pic.className="dn-img"; pic.alt=""; pic.loading="lazy";
+      phGet(n.id).then(function(d){ if(d){ pic.src=d; pic.addEventListener("click",function(){ dyEl("dnViewImg").src=d; dyEl("dnView").hidden=false; }); } else { pic.title=NT("noPhoto"); } }); }
+    else { pic=document.createElement("div"); pic.className="dn-noimg"; pic.textContent=(kinds[NOTE_KINDS.indexOf(n.k)]||kinds[6]).split(" ")[0]; }
+    row.appendChild(pic);
+    var body=document.createElement("div"), meta=document.createElement("div"); meta.className="dn-meta";
+    var dt=document.createElement("span"); dt.textContent=n.d.split("-").reverse().join("."); meta.appendChild(dt);
+    var chip=document.createElement("span"); chip.className="dn-chip"; chip.textContent=(kinds[NOTE_KINDS.indexOf(n.k)]||kinds[6]).replace(/^\S+\s/,""); meta.appendChild(chip);
+    body.appendChild(meta);
+    if(n.t){ var t=document.createElement("p"); t.className="dn-text"; t.textContent=n.t; body.appendChild(t); }
+    var acts=document.createElement("div"); acts.className="dn-acts";
+    if(n.p){ var cb=document.createElement("button"); cb.type="button"; cb.textContent=NT("check");
+      cb.addEventListener("click",function(){ phGet(n.id).then(function(d){ if(!d){ dyEl("dnMsg").textContent=NT("noPhoto"); return; } choose(dataToBlob(d)); location.hash="#detector"; }); });
+      acts.appendChild(cb); }
+    var db=document.createElement("button"); db.type="button"; db.className="dn-del"; db.textContent=NT("del");
+    db.addEventListener("click",function(){
+      if(dnDelArm!==n.id){ dnDelArm=n.id; db.textContent=NT("delAgain"); setTimeout(function(){ if(dnDelArm===n.id){ dnDelArm=null; db.textContent=NT("del"); } },3000); return; }
+      dnDelArm=null; dy.notes=dy.notes.filter(function(x){ return x.id!==n.id; }); dy.gone=(dy.gone||[]).concat(n.id).slice(-500);
+      if(n.p){ phDel(n.id); delete phMem[n.id]; if(sess&&sess.token) fetch(API+"/api/photos/"+n.id,{method:"DELETE",headers:authHeaders()}).catch(function(){}); }
+      dySave(); renderNotes();
+    });
+    acts.appendChild(db); body.appendChild(acts); row.appendChild(body); box.appendChild(row);
+  });
+}
+function tashkentToday(){ return new Date(Date.now()+5*3600e3).toISOString().slice(0,10); }
+function dnClearPhoto(){ dnPending=null; dyEl("dnPrev").hidden=true; dyEl("dnPrevImg").removeAttribute("src"); dyEl("dnPhoto").value=""; }
+dyEl("dnPhoto").addEventListener("change",function(){
+  var file=this.files&&this.files[0]; if(!file) return;
+  noteShrink(file).then(function(d){ dnPending=d; dyEl("dnPrevImg").src=d; dyEl("dnPrev").hidden=false; dyEl("dnMsg").textContent=""; })
+    .catch(function(){ dnClearPhoto(); dyEl("dnMsg").textContent=NT("badPhoto"); });
+});
+dyEl("dnPrevX").addEventListener("click",dnClearPhoto);
+dyEl("dnView").addEventListener("click",function(){ dyEl("dnView").hidden=true; });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape") dyEl("dnView").hidden=true; });
+dyEl("dnForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var d=dyEl("dnDate").value, t=dyEl("dnText").value.trim();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+  if(!t&&!dnPending){ dyEl("dnMsg").textContent=NT("needText"); return; }
+  var n={id:"n"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),d:d,k:dyEl("dnKind").value,t:t.slice(0,500),p:!!dnPending,s:false};
+  var photo=dnPending;
+  (photo?phPut(n.id,photo).then(function(){ phMem[n.id]=photo; }):Promise.resolve()).then(function(){
+    if(!dy.notes) dy.notes=[];
+    dy.notes.push(n); dySave(); phUpload(n);
+    dyEl("dnText").value=""; dnClearPhoto(); dyEl("dnMsg").textContent=NT("saved");
+    dyView={y:+d.slice(0,4),m:+d.slice(5,7)-1}; renderDiary();
+  }).catch(function(){ dyEl("dnMsg").textContent=NT("badPhoto"); });
+});
+renderNotes();
 
 window.addEventListener("hashchange",route);
 route();
