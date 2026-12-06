@@ -6,6 +6,8 @@
 //  • /api/auth      "Kirish": Telegram login → session token (POST widget data)
 //  • /api/auth/google  "Kirish" with Google: checks the Google ID token, returns a session
 //  • /api/me        the signed-in farmer: bot settings + water diary (GET, PUT)
+//  • /api/devices   the signed-in farmer's sensors (GET list, POST add, PUT/DELETE /api/devices/<id>)
+//  • /api/sensor    readings sent by a sensor with its own key (POST {id, key, raw, temp, battery, rssi})
 //  • /api/apply     pilot applications from the website, forwarded to the owner's Telegram
 //  • cron           daily watering plans around 06:00 Tashkent time
 // Secrets (wrangler secret put): BOT_TOKEN, WEBHOOK_SECRET, ADMIN_CHAT_ID, SESSION_SECRET.
@@ -15,6 +17,7 @@ import { createBot, planText, forecast, tashkentDate, REGIONS, CROPS } from "./c
 import { detectPrompt, parseDetect, detectionText, dt } from "./detect.mjs";
 import { chat } from "./chat.mjs";
 import { checkTelegram, makeSession, readSession } from "./auth.mjs";
+import { listDevices, createDevice, updateDevice, deleteDevice, acceptReading, latestForOwner } from "./sensors.mjs";
 
 const MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";      // reads the photo
 const TRANSLATOR = "@cf/mistralai/mistral-small-3.1-24b-instruct";             // translates the answer
@@ -48,7 +51,7 @@ function cors(request) {
   const o = request.headers.get("Origin");
   return {
     "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(o) ? o : ALLOWED_ORIGINS[0],
-    "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Vary": "Origin",
   };
@@ -217,6 +220,27 @@ function cleanDiary(d) {
   };
 }
 
+/* ---------- sensors ---------- */
+async function apiDevices(request, env, id) {
+  const me = await readSession(request, env.SESSION_SECRET);
+  if (!me) return json(request, { error: "signed_out" }, 401);
+  const owner = String(me.id);
+  if (!id && request.method === "GET") return json(request, { devices: await listDevices(env, owner) });
+  const b = request.method === "DELETE" ? {} : await request.json().catch(() => null);
+  if (!b) return json(request, { error: "bad" }, 400);
+  let r;
+  if (!id && request.method === "POST") r = await createDevice(env, owner, b);
+  else if (id && request.method === "PUT") r = await updateDevice(env, owner, id, b);
+  else if (id && request.method === "DELETE") r = await deleteDevice(env, owner, id);
+  else return json(request, { error: "bad" }, 405);
+  return json(request, r, r.error ? (r.error === "not_found" ? 404 : 400) : 200);
+}
+async function apiSensor(request, env) {
+  const b = await request.json().catch(() => null);
+  const r = await acceptReading(env, b);
+  return json(request, r.body, r.status);
+}
+
 async function apiMe(request, env) {
   const me = await readSession(request, env.SESSION_SECRET);
   if (!me) return json(request, { error: "signed_out" }, 401);
@@ -281,7 +305,7 @@ function makeOnPhoto(env) {
   };
 }
 
-const botFor = (env) => createBot({ token: env.BOT_TOKEN, store: kvStore(env.USERS), onPhoto: makeOnPhoto(env), onLogin: makeOnLogin(env) });
+const botFor = (env) => createBot({ token: env.BOT_TOKEN, store: kvStore(env.USERS), onPhoto: makeOnPhoto(env), onLogin: makeOnLogin(env), getSensor: (chat) => latestForOwner(env, chat) });
 
 export default {
   async fetch(request, env) {
@@ -305,6 +329,10 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/login/start") return await apiLoginStart(request, env);
       if (request.method === "GET" && url.pathname === "/api/login/poll") return await apiLoginPoll(request, env);
       if ((request.method === "GET" || request.method === "PUT") && url.pathname === "/api/me") return await apiMe(request, env);
+      if (request.method === "POST" && url.pathname === "/api/sensor") return await apiSensor(request, env);
+      if (url.pathname === "/api/devices") return await apiDevices(request, env, null);
+      const dm = url.pathname.match(/^\/api\/devices\/(sh-[a-f0-9]{6})$/);
+      if (dm) return await apiDevices(request, env, dm[1]);
       if (request.method === "POST" && url.pathname === "/api/chat") return await apiChat(request, env);
       if (request.method === "POST" && url.pathname === "/api/apply") return await apiApply(request, env, bot);
     } catch (e) {

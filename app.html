@@ -378,6 +378,40 @@ input[type=range]{width:100%;accent-color:var(--turq)}
 .ask-ai::before{content:"✦"}
 @media (max-width:600px){ .ai-fab .ai-lbl{display:none} .ai-fab{padding:8px} .ai-panel{height:calc(100dvh - 24px);bottom:calc(12px + env(safe-area-inset-bottom,0px))} }
 
+/* ---------- MY FIELD ---------- */
+.field{background:var(--surface)}
+.fd-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.fd-empty{border:1px dashed var(--line);border-radius:var(--r);padding:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--bg)}
+.fd-empty p{max-width:62ch;color:var(--muted)}
+.fd-form{max-width:640px;margin-bottom:18px}
+.fd-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fd-acts .btn{padding:10px 16px;font-size:.9rem}
+.fd-key{border:2px solid var(--turq);border-radius:var(--r);padding:20px;margin-bottom:18px;background:var(--turq-soft)}
+.fd-key pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:500 .95rem/1.6 var(--f-mono);overflow-x:auto;margin:10px 0 0}
+.fd-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.fd-card{border:1px solid var(--line);border-radius:var(--r);background:var(--bg);padding:18px;display:grid;gap:12px}
+.fd-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.fd-top h3{font-size:1.1rem}
+.fd-top small{color:var(--muted);display:block;font-size:.82rem}
+.fd-id{font:500 .72rem/1 var(--f-mono);color:var(--muted)}
+.fd-now{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.fd-now b{font:700 2.6rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+.fd-pill{font:600 .72rem/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:99px}
+.fd-pill.dry{background:var(--amber-soft);color:var(--amber)}
+.fd-pill.ok{background:var(--turq-soft);color:var(--turq)}
+.fd-pill.wet{background:var(--surface-2);color:var(--lapis)}
+.fd-pill.old{background:var(--surface-2);color:var(--muted)}
+.fd-gauge{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,#C98A0C,#B0B050 35%,#1BA39C 70%,#2B4BA8)}
+.fd-gauge i{position:absolute;top:-5px;width:2px;height:20px;background:var(--ink)}
+.fd-gauge i::after{content:attr(data-l);position:absolute;top:21px;left:50%;transform:translateX(-50%);font:500 .62rem/1 var(--f-mono);color:var(--muted);white-space:nowrap}
+.fd-gauge s{position:absolute;top:-4px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--surface);border:3px solid var(--ink);text-decoration:none}
+.fd-meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted);margin-top:12px;font-variant-numeric:tabular-nums}
+.fd-chart{width:100%;height:110px;display:block}
+.fd-card details summary{cursor:pointer;color:var(--turq);font-weight:600;font-size:.9rem}
+.fd-card details .dy-set{margin-top:10px}
+.fd-card .note{margin-top:4px}
+@media (max-width:600px){ .fd-now b{font-size:2.2rem} }
+
 /* ---------- SAVINGS CALCULATOR ---------- */
 .calc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 .calc-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
@@ -732,6 +766,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
       <ul class="menu" id="menu">
         <li><a href="#how" data-i18n="nav.how">How it works</a></li>
         <li><a href="./" data-i18n="nav.demo">Demo</a></li>
+        <li><a href="#field" data-i18n="nav.fd">My field</a></li>
         <li><a href="#weather" data-i18n="nav.wx">Weather</a></li>
         <li><a href="#diary" data-i18n="nav.dy">Water diary</a></li>
         <li><a href="#detector" data-i18n="nav.det">Disease detector</a></li>
@@ -879,6 +914,42 @@ footer .logo{color:var(--ink);font-size:1.05rem}
       <div><h3 data-i18n="demo.tTitle">See how the field sensors will work</h3><p data-i18n="demo.tText">Three example fields: move the soil-moisture sliders and watch the bot's advice change.</p></div>
       <b data-i18n="demo.tGo">Open the demo →</b>
     </a>
+  </div>
+</section>
+
+<!-- MY FIELD: the farmer's own sensors -->
+<section class="field" id="field">
+  <div class="wrap">
+    <div class="fd-head">
+      <div class="sec-head" style="margin-bottom:0">
+        <p class="eyebrow" data-i18n="fd.eyebrow">My field</p>
+        <h2 data-i18n="fd.h2">Live soil moisture from your own sensors</h2>
+        <p class="lead" data-i18n="fd.lead">Put a SuvHosil sensor in the soil at root depth. Every 30 minutes it reports how wet the soil is, and the morning plan in the bot follows the real moisture instead of an estimate.</p>
+      </div>
+      <button class="btn btn-solid" type="button" id="fdAdd" data-i18n="fd.add">Add a sensor</button>
+    </div>
+    <div id="fdOut" class="fd-empty">
+      <p data-i18n="fd.signin">Sign in to connect your sensors. Your field and its readings are kept in your account.</p>
+      <button class="btn btn-line" type="button" id="fdSignin" data-i18n="k.title">Sign in</button>
+    </div>
+    <form class="panel fd-form" id="fdForm" hidden>
+      <h3 data-i18n="fd.newH">New sensor</h3>
+      <div class="dy-set">
+        <div class="field wide"><label for="fdName" data-i18n="fd.name">Name (where it stands)</label><input type="text" id="fdName" maxlength="60" data-i18n-ph="fd.namePh" placeholder="e.g. Field 1, north corner"></div>
+        <div class="field"><label for="fdCrop" data-i18n="wx.crop">Crop</label><select id="fdCrop"></select></div>
+        <div class="field"><label for="fdRegion" data-i18n="wx.region">Region</label><select id="fdRegion"></select></div>
+      </div>
+      <div class="fd-acts"><button class="btn btn-solid" type="submit" data-i18n="fd.create">Create sensor</button><button class="btn btn-line" type="button" id="fdCancel" data-i18n="fd.cancel">Cancel</button></div>
+      <p class="doc-msg" id="fdMsg" aria-live="polite"></p>
+    </form>
+    <div class="fd-key" id="fdKey" hidden>
+      <h3 data-i18n="fd.keyH">Your sensor is ready. Save these two lines now.</h3>
+      <p data-i18n="fd.keyP">Type them into the sensor's program. The key is shown only once; if you lose it, delete the sensor and create a new one.</p>
+      <pre id="fdKeyText"></pre>
+      <div class="fd-acts"><button class="btn btn-line" type="button" id="fdCopy" data-i18n="ct.copy">Copy</button><button class="btn btn-solid" type="button" id="fdTest" data-i18n="fd.test">Send a test reading</button><a class="btn btn-line" href="https://github.com/zikrullox08/suvhosil/tree/main/firmware" target="_blank" rel="noopener" data-i18n="fd.fw">Sensor program and wiring</a></div>
+      <p class="doc-msg" id="fdKeyMsg" aria-live="polite"></p>
+    </div>
+    <div class="fd-list" id="fdList"></div>
   </div>
 </section>
 
@@ -1474,6 +1545,7 @@ var PAGE = window.SH_PAGE === "demo" ? "demo" : "site";
    risks, what comes next) are presentation material: they are shown on the demo page.
    The website keeps only the working tools. */
 var INFO = ["problem","how","model","who","season","risks","next"];
+if(window.SH_PAGE==="demo"){ var _fd=document.getElementById("field"); if(_fd) _fd.hidden=true; }
 var SHARED = ["calc","faq","contact"]; // shown on both pages
 // on the demo page, links to the pilot form go to the website
 // (run again after each language change, which rewrites the text)
@@ -1497,7 +1569,13 @@ function fixDemoLinks(){ if(PAGE!=="demo") return; document.querySelectorAll('#d
 })();
 /* ================= TRANSLATIONS ================= */
 var RU = {
-"nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды","nav.ct":"Контакты","nav.calc":"Калькулятор","nav.faq":"Вопросы",
+"nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды","nav.ct":"Контакты","nav.calc":"Калькулятор","nav.fd":"Моё поле",
+"fd.eyebrow":"Моё поле","fd.h2":"Влажность почвы в реальном времени с ваших датчиков",
+"fd.lead":"Поставьте датчик SuvHosil в почву на глубину корней. Каждые 30 минут он сообщает, насколько влажна почва, и утренний план в боте опирается на реальную влажность, а не на оценку.",
+"fd.add":"Добавить датчик","fd.signin":"Войдите, чтобы подключить свои датчики. Поле и его показания хранятся в вашем аккаунте.",
+"fd.newH":"Новый датчик","fd.name":"Название (где стоит)","fd.namePh":"например, Поле 1, северный угол","fd.create":"Создать датчик","fd.cancel":"Отмена",
+"fd.keyH":"Датчик готов. Сохраните эти две строки сейчас.","fd.keyP":"Впишите их в программу датчика. Ключ показывается только один раз; если потеряете его, удалите датчик и создайте новый.",
+"fd.test":"Отправить тестовое показание","fd.fw":"Программа датчика и схема подключения","nav.faq":"Вопросы",
 "cl.eyebrow":"Калькулятор экономии","cl.h2":"Сколько может сэкономить ваше хозяйство за сезон?",
 "cl.lead":"Укажите поле и насос. Расчёт исходит из обычной экономии 15–25%, когда полив идёт по почве и погоде, а не по жёсткому графику.",
 "cl.norm":"Сколько воды вы даёте сейчас, м³ на гектар за сезон","cl.water":"Сэкономлено воды","cl.elec":"Сэкономлено электричества","cl.money":"Сэкономлено денег","cl.season":"за сезон",
@@ -1605,7 +1683,13 @@ var RU = {
 "foot":"<i>SuvHosil</i> соединяет два узбекских слова: <i>suv</i> — вода и <i>hosil</i> — урожай. Меньше потерь воды, здоровее урожай."
 };
 var UZ = {
-"nav.how":"Qanday ishlaydi","nav.demo":"Namoyish","nav.dy":"Suv kundaligi","nav.ct":"Aloqa","nav.calc":"Kalkulyator","nav.faq":"Savollar",
+"nav.how":"Qanday ishlaydi","nav.demo":"Namoyish","nav.dy":"Suv kundaligi","nav.ct":"Aloqa","nav.calc":"Kalkulyator","nav.fd":"Mening dalam",
+"fd.eyebrow":"Mening dalam","fd.h2":"Oʻz sensorlaringizdan jonli tuproq namligi",
+"fd.lead":"SuvHosil sensorini tuproqqa ildiz chuqurligida oʻrnating. U har 30 daqiqada tuproq qanchalik nam ekanini yuboradi, botdagi ertalabki reja esa taxmin emas, haqiqiy namlikka tayanadi.",
+"fd.add":"Sensor qoʻshish","fd.signin":"Sensorlaringizni ulash uchun kiring. Dalangiz va uning koʻrsatkichlari akkauntingizda saqlanadi.",
+"fd.newH":"Yangi sensor","fd.name":"Nomi (qayerda turibdi)","fd.namePh":"masalan, 1-dala, shimoliy burchak","fd.create":"Sensorni yaratish","fd.cancel":"Bekor qilish",
+"fd.keyH":"Sensor tayyor. Bu ikki qatorni hozir saqlab qoʻying.","fd.keyP":"Ularni sensor dasturiga yozing. Kalit faqat bir marta koʻrsatiladi; yoʻqotsangiz, sensorni oʻchirib, yangisini yarating.",
+"fd.test":"Sinov koʻrsatkichini yuborish","fd.fw":"Sensor dasturi va ulanish sxemasi","nav.faq":"Savollar",
 "cl.eyebrow":"Tejash kalkulyatori","cl.h2":"Xoʻjaligingiz bir mavsumda qancha tejashi mumkin?",
 "cl.lead":"Dalangiz va nasosingiz maʼlumotini kiriting. Hisob sugʻorish qatʼiy jadval boʻyicha emas, tuproq va ob-havoga qarab qilinganda odatda 15–25% tejalishiga asoslanadi.",
 "cl.norm":"Hozir beradigan suvingiz, bir mavsumda 1 gektarga m³","cl.water":"Tejalgan suv","cl.elec":"Tejalgan elektr","cl.money":"Tejalgan pul","cl.season":"bir mavsumda",
@@ -1839,7 +1923,7 @@ function applyStatic(){
 function setLang(l){
   LANG=l;
   try{ localStorage.setItem("suvhosil-lang", l); }catch(e){}
-  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh(); renderAuth(); clFill(); renderCalc(); fixDemoLinks();
+  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh(); renderAuth(); clFill(); renderCalc(); fixDemoLinks(); renderField();
 }
 
 /* ---------- chat toggle ---------- */
@@ -2501,6 +2585,7 @@ function aiContext(){
   try{ L.push("Weather calendar: region "+(wx.coords?"farmer's location":DYN.regions.en[Math.max(0,wxRegion.selectedIndex)])+", crop "+wxCrop.value+". "+(dyEl("wxSum").textContent||"")); }catch(e){}
   try{ if(wx.data&&wx.data.time){ var d=wx.data; L.push("Forecast: "+d.time.map(function(t,i){ return t.slice(5)+" "+Math.round(d.temperature_2m_max[i])+"/"+Math.round(d.temperature_2m_min[i])+"C rain "+(+d.precipitation_sum[i]||0).toFixed(1)+"mm"; }).join("; ")); } }catch(e){}
   try{ var a=monthAgg(dyView.y,dyView.m), st=dy.settings; L.push("Water diary ("+(dy.example?"example data, ":"")+DYD.months.en[dyView.m]+" "+dyView.y+"): "+a.n+" waterings, "+Math.round(a.m3)+" m3 on "+st.area+" ha ("+Math.round(a.mm)+" mm), "+Math.round(a.kwh)+" kWh, "+Math.round(a.cost)+" som. Crop "+st.crop+", region "+DYN.regions.en[st.region]+". Note shown: "+dyInsightNow); }catch(e){}
+  try{ fdDevices.forEach(function(d){ if(d.latest) L.push("Field sensor "+d.name+" ("+d.crop+"): soil moisture "+d.latest.moisture+"% (good range "+d.soil.refill+"-"+d.soil.full+"%), "+Math.round((Date.now()/1000-d.latest.ts)/60)+" min ago"); }); }catch(e){}
   try{ if(result) L.push("Last photo check: "+result.status+" - "+(result.name||"")+"; signs: "+(result.signs||[]).join(", ")); }catch(e){}
   return L.join("\n");
 }
@@ -2641,7 +2726,7 @@ function onGoogle(resp){
 function finishLogin(j){
   sess={token:j.token,user:{id:j.user.id,first_name:j.user.first_name,username:j.user.username,photo_url:j.user.photo_url||"",provider:j.user.provider||"telegram"}};
   try{ localStorage.setItem(SESS_KEY,JSON.stringify(sess)); }catch(e){}
-  kSettings=j.settings; dyEl("kNote").textContent=""; renderAuth(); syncAccount(true);
+  kSettings=j.settings; dyEl("kNote").textContent=""; renderAuth(); syncAccount(true); loadField();
 }
 function openKirish(){ kModal.hidden=false; renderAuth(); if(!(sess&&sess.user)){ loadWidget(); loadGoogle(); } try{ dyEl("kClose").focus(); }catch(e){} }
 function closeKirish(){ kModal.hidden=true; try{ dyEl("kirishBtn").focus(); }catch(e){} }
@@ -2660,7 +2745,7 @@ window.SuvHosilAuth=function(user){
     })
     .catch(function(){ n.className="k-note err"; n.textContent=KT("fail"); });
 };
-function signOut(){ try{ if(window.google&&google.accounts&&google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){} sess=null; kSettings=null; loginCode=null; try{ localStorage.removeItem(SESS_KEY); }catch(e){} dyEl("tgBox").innerHTML=""; renderAuth(); applyStatic(); renderAuth(); if(!kModal.hidden){ loadWidget(); gLang=null; loadGoogle(); } }
+function signOut(){ try{ if(window.google&&google.accounts&&google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){} sess=null; kSettings=null; loginCode=null; try{ localStorage.removeItem(SESS_KEY); }catch(e){} dyEl("tgBox").innerHTML=""; fdDevices=[]; fdNewKey=null; renderAuth(); applyStatic(); renderAuth(); renderField(); if(!kModal.hidden){ loadWidget(); gLang=null; loadGoogle(); } }
 dyEl("kLogout").addEventListener("click",signOut);
 function saveBotSettings(){
   var body={settings:{region:dyEl("kRegion").selectedIndex,crop:dyEl("kCrop").value,lang:LANG}};
@@ -2735,6 +2820,138 @@ dyEl("menu").addEventListener("click",function(e){ if(e.target.tagName==="A"){ d
   });
 })();
 
+/* ================= MY FIELD (sensors) ================= */
+var FDD={
+  dry:{en:"Water needed",ru:"Нужен полив",uz:"Sugʻorish kerak"}, ok:{en:"Good",ru:"Хорошо",uz:"Yaxshi"}, wet:{en:"Very wet",ru:"Очень влажно",uz:"Juda nam"}, old:{en:"No fresh data",ru:"Нет свежих данных",uz:"Yangi maʼlumot yoʻq"},
+  never:{en:"Waiting for the first reading from the sensor…",ru:"Ждём первое показание датчика…",uz:"Sensordan birinchi koʻrsatkich kutilmoqda…"},
+  ago:{en:"{a} ago",ru:"{a} назад",uz:"{a} oldin"}, min:{en:"{n} min",ru:"{n} мин",uz:"{n} daqiqa"}, hr:{en:"{n} h",ru:"{n} ч",uz:"{n} soat"}, day:{en:"{n} d",ru:"{n} дн",uz:"{n} kun"},
+  temp:{en:"soil",ru:"почва",uz:"tuproq"}, batt:{en:"battery",ru:"батарея",uz:"batareya"}, sig:{en:"signal",ru:"сигнал",uz:"signal"},
+  refill:{en:"water",ru:"полив",uz:"sugʻorish"}, full:{en:"full",ru:"норма",uz:"toʻla"},
+  settings:{en:"Settings and calibration",ru:"Настройки и калибровка",uz:"Sozlamalar va kalibrlash"},
+  dryRaw:{en:"Value in dry air",ru:"Значение в сухом воздухе",uz:"Quruq havodagi qiymat"}, wetRaw:{en:"Value in water",ru:"Значение в воде",uz:"Suvdagi qiymat"},
+  calibNote:{en:"Calibration: hold the probe in dry air and note the 'raw' value, then put it in a glass of water and note it again. Defaults suit most capacitive probes.",ru:"Калибровка: подержите зонд в сухом воздухе и запишите значение raw, затем опустите в стакан воды и запишите снова. Значения по умолчанию подходят большинству ёмкостных зондов.",uz:"Kalibrlash: zondni quruq havoda ushlab, raw qiymatini yozing, keyin bir stakan suvga solib, yana yozing. Standart qiymatlar koʻpchilik sigʻimli zondlarga mos keladi."},
+  save:{en:"Save",ru:"Сохранить",uz:"Saqlash"}, del:{en:"Delete sensor",ru:"Удалить датчик",uz:"Sensorni oʻchirish"}, delAgain:{en:"Press again to delete",ru:"Нажмите ещё раз",uz:"Yana bosing"},
+  saved:{en:"Saved.",ru:"Сохранено.",uz:"Saqlandi."}, err:{en:"Couldn't save. Try again.",ru:"Не удалось сохранить. Попробуйте ещё раз.",uz:"Saqlab boʻlmadi. Qayta urinib koʻring."},
+  none:{en:"No sensors yet. Press \"Add a sensor\" to get an ID and key for your first one.",ru:"Датчиков пока нет. Нажмите «Добавить датчик», чтобы получить ID и ключ для первого.",uz:"Hali sensor yoʻq. Birinchisi uchun ID va kalit olish uchun «Sensor qoʻshish» tugmasini bosing."},
+  testOk:{en:"Test reading received: {v}% soil moisture. The card below shows it.",ru:"Тестовое показание получено: влажность {v}%. Его видно в карточке ниже.",uz:"Sinov koʻrsatkichi qabul qilindi: namlik {v}%. U pastdagi kartochkada koʻrinadi."},
+  testSoon:{en:"The sensor sent a reading less than a minute ago. Wait a minute and try again.",ru:"Датчик отправлял показание меньше минуты назад. Подождите минуту.",uz:"Sensor bir daqiqadan kam vaqt oldin koʻrsatkich yubordi. Bir daqiqa kuting."},
+  tooMany:{en:"You can connect up to 10 sensors.",ru:"Можно подключить до 10 датчиков.",uz:"Eng koʻpi 10 ta sensor ulash mumkin."},
+  chartNote:{en:"last 7 days · band = good range",ru:"последние 7 дней · полоса = норма",uz:"oxirgi 7 kun · chiziq oraligʻi = meʼyor"}
+};
+function FT(k){ var v=FDD[k][base()]||FDD[k].en; return LANG==="uzc"?toCyr(v):v; }
+var fdDevices=[], fdNewKey=null, fdTimer=null;
+function fdAgo(ts){ var m=Math.max(0,Math.round((Date.now()/1000-ts)/60)); var t=m<60?FT("min").replace("{n}",m):(m<2880?FT("hr").replace("{n}",Math.round(m/60)):FT("day").replace("{n}",Math.round(m/1440))); return FT("ago").replace("{a}",t); }
+function fdFillForm(){
+  fillSelect("fdRegion",D("regions"));
+  var c=dyEl("fdCrop"), v=c.value||"cotton"; c.innerHTML=Object.keys(CROPS).map(function(k){ return '<option value="'+k+'">'+cropLabel(k)+'</option>'; }).join(""); c.value=v;
+}
+function fdChart(svg,d){
+  var W=svg.clientWidth||320,H=110,pad=4,t1=Date.now()/1000,t0=t1-7*86400,lo=5,hi=45;
+  var x=function(t){ return pad+(t-t0)/(t1-t0)*(W-2*pad); }, y=function(v){ return H-pad-(v-lo)/(hi-lo)*(H-2*pad); };
+  var band='<rect x="0" y="'+y(d.soil.full)+'" width="'+W+'" height="'+(y(d.soil.refill)-y(d.soil.full))+'" fill="var(--turq-soft)"/>';
+  var pts=(d.series||[]).filter(function(p){ return p[1]!=null; }).map(function(p){ return x(p[0]).toFixed(1)+","+y(p[1]).toFixed(1); });
+  var line=pts.length>1?'<polyline points="'+pts.join(" ")+'" fill="none" stroke="var(--turq)" stroke-width="2.5" stroke-linejoin="round"/>':"";
+  var dot=pts.length?'<circle cx="'+pts[pts.length-1].split(",")[0]+'" cy="'+pts[pts.length-1].split(",")[1]+'" r="4" fill="var(--turq)"/>':"";
+  svg.setAttribute("viewBox","0 0 "+W+" "+H); svg.innerHTML=band+line+dot;
+}
+function renderField(){
+  var signed=!!(sess&&sess.user), list=dyEl("fdList");
+  dyEl("fdOut").hidden=signed; dyEl("fdAdd").hidden=!signed;
+  if(!signed){ dyEl("fdForm").hidden=true; dyEl("fdKey").hidden=true; list.innerHTML=""; return; }
+  fdFillForm();
+  list.innerHTML="";
+  if(!fdDevices.length){ var p=document.createElement("p"); p.className="fd-empty"; p.textContent=FT("none"); list.appendChild(p); return; }
+  fdDevices.forEach(function(d){
+    var card=document.createElement("article"); card.className="fd-card";
+    var L=d.latest, fresh=L&&(Date.now()/1000-L.ts)<12*3600, v=L?L.moisture:null;
+    var st=!L||!fresh?"old":(v<d.soil.refill?"dry":(v>d.soil.full+4?"wet":"ok"));
+    var pos=function(val){ return Math.min(100,Math.max(0,(val-5)/40*100))+"%"; };
+    card.innerHTML='<div class="fd-top"><div><h3></h3><small></small></div><span class="fd-id"></span></div>'+
+      '<div class="fd-now"><b></b><span class="fd-pill '+st+'"></span></div>'+
+      '<div><div class="fd-gauge"><i style="left:'+pos(d.soil.refill)+'" data-l=""></i><i style="left:'+pos(d.soil.full)+'" data-l=""></i>'+(v!=null?'<s style="left:'+pos(v)+'"></s>':'')+'</div><div class="fd-meta"></div></div>'+
+      '<div><svg class="fd-chart" role="img" aria-label="Soil moisture, last 7 days"></svg><small class="note"></small></div>'+
+      '<details><summary></summary><div class="dy-set">'+
+        '<div class="field wide"><label></label><input type="text" maxlength="60" data-f="name"></div>'+
+        '<div class="field"><label></label><select data-f="crop"></select></div>'+
+        '<div class="field"><label></label><select data-f="region"></select></div>'+
+        '<div class="field"><label></label><input type="number" data-f="dry"></div>'+
+        '<div class="field"><label></label><input type="number" data-f="wet"></div>'+
+      '</div><p class="note"></p><div class="fd-acts"><button class="btn btn-solid" type="button" data-a="save"></button><button class="btn btn-line" type="button" data-a="del"></button></div><p class="doc-msg"></p></details>';
+    card.querySelector("h3").textContent=d.name||d.id;
+    card.querySelector(".fd-top small").textContent=cropLabel(d.crop)+" · "+D("regions")[d.region];
+    card.querySelector(".fd-id").textContent=d.id;
+    card.querySelector(".fd-now b").textContent=v!=null?fmt(v,1)+"%":"—";
+    card.querySelector(".fd-pill").textContent=L?FT(st):FT("never");
+    var g=card.querySelectorAll(".fd-gauge i"); g[0].setAttribute("data-l",FT("refill")+" "+d.soil.refill+"%"); g[1].setAttribute("data-l",FT("full")+" "+d.soil.full+"%");
+    var meta=card.querySelector(".fd-meta");
+    if(L){ [fdAgo(L.ts), L.temp!=null?FT("temp")+" "+fmt(L.temp,1)+" °C":"", L.battery!=null?FT("batt")+" "+fmt(L.battery,2)+" V":"", L.rssi!=null?FT("sig")+" "+L.rssi+" dBm":""].filter(Boolean).forEach(function(t){ var sp=document.createElement("span"); sp.textContent=t; meta.appendChild(sp); }); }
+    card.querySelector(".fd-card small.note, small.note").textContent=FT("chartNote");
+    card.querySelector("summary").textContent=FT("settings");
+    var labels=card.querySelectorAll("details label");
+    labels[0].textContent=(LANG==="ru"?RU["fd.name"]:(isUz()?UZT(UZ["fd.name"]):EN["fd.name"]));
+    labels[1].textContent=D("crop"); labels[2].textContent=(LANG==="ru"?RU["wx.region"]:(isUz()?UZT(UZ["wx.region"]):EN["wx.region"]));
+    labels[3].textContent=FT("dryRaw"); labels[4].textContent=FT("wetRaw");
+    var f=function(n){ return card.querySelector('[data-f="'+n+'"]'); };
+    f("name").value=d.name||""; f("dry").value=d.dry; f("wet").value=d.wet;
+    f("crop").innerHTML=Object.keys(CROPS).map(function(k){ return '<option value="'+k+'">'+cropLabel(k)+'</option>'; }).join(""); f("crop").value=d.crop;
+    D("regions").forEach(function(r,i){ var o=document.createElement("option"); o.value=i; o.textContent=r; f("region").appendChild(o); }); f("region").value=d.region;
+    card.querySelector("details .note").textContent=FT("calibNote");
+    var sv=card.querySelector('[data-a="save"]'), dl=card.querySelector('[data-a="del"]'), msg=card.querySelector("details .doc-msg");
+    sv.textContent=FT("save"); dl.textContent=FT("del");
+    sv.addEventListener("click",function(){
+      var body={name:f("name").value,crop:f("crop").value,region:+f("region").value,dry:parseInt(f("dry").value,10),wet:parseInt(f("wet").value,10)};
+      fetch(API+"/api/devices/"+d.id,{method:"PUT",headers:authHeaders(),body:JSON.stringify(body)}).then(function(r){ if(!r.ok) throw 0; msg.textContent=FT("saved"); loadField(); }).catch(function(){ msg.textContent=FT("err"); });
+    });
+    var arm=null;
+    dl.addEventListener("click",function(){
+      if(!arm){ dl.textContent=FT("delAgain"); arm=setTimeout(function(){ arm=null; dl.textContent=FT("del"); },3000); return; }
+      clearTimeout(arm);
+      fetch(API+"/api/devices/"+d.id,{method:"DELETE",headers:authHeaders()}).then(function(){ loadField(); });
+    });
+    list.appendChild(card);
+    fdChart(card.querySelector(".fd-chart"),d);
+  });
+}
+function loadField(){
+  if(!(sess&&sess.token)){ fdDevices=[]; renderField(); return; }
+  fetch(API+"/api/devices",{headers:authHeaders()})
+    .then(function(r){ if(r.status===401){ signOut(); throw 0; } return r.json(); })
+    .then(function(j){ fdDevices=j.devices||[]; renderField(); })
+    .catch(function(){});
+}
+dyEl("fdSignin").addEventListener("click",openKirish);
+dyEl("fdAdd").addEventListener("click",function(){ dyEl("fdForm").hidden=false; dyEl("fdKey").hidden=true; fdFillForm(); try{ dyEl("fdName").focus(); }catch(e){} });
+dyEl("fdCancel").addEventListener("click",function(){ dyEl("fdForm").hidden=true; });
+dyEl("fdForm").addEventListener("submit",function(e){
+  e.preventDefault(); var m=dyEl("fdMsg"); m.textContent="…";
+  fetch(API+"/api/devices",{method:"POST",headers:authHeaders(),body:JSON.stringify({name:dyEl("fdName").value,crop:dyEl("fdCrop").value,region:dyEl("fdRegion").selectedIndex})})
+    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
+    .then(function(x){
+      if(!x.ok){ m.textContent=x.j.error==="too_many"?FT("tooMany"):FT("err"); return; }
+      m.textContent=""; dyEl("fdForm").hidden=true; dyEl("fdName").value="";
+      fdNewKey={id:x.j.id,key:x.j.key};
+      dyEl("fdKeyText").textContent='DEVICE_ID  = "'+x.j.id+'"\nDEVICE_KEY = "'+x.j.key+'"';
+      dyEl("fdKey").hidden=false; dyEl("fdKeyMsg").textContent=""; loadField();
+    })
+    .catch(function(){ m.textContent=FT("err"); });
+});
+dyEl("fdCopy").addEventListener("click",function(){
+  var pre=dyEl("fdKeyText"), msg=dyEl("fdKeyMsg");
+  try{ navigator.clipboard.writeText(pre.textContent).then(function(){ msg.textContent=D("copied"); },function(){}); }catch(e){}
+});
+// a pretend reading, so the farmer can see the whole chain working before the hardware is in the field
+dyEl("fdTest").addEventListener("click",function(){
+  if(!fdNewKey) return; var msg=dyEl("fdKeyMsg");
+  var raw=1900+Math.round(Math.random()*700);
+  fetch(API+"/api/sensor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:fdNewKey.id,key:fdNewKey.key,raw:raw,temp:Math.round((14+Math.random()*8)*10)/10,battery:3.9,rssi:-70})})
+    .then(function(r){ return r.json().then(function(j){ return {s:r.status,j:j}; }); })
+    .then(function(x){ msg.textContent = x.s===429?FT("testSoon"):(x.j.ok?FT("testOk").replace("{v}",fmt(x.j.moisture,1)):FT("err")); loadField(); })
+    .catch(function(){ msg.textContent=FT("err"); });
+});
+// refresh the readings every minute while the page is open
+fdTimer=setInterval(function(){ if(!document.hidden&&sess&&sess.token&&PAGE==="site") loadField(); },60000);
+window.addEventListener("resize",function(){ document.querySelectorAll(".fd-card").forEach(function(c,i){ if(fdDevices[i]) fdChart(c.querySelector(".fd-chart"),fdDevices[i]); }); });
+
 /* ================= SAVINGS CALCULATOR ================= */
 var CL={
   pools:{en:"≈ {n} Olympic swimming pools",ru:"≈ {n} олимпийских бассейнов",uz:"≈ {n} ta olimpiya basseyni"},
@@ -2784,6 +3001,7 @@ try{
 }catch(e){}
 setLang(start);
 if(PAGE==="site") loadWx();
+if(PAGE==="site") loadField();
 introStart();
 
 /* ================= ROUTER: #detector opens the detector as its own page ================= */

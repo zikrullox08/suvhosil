@@ -161,9 +161,32 @@ export function rainCredit(rain, prob) {
   return 0.8 * rain * Math.min(1, prob / 100);
 }
 
-export function planText(u, d) {
+// Soil water levels per crop (volumetric water content, %): "full" is field capacity,
+// "refill" is the level at which watering should start. Used with field sensors.
+export const SOIL = {
+  cotton:  { full: 34, refill: 22 },
+  wheat:   { full: 32, refill: 20 },
+  veg:     { full: 36, refill: 26 },
+  orchard: { full: 35, refill: 24 },
+};
+const SENSOR_TX = {
+  uz: "📡 Sensor ({n}): tuproq namligi {v}% · {a} daqiqa oldin",
+  ru: "📡 Датчик ({n}): влажность почвы {v}% · {a} мин назад",
+  en: "📡 Sensor ({n}): soil moisture {v}% · {a} min ago",
+};
+
+// sensor (optional): { vwc, ageMin, name } — the freshest reading from the farmer's field.
+// With a sensor, today's water shortage comes from the real soil moisture instead of an estimate.
+export function planText(u, d, sensor) {
   const lang = u.lang, crop = CROPS[u.crop], region = REGIONS[u.region];
   let def = Math.min(daysSince(u.lastWatered), 8) * crop.kc * Math.max(d.et0_fao_evapotranspiration[0] || 0, 2);
+  let sensorLine = "";
+  if (sensor && sensor.vwc != null) {
+    const soil = SOIL[u.crop] || SOIL.cotton;
+    def = Math.max(0, crop.raw * (soil.full - sensor.vwc) / (soil.full - soil.refill));
+    const tpl = lang === "uzc" ? toCyr(SENSOR_TX.uz) : (SENSOR_TX[lang] || SENSOR_TX.uz);
+    sensorLine = tpl.replace("{n}", sensor.name || "").replace("{v}", sensor.vwc).replace("{a}", sensor.ageMin) + "\n";
+  }
   const lines = [], waterDays = [];
   for (let i = 0; i < d.time.length; i++) {
     const rain = +d.precipitation_sum[i] || 0, et0 = +d.et0_fao_evapotranspiration[i] || 0;
@@ -179,7 +202,7 @@ export function planText(u, d) {
     lines.push(name + " " + d.time[i].slice(8, 10) + "." + d.time[i].slice(5, 7) + ": " + tmax + "°/" + tmin + "°, " +
       t(lang, "rainW") + " " + rain.toFixed(1) + " " + t(lang, "mm") + (prob != null && rain >= 0.5 ? " (" + prob + "%)" : "") + " — " + status + (i >= 4 ? " ~" : ""));
   }
-  return t(lang, "head").replace("{r}", nameOf(region, lang)).replace("{c}", nameOf(crop, lang)) + "\n\n" +
+  return t(lang, "head").replace("{r}", nameOf(region, lang)).replace("{c}", nameOf(crop, lang)) + "\n" + sensorLine + "\n" +
     lines.join("\n") + "\n\n" +
     (waterDays.length ? t(lang, "sumWater").replace("{d}", waterDays.join(", ")) : t(lang, "sumNone")) + "\n" +
     t(lang, "note") + "\n" + t(lang, "far");
@@ -189,7 +212,8 @@ export function planText(u, d) {
 // store: { get(id) -> user|null, put(id, user), all() -> [[id, user], ...] }  (all async)
 // onPhoto (optional): async ({ chat, user, photo, api, send }) => …  handles leaf photos.
 // onLogin (optional): async ({ chat, from, code, user, send }) => …  website sign-in via /start login_<code>.
-export function createBot({ token, store, onPhoto, onLogin }) {
+// getSensor (optional): async (chat) => { vwc, ageMin, name } | null  — the farmer's latest field reading.
+export function createBot({ token, store, onPhoto, onLogin, getSensor }) {
   async function api(method, params) {
     const r = await fetch("https://api.telegram.org/bot" + token + "/" + method, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params || {}),
@@ -219,7 +243,8 @@ export function createBot({ token, store, onPhoto, onLogin }) {
       const key = u.region;
       let d = cache && cache[key];
       if (!d) { d = await forecast(REGIONS[u.region].c); if (cache) cache[key] = d; }
-      await send(chat, planText(u, d), planKb(u.lang));
+      const sensor = getSensor ? await getSensor(chat).catch(() => null) : null;
+      await send(chat, planText(u, d, sensor), planKb(u.lang));
       return true;
     } catch (e) {
       console.error("plan failed for", chat, e.message);
