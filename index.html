@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<script>window.SH_PAGE="demo";</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0E3A2B">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SuvHosil">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>window.SH_PAGE="demo";if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
 </head>
 <body>
 <title>SuvHosil</title>
@@ -495,6 +502,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .menu{display:flex;justify-content:center;flex-wrap:nowrap;white-space:nowrap;gap:4px 22px;list-style:none;margin:0;padding:0;font-size:.92rem}
 .menu a{color:#B7CBBE;text-decoration:none;padding:6px 0;display:inline-block}
 .menu a:hover{color:#F5F1E4}
+.menu li[hidden]{display:none!important}
+.menu a.nav-app{color:#F5B942;font-weight:600}
+.ios-hint{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;max-width:min(92vw,420px);background:#0E3A2B;color:#F5F1E4;border:1px solid rgba(245,185,66,.4);border-radius:14px;padding:12px 16px;font-size:.92rem;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.ios-hint[hidden]{display:none}
 .langs.compact{flex:none;border-color:rgba(245,185,66,.22)}
 .langs.compact button{padding:7px 9px;font:700 .74rem/1 var(--f-body);letter-spacing:.04em;color:#B7CBBE}
 .langs.compact button[aria-pressed="true"]{background:#F5B942;color:#10261C}
@@ -800,6 +811,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
         <li><a href="#faq" data-i18n="nav.faq">Questions</a></li>
         <li><a href="#pilot" data-i18n="nav.pilot">Host a pilot</a></li>
         <li><a href="#contact" data-i18n="nav.ct">Contact</a></li>
+        <li hidden id="navInstallLi"><a href="#" class="nav-app" id="navInstall" data-i18n="nav.app">Install app</a></li>
       </ul>
     </nav>
     <div class="langs compact" role="group" aria-label="Language / Til / Язык">
@@ -813,6 +825,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
     <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
 </header>
+<div class="ios-hint" id="iosHint" hidden role="status"><span data-i18n="app.ios">On iPhone: tap Share ⬆, then “Add to Home Screen”.</span></div>
 <header class="hero">
   <div class="ripples r1" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="ripples r2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -1634,7 +1647,7 @@ function fixDemoLinks(){ if(PAGE!=="demo") return; document.querySelectorAll('#d
 })();
 /* ================= TRANSLATIONS ================= */
 var RU = {
-"nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды","nav.ct":"Контакты","nav.calc":"Калькулятор","nav.fd":"Моё поле","k.admin":"Панель администратора",
+"nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды","nav.ct":"Контакты","nav.calc":"Калькулятор","nav.fd":"Моё поле","k.admin":"Панель администратора","nav.app":"Установить приложение","app.ios":"На iPhone: нажмите «Поделиться» ⬆, затем «На экран Домой».",
 "ad.h1":"SuvHosil — общая картина","ad.refresh":"Обновить","ad.locked":"Эту страницу может открыть только владелец. Войдите через свой Telegram или Google.",
 "ad.byRegion":"Фермеры по регионам","ad.byCrop":"По культурам и языкам","ad.pilotsH":"Заявки на пилот","ad.farmersH":"Фермеры в боте","ad.sensorsH":"Датчики",
 "fd.eyebrow":"Моё поле","fd.h2":"Влажность почвы в реальном времени с ваших датчиков",
@@ -1750,7 +1763,7 @@ var RU = {
 "foot":"<i>SuvHosil</i> соединяет два узбекских слова: <i>suv</i> — вода и <i>hosil</i> — урожай. Меньше потерь воды, здоровее урожай."
 };
 var UZ = {
-"nav.how":"Qanday ishlaydi","nav.demo":"Namoyish","nav.dy":"Suv kundaligi","nav.ct":"Aloqa","nav.calc":"Kalkulyator","nav.fd":"Mening dalam","k.admin":"Admin panel",
+"nav.how":"Qanday ishlaydi","nav.demo":"Namoyish","nav.dy":"Suv kundaligi","nav.ct":"Aloqa","nav.calc":"Kalkulyator","nav.fd":"Mening dalam","k.admin":"Admin panel","nav.app":"Ilovani oʻrnatish","app.ios":"iPhone telefonida: «Ulashish» ⬆ tugmasini, soʻng «Bosh ekranga qoʻshish»ni bosing.",
 "ad.h1":"SuvHosil bir qarashda","ad.refresh":"Yangilash","ad.locked":"Bu sahifani faqat egasi ocha oladi. Telegram yoki Google akkauntingiz orqali kiring.",
 "ad.byRegion":"Viloyatlar boʻyicha fermerlar","ad.byCrop":"Ekin va til boʻyicha","ad.pilotsH":"Pilot arizalari","ad.farmersH":"Botdagi fermerlar","ad.sensorsH":"Sensorlar",
 "fd.eyebrow":"Mening dalam","fd.h2":"Oʻz sensorlaringizdan jonli tuproq namligi",
@@ -1926,7 +1939,7 @@ var DYN = {
 /* ---------- Uzbek Latin → Cyrillic ---------- */
 var MAP={a:"а",b:"б",c:"с",d:"д",e:"е",f:"ф",g:"г",h:"ҳ",i:"и",j:"ж",k:"к",l:"л",m:"м",n:"н",o:"о",p:"п",q:"қ",r:"р",s:"с",t:"т",u:"у",v:"в",x:"х",y:"й",z:"з",w:"в"};
 var AP="ʻ'‘`";
-var PROT=/(&[#a-zA-Z0-9]+;|LoRa|VWC|kWh|FAO|AQUASTAT|GIZ|JPG|PNG|WebP|Claude|Ctrl\+C|dBm|@?suvhosilbot|zikrullox08@gmail\.com)/;
+var PROT=/(&[#a-zA-Z0-9]+;|LoRa|VWC|kWh|FAO|AQUASTAT|GIZ|JPG|PNG|WebP|Claude|iPhone|Ctrl\+C|dBm|@?suvhosilbot|zikrullox08@gmail\.com)/;
 function cyrPlain(s){
   var out="";
   for(var i=0;i<s.length;i++){
@@ -3167,5 +3180,25 @@ route();
 })();
 </script>
 
+<script>
+/* Phone app (PWA): show "Install app" when the browser allows it; on iPhone show how to add it */
+(function(){
+  var li=document.getElementById("navInstallLi"), btn=document.getElementById("navInstall"), hint=document.getElementById("iosHint"), evt=null, tm;
+  if(!li) return;
+  var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+  if(standalone) return;
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(ios) li.hidden=false;
+  window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); evt=e; li.hidden=false; });
+  window.addEventListener("appinstalled",function(){ evt=null; li.hidden=true; });
+  btn.addEventListener("click",function(e){
+    e.preventDefault();
+    var t=document.querySelector(".topbar"); if(t) t.classList.remove("open");
+    if(evt){ evt.prompt(); evt.userChoice.then(function(){ evt=null; li.hidden=true; }); return; }
+    hint.hidden=false; clearTimeout(tm); tm=setTimeout(function(){ hint.hidden=true; },10000);
+  });
+  hint.addEventListener("click",function(){ hint.hidden=true; });
+})();
+</script>
 </body>
 </html>

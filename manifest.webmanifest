@@ -1,0 +1,24 @@
+{
+  "name": "SuvHosil — aqlli sugʻorish",
+  "short_name": "SuvHosil",
+  "description": "Smart irrigation and crop disease detection for farmers in Uzbekistan.",
+  "id": "./app.html",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0E3A2B",
+  "theme_color": "#0E3A2B",
+  "lang": "uz",
+  "categories": ["agriculture", "weather", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Kasallik aniqlagich", "short_name": "Kasallik", "url": "./app.html#detector" },
+    { "name": "Suv kundaligi", "short_name": "Kundalik", "url": "./app.html#diary" },
+    { "name": "Mening dalam", "short_name": "Dalam", "url": "./app.html#field" }
+  ]
+}

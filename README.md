@@ -8,25 +8,38 @@ for farms in Uzbekistan. The site works in Uzbek (Latin and Cyrillic), Russian a
 - **https://zikrullox08.github.io/suvhosil/** — demo (the entry page): how SuvHosil works, with a simulator. The "Enter the website" button opens the real site.
 - **https://zikrullox08.github.io/suvhosil/app.html** — the real website: live weather and watering calendar, water diary, disease detector, AI agronomist, pilot form.
 
-`index.html` and `app.html` contain the same code; one line at the top (`window.SH_PAGE`) decides which page is shown. When you edit text, change it in both files.
+Both pages are built from one source file, `src/site.html`. A line at the top of each
+built page (`window.SH_PAGE`) decides which one is shown.
 
-## How to edit from any device
+## Phone app
 
-1. Open this repository on github.com (phone or computer) and sign in.
-2. Click `index.html`, then the pencil icon (Edit).
-   On a computer you can also press `.` to open the full editor.
-3. Make your change and click **Commit changes**.
-4. The live site updates by itself within about a minute.
+SuvHosil can be installed like an app (no Play Market needed):
 
-## Where things are in index.html
+- **Android / Chrome / Edge**: open the website and tap **Install app** in the menu
+  (or the browser's "Install" / "Add to home screen").
+- **iPhone (Safari)**: tap Share, then **Add to Home Screen**.
 
-- **Page text in English**: the HTML near the top of the file.
+The installed app opens even with weak or no internet: the pages, the last weather
+forecast and the water diary are kept on the phone (`sw.js`, `manifest.webmanifest`, `icon-*.png`).
+
+## How to edit
+
+1. Change `src/site.html` (on github.com: open the file, pencil icon; on a computer press `.` for the full editor).
+2. Rebuild the pages: `node src/build.js` (on a computer with Node.js, from this folder).
+   This writes `index.html`, `app.html` and `demo.html`.
+3. Commit and push. The live site updates by itself within about a minute.
+
+Small text fixes can also be made directly in both `index.html` and `app.html`, but then copy
+the same change into `src/site.html`, or the next build will undo it.
+
+## Where things are in src/site.html
+
+- **Page text in English**: the HTML (`data-i18n` attributes).
 - **Russian and Uzbek text**: search for `var RU = {` and `var UZ = {`.
   Uzbek Cyrillic is created automatically from the Uzbek Latin text.
 - **Colours**: the `:root { ... }` block at the top of the `<style>` section.
 
-## Note on the disease detector
+## Other folders
 
-Live photo checks run only in the Claude-hosted version of the page.
-On GitHub Pages the detector shows an example result. Real photo checks
-here would need a server with an AI model connected.
+- `bot/` — the Telegram bot and website server (Cloudflare Worker): plans, photo checks, AI, sign-in, sensors, admin.
+- `firmware/` — the soil-moisture sensor (ESP32) and a sensor simulator.
