@@ -24,6 +24,7 @@ binding = "AI"
 
 # Public values (not secrets)
 [vars]
+ADMIN_EMAIL = "zikrullox08@gmail.com"
 GOOGLE_CLIENT_ID = "139389112102-3aecradmbonm0upk6a4mv5rkkanct522.apps.googleusercontent.com"
 
 [observability]

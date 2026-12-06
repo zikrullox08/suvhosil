@@ -8,6 +8,7 @@
 //  • /api/me        the signed-in farmer: bot settings + water diary (GET, PUT)
 //  • /api/devices   the signed-in farmer's sensors (GET list, POST add, PUT/DELETE /api/devices/<id>)
 //  • /api/sensor    readings sent by a sensor with its own key (POST {id, key, raw, temp, battery, rssi})
+//  • /api/admin     owner-only overview: farmers, pilot requests, sensors, usage (GET)
 //  • /api/apply     pilot applications from the website, forwarded to the owner's Telegram
 //  • cron           daily watering plans around 06:00 Tashkent time
 // Secrets (wrangler secret put): BOT_TOKEN, WEBHOOK_SECRET, ADMIN_CHAT_ID, SESSION_SECRET.
@@ -168,7 +169,7 @@ async function apiLoginPoll(request, env) {
   if (!rec || rec.created < Date.now() / 1000 - 900) return json(request, { status: "expired" });
   if (rec.status !== "ok") return json(request, { status: "pending" });
   await env.DB.prepare("DELETE FROM logins WHERE code = ?").bind(code).run(); // one use only
-  const user = { id: rec.uid, first_name: rec.first_name || "", username: rec.username || "", photo_url: "" };
+  const user = { id: rec.uid, first_name: rec.first_name || "", username: rec.username || "", photo_url: "", admin: String(rec.uid) === String(env.ADMIN_CHAT_ID) };
   const settings = await env.USERS.get("u:" + user.id, "json");
   return json(request, { status: "ok", token: await makeSession(user, env.SESSION_SECRET), user, settings: publicSettings(settings) });
 }
@@ -195,13 +196,15 @@ async function apiGoogle(request, env) {
   const t = await r.json();
   const okIss = t.iss === "accounts.google.com" || t.iss === "https://accounts.google.com";
   if (t.aud !== env.GOOGLE_CLIENT_ID || !okIss || Number(t.exp) < Date.now() / 1000 || !t.sub) return json(request, { error: "bad_login" }, 401);
-  const user = { id: "g:" + t.sub, first_name: String(t.given_name || t.name || "").slice(0, 60), username: t.email_verified === "true" || t.email_verified === true ? String(t.email || "").slice(0, 80) : "", photo_url: /^https:\/\//.test(t.picture || "") ? t.picture : "", provider: "google" };
+  const verified = t.email_verified === "true" || t.email_verified === true;
+  const user = { admin: verified && !!env.ADMIN_EMAIL && String(t.email || "").toLowerCase() === env.ADMIN_EMAIL.toLowerCase(), id: "g:" + t.sub, first_name: String(t.given_name || t.name || "").slice(0, 60), username: t.email_verified === "true" || t.email_verified === true ? String(t.email || "").slice(0, 80) : "", photo_url: /^https:\/\//.test(t.picture || "") ? t.picture : "", provider: "google" };
   return json(request, { token: await makeSession(user, env.SESSION_SECRET), user, settings: null });
 }
 
 async function apiAuth(request, env) {
   const data = await request.json().catch(() => null);
   const user = await checkTelegram(data, env.BOT_TOKEN);
+  if (user) user.admin = String(user.id) === String(env.ADMIN_CHAT_ID);
   if (!user) return json(request, { error: "bad_login" }, 401);
   const settings = await env.USERS.get("u:" + user.id, "json");
   return json(request, { token: await makeSession(user, env.SESSION_SECRET), user, settings: publicSettings(settings) });
@@ -267,6 +270,37 @@ async function apiMe(request, env) {
   return json(request, { ok: true });
 }
 
+/* ---------- admin overview (owner only) ---------- */
+async function apiAdmin(request, env) {
+  const me = await readSession(request, env.SESSION_SECRET);
+  if (!me) return json(request, { error: "signed_out" }, 401);
+  if (!me.a) return json(request, { error: "not_admin" }, 403);
+  const kv = env.USERS, today = tashkentDate();
+  async function keys(prefix) {
+    const out = []; let cursor;
+    do { const p = await kv.list({ prefix, cursor }); out.push(...p.keys.map((k) => k.name)); cursor = p.list_complete ? undefined : p.cursor; } while (cursor && out.length < 2000);
+    return out;
+  }
+  const [userKeys, applyKeys, diaryKeys] = await Promise.all([keys("u:"), keys("apply:"), keys("d:")]);
+  const farmers = [];
+  for (const k of userKeys.slice(0, 500)) {
+    const u = await kv.get(k, "json"); if (!u) continue;
+    farmers.push({ id: k.slice(2), lang: u.lang, region: u.region, crop: u.crop, lastWatered: u.lastWatered, lastSent: u.lastSent, subscribed: !!u.subscribed });
+  }
+  const pilots = [];
+  for (const k of applyKeys.sort().reverse().slice(0, 200)) {
+    const p = await kv.get(k, "json"); if (p) pilots.push(Object.assign({ ts: Number(k.slice(6)) }, p));
+  }
+  const usage = {
+    detect: parseInt((await kv.get("cap:detect:" + today)) || "0", 10), detectCap: DAILY_DETECT_CAP,
+    chat: parseInt((await kv.get("cap:chat:" + today)) || "0", 10), chatCap: DAILY_CHAT_CAP,
+  };
+  const day = Math.floor(Date.now() / 1000) - 86400;
+  const { results: sensors } = await env.DB.prepare(
+    "SELECT d.id, d.name, d.owner, d.crop, d.region, d.created, (SELECT moisture FROM readings r WHERE r.device_id = d.id ORDER BY ts DESC LIMIT 1) AS moisture, (SELECT ts FROM readings r WHERE r.device_id = d.id ORDER BY ts DESC LIMIT 1) AS last, (SELECT COUNT(*) FROM readings r WHERE r.device_id = d.id AND r.ts > ?) AS day FROM devices d ORDER BY d.created DESC LIMIT 500").bind(day).all();
+  return json(request, { today, farmers, pilots, usage, diaries: diaryKeys.length, sensors });
+}
+
 async function apiApply(request, env, bot) {
   const b = await request.json().catch(() => null);
   if (!b || b.website) return json(request, { ok: true }); // "website" is a hidden trap field bots fill in
@@ -330,6 +364,7 @@ export default {
       if (request.method === "GET" && url.pathname === "/api/login/poll") return await apiLoginPoll(request, env);
       if ((request.method === "GET" || request.method === "PUT") && url.pathname === "/api/me") return await apiMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/sensor") return await apiSensor(request, env);
+      if (request.method === "GET" && url.pathname === "/api/admin") return await apiAdmin(request, env);
       if (url.pathname === "/api/devices") return await apiDevices(request, env, null);
       const dm = url.pathname.match(/^\/api\/devices\/(sh-[a-f0-9]{6})$/);
       if (dm) return await apiDevices(request, env, dm[1]);

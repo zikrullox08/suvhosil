@@ -26,7 +26,7 @@ export async function checkTelegram(data, botToken) {
 }
 
 export async function makeSession(user, secret) {
-  const body = b64u(JSON.stringify({ id: user.id, n: user.first_name, exp: Math.floor(Date.now() / 1000) + 30 * 86400 }));
+  const body = b64u(JSON.stringify({ id: user.id, n: user.first_name, a: user.admin ? 1 : 0, exp: Math.floor(Date.now() / 1000) + 30 * 86400 }));
   return body + "." + hex(await hmac(enc.encode(secret), body));
 }
 

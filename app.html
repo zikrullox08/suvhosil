@@ -378,6 +378,30 @@ input[type=range]{width:100%;accent-color:var(--turq)}
 .ask-ai::before{content:"✦"}
 @media (max-width:600px){ .ai-fab .ai-lbl{display:none} .ai-fab{padding:8px} .ai-panel{height:calc(100dvh - 24px);bottom:calc(12px + env(safe-area-inset-bottom,0px))} }
 
+/* ---------- ADMIN ---------- */
+.ad-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:16px 0 22px}
+.ad-upd{color:var(--muted);font-size:.88rem;margin-top:6px}
+.ad-locked{border:1px dashed var(--line);border-radius:var(--r);padding:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.ad-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:18px}
+.ad-kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:4px}
+.ad-kpi span{font-size:.82rem;color:var(--muted)}
+.ad-kpi b{font:700 1.9rem/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.ad-kpi small{color:var(--muted);font-size:.8rem}
+.ad-kpi .bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin-top:4px}.ad-kpi .bar i{display:block;height:100%;background:var(--turq)}
+.ad-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ad-split .panel+.panel{margin-top:0}
+.ad-row{display:grid;grid-template-columns:120px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:.88rem;padding:4px 0}
+.ad-row .bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}.ad-row .bar i{display:block;height:100%;background:var(--turq)}
+.ad-row b{text-align:right;font-variant-numeric:tabular-nums}
+.ad-h2{font-size:1.35rem;margin:30px 0 10px}
+.ad-table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:.88rem;min-width:640px}
+.ad-table th,.ad-table td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ad-table th{font-size:.78rem;color:var(--muted);font-weight:600}
+.ad-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+.ad-table .empty{color:var(--muted);text-align:center;padding:18px;white-space:normal}
+.ad-yes{color:var(--turq);font-weight:600}.ad-no{color:var(--muted)}
+@media (max-width:800px){ .ad-split{grid-template-columns:1fr} }
+
 /* ---------- MY FIELD ---------- */
 .field{background:var(--surface)}
 .fd-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
@@ -1429,6 +1453,46 @@ footer .logo{color:var(--ink);font-size:1.05rem}
   </section>
 </div>
 
+<!-- ===== ADMIN: owner-only overview, shown at #admin ===== -->
+<div class="app" id="adminApp" hidden>
+  <header class="app-top">
+    <div class="wrap app-top-in">
+      <a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></svg><span>suv<span class="lm-h">hosil</span></span></a>
+      <span class="app-name">Admin</span>
+      <div class="langs" role="group" aria-label="Language / Til / Язык">
+        <button type="button" data-lang="uz" lang="uz">Oʻzbekcha</button>
+        <button type="button" data-lang="uzc" lang="uz-Cyrl">Ўзбекча</button>
+        <button type="button" data-lang="ru" lang="ru">Русский</button>
+        <button type="button" data-lang="en" lang="en">English</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap app-main">
+    <a class="back" href="#home" data-i18n="det.back">← Back to the main page</a>
+    <div class="ad-head">
+      <div><h1 data-i18n="ad.h1">SuvHosil at a glance</h1><p class="ad-upd" id="adUpd"></p></div>
+      <button class="btn btn-solid" type="button" id="adRefresh" data-i18n="ad.refresh">Refresh</button>
+    </div>
+    <div class="ad-locked" id="adLocked" hidden>
+      <p data-i18n="ad.locked">Only the owner can open this page. Sign in with your Telegram or Google account.</p>
+      <button class="btn btn-line" type="button" id="adSignin" data-i18n="k.title">Sign in</button>
+    </div>
+    <div id="adBody" hidden>
+      <div class="ad-kpis" id="adKpis"></div>
+      <div class="ad-split">
+        <div class="panel"><h3 data-i18n="ad.byRegion">Farmers by region</h3><div id="adRegions"></div></div>
+        <div class="panel"><h3 data-i18n="ad.byCrop">By crop and language</h3><div id="adCrops"></div><div id="adLangs" style="margin-top:14px"></div></div>
+      </div>
+      <h2 class="ad-h2" data-i18n="ad.pilotsH">Pilot requests</h2>
+      <div class="scroll"><table class="ad-table" id="adPilots"></table></div>
+      <h2 class="ad-h2" data-i18n="ad.farmersH">Farmers in the bot</h2>
+      <div class="scroll"><table class="ad-table" id="adFarmers"></table></div>
+      <h2 class="ad-h2" data-i18n="ad.sensorsH">Sensors</h2>
+      <div class="scroll"><table class="ad-table" id="adSensors"></table></div>
+    </div>
+  </main>
+</div>
+
 <!-- ===== DISEASE DETECTOR: separate page, shown at #detector ===== -->
 <div class="app" id="detectorApp" hidden>
   <header class="app-top">
@@ -1522,6 +1586,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
       <div class="k-acts">
         <a class="btn btn-solid" href="#diary" id="kToDiary" data-i18n="k.toDiary">My water diary</a>
         <a class="btn btn-line" href="https://t.me/suvhosilbot" target="_blank" rel="noopener" data-i18n="k.openBot">Open the bot</a>
+        <a class="btn btn-line" href="#admin" id="kAdmin" hidden data-i18n="k.admin">Admin panel</a>
         <button class="btn btn-line" id="kLogout" type="button" data-i18n="k.logout">Sign out</button>
       </div>
     </div>
@@ -1569,7 +1634,9 @@ function fixDemoLinks(){ if(PAGE!=="demo") return; document.querySelectorAll('#d
 })();
 /* ================= TRANSLATIONS ================= */
 var RU = {
-"nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды","nav.ct":"Контакты","nav.calc":"Калькулятор","nav.fd":"Моё поле",
+"nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды","nav.ct":"Контакты","nav.calc":"Калькулятор","nav.fd":"Моё поле","k.admin":"Панель администратора",
+"ad.h1":"SuvHosil — общая картина","ad.refresh":"Обновить","ad.locked":"Эту страницу может открыть только владелец. Войдите через свой Telegram или Google.",
+"ad.byRegion":"Фермеры по регионам","ad.byCrop":"По культурам и языкам","ad.pilotsH":"Заявки на пилот","ad.farmersH":"Фермеры в боте","ad.sensorsH":"Датчики",
 "fd.eyebrow":"Моё поле","fd.h2":"Влажность почвы в реальном времени с ваших датчиков",
 "fd.lead":"Поставьте датчик SuvHosil в почву на глубину корней. Каждые 30 минут он сообщает, насколько влажна почва, и утренний план в боте опирается на реальную влажность, а не на оценку.",
 "fd.add":"Добавить датчик","fd.signin":"Войдите, чтобы подключить свои датчики. Поле и его показания хранятся в вашем аккаунте.",
@@ -1683,7 +1750,9 @@ var RU = {
 "foot":"<i>SuvHosil</i> соединяет два узбекских слова: <i>suv</i> — вода и <i>hosil</i> — урожай. Меньше потерь воды, здоровее урожай."
 };
 var UZ = {
-"nav.how":"Qanday ishlaydi","nav.demo":"Namoyish","nav.dy":"Suv kundaligi","nav.ct":"Aloqa","nav.calc":"Kalkulyator","nav.fd":"Mening dalam",
+"nav.how":"Qanday ishlaydi","nav.demo":"Namoyish","nav.dy":"Suv kundaligi","nav.ct":"Aloqa","nav.calc":"Kalkulyator","nav.fd":"Mening dalam","k.admin":"Admin panel",
+"ad.h1":"SuvHosil bir qarashda","ad.refresh":"Yangilash","ad.locked":"Bu sahifani faqat egasi ocha oladi. Telegram yoki Google akkauntingiz orqali kiring.",
+"ad.byRegion":"Viloyatlar boʻyicha fermerlar","ad.byCrop":"Ekin va til boʻyicha","ad.pilotsH":"Pilot arizalari","ad.farmersH":"Botdagi fermerlar","ad.sensorsH":"Sensorlar",
 "fd.eyebrow":"Mening dalam","fd.h2":"Oʻz sensorlaringizdan jonli tuproq namligi",
 "fd.lead":"SuvHosil sensorini tuproqqa ildiz chuqurligida oʻrnating. U har 30 daqiqada tuproq qanchalik nam ekanini yuboradi, botdagi ertalabki reja esa taxmin emas, haqiqiy namlikka tayanadi.",
 "fd.add":"Sensor qoʻshish","fd.signin":"Sensorlaringizni ulash uchun kiring. Dalangiz va uning koʻrsatkichlari akkauntingizda saqlanadi.",
@@ -1923,7 +1992,7 @@ function applyStatic(){
 function setLang(l){
   LANG=l;
   try{ localStorage.setItem("suvhosil-lang", l); }catch(e){}
-  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh(); renderAuth(); clFill(); renderCalc(); fixDemoLinks(); renderField();
+  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh(); renderAuth(); clFill(); renderCalc(); fixDemoLinks(); renderField(); renderAdmin();
 }
 
 /* ---------- chat toggle ---------- */
@@ -2650,7 +2719,7 @@ function renderAuth(){
     lbl.textContent=sess.user.first_name||"…"; av.hidden=false; setAv(av); setAv(dyEl("kAv2"));
     var isG=sess.user.provider==="google"||String(sess.user.id).indexOf("g:")===0;
     dyEl("kName").textContent=(sess.user.first_name||"")+(sess.user.username?" · "+(isG?"":"@")+sess.user.username:"");
-    dyEl("kBotSet").hidden=isG; dyEl("kTgOnly").hidden=!isG;
+    dyEl("kBotSet").hidden=isG; dyEl("kTgOnly").hidden=!isG; dyEl("kAdmin").hidden=!sess.user.admin;
     inV.hidden=false; outV.hidden=true;
     fillSelect("kRegion",D("regions"));
     dyEl("kCrop").innerHTML=Object.keys(CROPS).map(function(k){ return '<option value="'+k+'">'+cropLabel(k)+'</option>'; }).join("");
@@ -2724,9 +2793,9 @@ function onGoogle(resp){
     .catch(function(){ n.className="k-note err"; n.textContent=KT("fail"); });
 }
 function finishLogin(j){
-  sess={token:j.token,user:{id:j.user.id,first_name:j.user.first_name,username:j.user.username,photo_url:j.user.photo_url||"",provider:j.user.provider||"telegram"}};
+  sess={token:j.token,user:{id:j.user.id,first_name:j.user.first_name,username:j.user.username,photo_url:j.user.photo_url||"",provider:j.user.provider||"telegram",admin:!!j.user.admin}};
   try{ localStorage.setItem(SESS_KEY,JSON.stringify(sess)); }catch(e){}
-  kSettings=j.settings; dyEl("kNote").textContent=""; renderAuth(); syncAccount(true); loadField();
+  kSettings=j.settings; dyEl("kNote").textContent=""; renderAuth(); syncAccount(true); loadField(); if(location.hash==="#admin") loadAdmin();
 }
 function openKirish(){ kModal.hidden=false; renderAuth(); if(!(sess&&sess.user)){ loadWidget(); loadGoogle(); } try{ dyEl("kClose").focus(); }catch(e){} }
 function closeKirish(){ kModal.hidden=true; try{ dyEl("kirishBtn").focus(); }catch(e){} }
@@ -2745,7 +2814,7 @@ window.SuvHosilAuth=function(user){
     })
     .catch(function(){ n.className="k-note err"; n.textContent=KT("fail"); });
 };
-function signOut(){ try{ if(window.google&&google.accounts&&google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){} sess=null; kSettings=null; loginCode=null; try{ localStorage.removeItem(SESS_KEY); }catch(e){} dyEl("tgBox").innerHTML=""; fdDevices=[]; fdNewKey=null; renderAuth(); applyStatic(); renderAuth(); renderField(); if(!kModal.hidden){ loadWidget(); gLang=null; loadGoogle(); } }
+function signOut(){ try{ if(window.google&&google.accounts&&google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){} sess=null; kSettings=null; loginCode=null; try{ localStorage.removeItem(SESS_KEY); }catch(e){} dyEl("tgBox").innerHTML=""; fdDevices=[]; fdNewKey=null; adData=null; renderAuth(); applyStatic(); renderAuth(); renderField(); if(!kModal.hidden){ loadWidget(); gLang=null; loadGoogle(); } }
 dyEl("kLogout").addEventListener("click",signOut);
 function saveBotSettings(){
   var body={settings:{region:dyEl("kRegion").selectedIndex,crop:dyEl("kCrop").value,lang:LANG}};
@@ -2819,6 +2888,74 @@ dyEl("menu").addEventListener("click",function(e){ if(e.target.tagName==="A"){ d
     });
   });
 })();
+
+/* ================= ADMIN (owner only) ================= */
+var ADD={
+  farmers:{en:"Farmers in the bot",ru:"Фермеров в боте",uz:"Botdagi fermerlar"}, subs:{en:"get morning plans",ru:"получают утренние планы",uz:"ertalabki reja oladi"},
+  pilots:{en:"Pilot requests",ru:"Заявок на пилот",uz:"Pilot arizalari"}, sensors:{en:"Sensors",ru:"Датчиков",uz:"Sensorlar"}, active:{en:"reported in 24 h",ru:"с данными за 24 ч",uz:"24 soatda maʼlumot bergan"},
+  diaries:{en:"Water diaries",ru:"Дневников воды",uz:"Suv kundaliklari"}, inAcc:{en:"saved in accounts",ru:"сохранено в аккаунтах",uz:"akkauntlarda saqlangan"},
+  photos:{en:"Photo checks today",ru:"Проверок фото сегодня",uz:"Bugungi surat tekshiruvlari"}, ai:{en:"AI answers today",ru:"Ответов ИИ сегодня",uz:"Bugungi AI javoblari"}, of:{en:"of {n}",ru:"из {n}",uz:"{n} tadan"},
+  updated:{en:"Updated {t} · {d}",ru:"Обновлено {t} · {d}",uz:"{t} da yangilandi · {d}"},
+  pCols:{en:["Date","Name","Phone","Role","Region","Crop","Hectares","Language"],ru:["Дата","Имя","Телефон","Роль","Регион","Культура","Гектары","Язык"],uz:["Sana","Ism","Telefon","Rol","Viloyat","Ekin","Gektar","Til"]},
+  fCols:{en:["Telegram ID","Language","Region","Crop","Last watered","Last plan","Morning plans"],ru:["Telegram ID","Язык","Регион","Культура","Последний полив","Последний план","Утренние планы"],uz:["Telegram ID","Til","Viloyat","Ekin","Oxirgi sugʻorish","Oxirgi reja","Ertalabki reja"]},
+  sCols:{en:["ID","Name","Owner","Crop","Moisture","Last reading","Readings 24 h"],ru:["ID","Название","Владелец","Культура","Влажность","Последнее показание","Показаний за 24 ч"],uz:["ID","Nomi","Egasi","Ekin","Namlik","Oxirgi koʻrsatkich","24 soatdagi koʻrsatkichlar"]},
+  on:{en:"on",ru:"вкл",uz:"yoqilgan"}, off:{en:"off",ru:"выкл",uz:"oʻchirilgan"}, none:{en:"Nothing yet.",ru:"Пока ничего.",uz:"Hozircha hech narsa yoʻq."},
+  notSet:{en:"not set",ru:"не выбран",uz:"tanlanmagan"}, fail:{en:"Couldn't load the data. Try Refresh.",ru:"Не удалось загрузить данные. Нажмите «Обновить».",uz:"Maʼlumotni yuklab boʻlmadi. «Yangilash»ni bosing."}
+};
+function AT(k){ var e=ADD[k], v=e[base()]||e.en; return LANG==="uzc"?toCyr(v):v; }
+var adData=null, adLoading=false, LANGNAMES={uz:"Oʻzbekcha",uzc:"Ўзбекча",ru:"Русский",en:"English"};
+function adEl(tag,text,cls){ var e=document.createElement(tag); if(text!=null) e.textContent=String(text); if(cls) e.className=cls; return e; }
+function adTable(id,cols,rows,numCols){
+  var t=dyEl(id); t.innerHTML="";
+  var hr=document.createElement("tr"); cols.forEach(function(c){ hr.appendChild(adEl("th",c)); }); var th=document.createElement("thead"); th.appendChild(hr); t.appendChild(th);
+  var tb=document.createElement("tbody");
+  if(!rows.length){ var r=document.createElement("tr"), td=adEl("td",AT("none"),"empty"); td.colSpan=cols.length; r.appendChild(td); tb.appendChild(r); }
+  rows.forEach(function(row){ var tr=document.createElement("tr"); row.forEach(function(v,i){ var td=adEl("td",v==null||v===""?"—":v,(numCols||[]).indexOf(i)>-1?"num":""); if(v&&v.cls){ td.textContent=v.text; td.className=v.cls; } tr.appendChild(td); }); tb.appendChild(tr); });
+  t.appendChild(tb);
+}
+function adBars(id,counts){
+  var box=dyEl(id); box.innerHTML=""; var max=Math.max(1,Math.max.apply(null,counts.map(function(c){ return c[1]; }).concat([0])));
+  counts.filter(function(c){ return c[1]>0; }).sort(function(a,b){ return b[1]-a[1]; }).forEach(function(c){
+    var row=adEl("div",null,"ad-row"); row.appendChild(adEl("span",c[0])); var bar=adEl("div",null,"bar"), i=document.createElement("i"); i.style.width=(c[1]/max*100)+"%"; bar.appendChild(i); row.appendChild(bar); row.appendChild(adEl("b",c[1])); box.appendChild(row);
+  });
+  if(!box.firstChild) box.appendChild(adEl("p",AT("none"),"note"));
+}
+function renderAdmin(){
+  var isAdmin=!!(sess&&sess.user&&sess.user.admin);
+  dyEl("adLocked").hidden=isAdmin; dyEl("adBody").hidden=!isAdmin||!adData; dyEl("adRefresh").hidden=!isAdmin;
+  if(!isAdmin||!adData) return;
+  var d=adData, f=d.farmers, now=Date.now()/1000;
+  var subs=f.filter(function(x){ return x.subscribed&&x.lang&&x.region!=null&&x.crop; }).length;
+  var active=d.sensors.filter(function(x){ return x.last&&now-x.last<86400; }).length;
+  var k=dyEl("adKpis"); k.innerHTML="";
+  [[AT("farmers"),f.length,subs+" "+AT("subs")],[AT("pilots"),d.pilots.length,""],[AT("sensors"),d.sensors.length,active+" "+AT("active")],[AT("diaries"),d.diaries,AT("inAcc")],
+   [AT("photos"),d.usage.detect,AT("of").replace("{n}",d.usage.detectCap),d.usage.detect/d.usage.detectCap],[AT("ai"),d.usage.chat,AT("of").replace("{n}",d.usage.chatCap),d.usage.chat/d.usage.chatCap]].forEach(function(x){
+    var c=adEl("div",null,"ad-kpi"); c.appendChild(adEl("span",x[0])); c.appendChild(adEl("b",fmt(x[1]))); if(x[2]) c.appendChild(adEl("small",x[2]));
+    if(x[3]!=null){ var bar=adEl("div",null,"bar"), i=document.createElement("i"); i.style.width=Math.min(100,x[3]*100)+"%"; bar.appendChild(i); c.appendChild(bar); }
+    k.appendChild(c);
+  });
+  var regions=D("regions"), rc=regions.map(function(r,i){ return [r,f.filter(function(x){ return x.region===i; }).length]; });
+  adBars("adRegions",rc);
+  adBars("adCrops",Object.keys(CROPS).map(function(c){ return [cropLabel(c),f.filter(function(x){ return x.crop===c; }).length]; }));
+  adBars("adLangs",Object.keys(LANGNAMES).map(function(l){ return [LANGNAMES[l],f.filter(function(x){ return x.lang===l; }).length]; }));
+  var dt=function(ts){ var x=new Date(ts); return x.toLocaleDateString("ru-RU")+" "+String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0"); };
+  adTable("adPilots",AT("pCols"),d.pilots.map(function(p){ return [dt(p.ts),p.name,p.phone,p.role,p.region,p.crop,p.ha,p.lang]; }),[6]);
+  adTable("adFarmers",AT("fCols"),f.map(function(x){ return [x.id,x.lang?LANGNAMES[x.lang]:AT("notSet"),x.region!=null?regions[x.region]:AT("notSet"),x.crop?cropLabel(x.crop):AT("notSet"),x.lastWatered,x.lastSent,{text:x.subscribed?AT("on"):AT("off"),cls:x.subscribed?"ad-yes":"ad-no"}]; }));
+  adTable("adSensors",AT("sCols"),d.sensors.map(function(x){ return [x.id,x.name,x.owner,cropLabel(x.crop),x.moisture!=null?fmt(x.moisture,1)+"%":"",x.last?fdAgo(x.last):"",x.day]; }),[4,6]);
+}
+function loadAdmin(){
+  renderAdmin();
+  if(!(sess&&sess.user&&sess.user.admin)||adLoading) return;
+  adLoading=true; dyEl("adUpd").textContent="…";
+  fetch(API+"/api/admin",{headers:authHeaders()})
+    .then(function(r){ if(r.status===401){ signOut(); throw 0; } if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){ adData=j; var t=new Date(); dyEl("adUpd").textContent=AT("updated").replace("{t}",String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")).replace("{d}",j.today); renderAdmin(); })
+    .catch(function(){ dyEl("adUpd").textContent=AT("fail"); })
+    .then(function(){ adLoading=false; });
+}
+dyEl("adRefresh").addEventListener("click",loadAdmin);
+dyEl("adSignin").addEventListener("click",openKirish);
+dyEl("kAdmin").addEventListener("click",function(){ closeKirish(); });
 
 /* ================= MY FIELD (sensors) ================= */
 var FDD={
@@ -3005,19 +3142,20 @@ if(PAGE==="site") loadField();
 introStart();
 
 /* ================= ROUTER: #detector opens the detector as its own page ================= */
-var homeEl=document.getElementById("home"), appEl=document.getElementById("detectorApp"), demoEl=document.getElementById("demoApp");
+var homeEl=document.getElementById("home"), appEl=document.getElementById("detectorApp"), demoEl=document.getElementById("demoApp"), adminEl=document.getElementById("adminApp");
 function route(){
   var h=location.hash.replace("#","");
   if(PAGE==="demo"){
     // old links like suvhosil/#weather or #detector belong to the website now
     if(h && h!=="demo" && h!=="home" && h!=="top" && h!=="simulator" && INFO.indexOf(h)<0 && SHARED.indexOf(h)<0){ location.replace("app.html#"+h); return; }
-    homeEl.hidden=true; appEl.hidden=true; demoEl.hidden=false;
+    homeEl.hidden=true; appEl.hidden=true; adminEl.hidden=true; demoEl.hidden=false;
     if(h==="simulator"||INFO.indexOf(h)>-1||SHARED.indexOf(h)>-1){ var target=document.getElementById(h); if(target) requestAnimationFrame(function(){ target.scrollIntoView(); }); }
     return;
   }
   if(h==="demo"){ location.replace("./"); return; }
-  var app = h==="detector";
-  homeEl.hidden = app; appEl.hidden = !app; demoEl.hidden = true;
+  var app = h==="detector", adm = h==="admin";
+  homeEl.hidden = app||adm; appEl.hidden = !app; demoEl.hidden = true; adminEl.hidden = !adm;
+  if(adm){ window.scrollTo(0,0); loadAdmin(); return; }
   if(app){ window.scrollTo(0,0); requestAnimationFrame(function(){ window.scrollTo(0,0); }); return; }
   placeNow();
   if(h && h!=="home"){ var t=document.getElementById(h); if(t) t.scrollIntoView(); }
