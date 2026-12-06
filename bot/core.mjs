@@ -231,9 +231,10 @@ export function planText(u, d, sensor) {
 // onPhoto (optional): async ({ chat, user, photo, api, send }) => …  handles leaf photos.
 // onLogin (optional): async ({ chat, from, code, user, send }) => …  website sign-in via /start login_<code>.
 // getSensor (optional): async (chat) => { vwc, ageMin, name } | null  — the farmer's latest field reading.
+// getAlerts (optional): async (user) => [{ id, text }]  — disease warnings for the farmer's region + crop.
 // ask (optional): async ({ text, user }) => { reply, action }  — AI agronomist; action: watered | plan | settings | null.
 // onVoice (optional): async ({ file_id, user, api }) => text  — speech to text for voice messages.
-export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVoice }) {
+export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVoice, getAlerts }) {
   async function api(method, params) {
     const r = await fetch("https://api.telegram.org/bot" + token + "/" + method, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params || {}),
@@ -265,6 +266,12 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
       if (!d) { d = await forecast(REGIONS[u.region].c); if (cache) cache[key] = d; }
       const sensor = getSensor ? await getSensor(chat).catch(() => null) : null;
       await send(chat, planText(u, d, sensor), planKb(u.lang));
+      if (getAlerts) {
+        const seen = u.seenAlerts || [];
+        const fresh = (await getAlerts(u).catch(() => [])).filter((a) => !seen.includes(a.id));
+        for (const a of fresh) await send(chat, a.text).catch(() => {});
+        if (fresh.length) { u.seenAlerts = [...seen, ...fresh.map((a) => a.id)].slice(-20); await store.put(chat, u); }
+      }
       return true;
     } catch (e) {
       console.error("plan failed for", chat, e.message);

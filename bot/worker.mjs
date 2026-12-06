@@ -9,6 +9,7 @@
 //  • /api/devices   the signed-in farmer's sensors (GET list, POST add, PUT/DELETE /api/devices/<id>)
 //  • /api/sensor    readings sent by a sensor with its own key (POST {id, key, raw, temp, battery, rssi})
 //  • /api/admin     owner-only overview: farmers, pilot requests, sensors, usage (GET)
+//  • /api/outbreaks  disease watch map: outbreaks reported by several farmers (GET, public)
 //  • /api/admin/voice  owner-only test of voice → text → answer (POST {audio: base64, lang})
 //  • bot: typed questions and voice messages are answered by the AI agronomist
 //  • /api/apply     pilot applications from the website, forwarded to the owner's Telegram
@@ -20,6 +21,7 @@ import { createBot, planText, forecast, tashkentDate, REGIONS, CROPS } from "./c
 import { detectPrompt, parseDetect, detectionText, dt } from "./detect.mjs";
 import { chat, botAsk } from "./chat.mjs";
 import { transcribe } from "./voice.mjs";
+import { recordCase, reporterId, cropGroup, alertsFor, alertText, activeOutbreaks, recentCases, PROBLEMS, MIN_FARMERS, WINDOW_DAYS } from "./outbreaks.mjs";
 import { checkTelegram, makeSession, readSession } from "./auth.mjs";
 import { listDevices, createDevice, updateDevice, deleteDevice, acceptReading, latestForOwner } from "./sensors.mjs";
 
@@ -97,12 +99,14 @@ async function runDetect(env, dataUrl, lang, crop) {
     const tr = await env.AI.run(TRANSLATOR, {
       messages: [{ role: "user", content:
         "Translate every string value in this JSON into " + target + " for a farmer: natural, simple, correct agricultural words. " +
-        "Keep the keys and the values of status, confidence and see_agronomist exactly as they are. Reply with only the JSON." +
+        "Keep the keys and the values of status, confidence, problem and see_agronomist exactly as they are. Reply with only the JSON." +
         "\n\n" + JSON.stringify(en) }],
       max_tokens: 900,
       temperature: 0.1,
     });
-    return parseDetect(tr && (tr.response !== undefined ? tr.response : (tr.choices ? tr.choices[0].message.content : tr)), lang);
+    const out = parseDetect(tr && (tr.response !== undefined ? tr.response : (tr.choices ? tr.choices[0].message.content : tr)), lang);
+    out.problem = en.problem; out.status = en.status; out.confidence = en.confidence; // the English reading decides these
+    return out;
   } catch (e) {
     console.error("translate:", e.message);
     return en; // an English answer is better than none
@@ -127,7 +131,18 @@ async function apiDetect(request, env) {
   const lang = LANGS.includes(body.lang) ? body.lang : "en";
   const crop = typeof body.crop === "string" ? body.crop.slice(0, 30).replace(/[^a-z ]/gi, "") : "";
   if (!(await underCap(env, "cap:detect", DAILY_DETECT_CAP))) return json(request, { error: "limit" }, 429);
-  try { return json(request, { result: await runDetect(env, image, lang, crop) }); }
+  const region = Number.isInteger(body.region) && body.region >= 0 && body.region < REGIONS.length ? body.region : null;
+  try {
+    const result = await runDetect(env, image, lang, crop);
+    if (region !== null && cropGroup(crop)) {
+      try {
+        const who = await reporterId(env.SESSION_SECRET, "ip:" + (request.headers.get("CF-Connecting-IP") || "?"));
+        const alert = await recordCase(env, { region, crop: cropGroup(crop), result, source: "site", reporter: who });
+        if (alert) await warnFarmers(env, botFor(env).api, alert);
+      } catch (e) { console.error("case (site):", e.message); }
+    }
+    return json(request, { result });
+  }
   catch (e) { console.error("detect:", e.message); return json(request, { error: "failed" }, 502); }
 }
 
@@ -303,7 +318,8 @@ async function apiAdmin(request, env) {
   const day = Math.floor(Date.now() / 1000) - 86400;
   const { results: sensors } = await env.DB.prepare(
     "SELECT d.id, d.name, d.owner, d.crop, d.region, d.created, (SELECT moisture FROM readings r WHERE r.device_id = d.id ORDER BY ts DESC LIMIT 1) AS moisture, (SELECT ts FROM readings r WHERE r.device_id = d.id ORDER BY ts DESC LIMIT 1) AS last, (SELECT COUNT(*) FROM readings r WHERE r.device_id = d.id AND r.ts > ?) AS day FROM devices d ORDER BY d.created DESC LIMIT 500").bind(day).all();
-  return json(request, { today, farmers, pilots, usage, diaries: diaryKeys.length, sensors });
+  const disease = await recentCases(env, 30);
+  return json(request, { today, farmers, pilots, usage, diaries: diaryKeys.length, sensors, disease });
 }
 
 async function apiApply(request, env, bot) {
@@ -336,12 +352,62 @@ function makeOnPhoto(env) {
       const bytes = new Uint8Array(await r.arrayBuffer());
       const crop = user.crop && CROPS[user.crop] ? CROPS[user.crop].en.toLowerCase() : "";
       const result = await runDetect(env, "data:image/jpeg;base64," + toBase64(bytes), lang, crop);
-      return send(chat, detectionText(lang, result));
+      await send(chat, detectionText(lang, result));
+      if (Number.isInteger(user.region) && CROPS[user.crop]) {
+        try {
+          const alert = await recordCase(env, { region: user.region, crop: user.crop, result, source: "bot", reporter: await reporterId(env.SESSION_SECRET, "tg:" + chat) });
+          if (alert) await warnFarmers(env, api, alert);
+        } catch (e) { console.error("case (bot):", e.message); }
+      }
+      return;
     } catch (e) {
       console.error("bot detect:", e.message);
       return send(chat, dt(lang, "fail"));
     }
   };
+}
+
+/* ---------- disease watch ---------- */
+// Warns bot farmers in the outbreak's region who grow that crop (up to 40 right away;
+// anyone missed gets it with their next morning plan).
+async function warnFarmers(env, api, alert) {
+  const store = kvStore(env.USERS);
+  let sent = 0;
+  for (const [chat, u] of await store.all()) {
+    if (sent >= 40) break;
+    if (!u.subscribed || !u.lang || u.region !== alert.region || u.crop !== alert.crop) continue;
+    if ((u.seenAlerts || []).includes(alert.id)) continue;
+    try { await api("sendMessage", { chat_id: chat, text: alertText(u.lang, alert), disable_web_page_preview: true }); }
+    catch (e) { console.error("warn", chat, e.message); continue; }
+    sent++;
+    u.seenAlerts = [...(u.seenAlerts || []).slice(-19), alert.id];
+    await store.put(chat, u);
+  }
+  await env.DB.prepare("UPDATE alerts SET sent = ? WHERE id = ?").bind(sent, alert.id).run();
+  return sent;
+}
+
+// owner-only: record a test case (to check the outbreak → warning chain without photos)
+async function apiAdminCase(request, env) {
+  const me = await readSession(request, env.SESSION_SECRET);
+  if (!me) return json(request, { error: "signed_out" }, 401);
+  if (!me.a) return json(request, { error: "not_admin" }, 403);
+  const b = await request.json().catch(() => ({}));
+  if (b.cleanup) {
+    await env.DB.prepare("DELETE FROM cases WHERE source = 'test'").run();
+    await env.DB.prepare("DELETE FROM alerts WHERE region = ? AND crop = ? AND problem = ?").bind(b.region, b.crop, b.problem).run();
+    return json(request, { cleaned: true });
+  }
+  const alert = await recordCase(env, { region: b.region, crop: b.crop, result: { status: "disease", confidence: "high", problem: b.problem }, source: "test", reporter: "test-" + String(b.reporter || "1").slice(0, 20) });
+  const sent = alert ? await warnFarmers(env, botFor(env).api, alert) : 0;
+  return json(request, { alert, sent });
+}
+
+async function apiOutbreaks(request, env) {
+  const outbreaks = await activeOutbreaks(env, 14);
+  const res = json(request, { outbreaks, problems: PROBLEMS, minFarmers: MIN_FARMERS, windowDays: WINDOW_DAYS, updated: Math.floor(Date.now() / 1000) });
+  res.headers.set("Cache-Control", "public, max-age=300");
+  return res;
 }
 
 // bot: AI agronomist for typed and spoken questions (shares the daily answer limit with the website)
@@ -379,7 +445,7 @@ async function apiAdminVoice(request, env) {
   return json(request, { heard, answer });
 }
 
-const botFor = (env) => createBot({ ask: makeAsk(env), onVoice: makeOnVoice(env), token: env.BOT_TOKEN, store: kvStore(env.USERS), onPhoto: makeOnPhoto(env), onLogin: makeOnLogin(env), getSensor: (chat) => latestForOwner(env, chat) });
+const botFor = (env) => createBot({ getAlerts: async (u) => (await alertsFor(env, u.region, u.crop)).map((a) => ({ id: a.id, text: alertText(u.lang, a) })), ask: makeAsk(env), onVoice: makeOnVoice(env), token: env.BOT_TOKEN, store: kvStore(env.USERS), onPhoto: makeOnPhoto(env), onLogin: makeOnLogin(env), getSensor: (chat) => latestForOwner(env, chat) });
 
 export default {
   async fetch(request, env) {
@@ -397,6 +463,7 @@ export default {
 
     try {
       if (request.method === "GET" && url.pathname === "/api/plan") return await apiPlan(request);
+      if (request.method === "GET" && url.pathname === "/api/outbreaks") return await apiOutbreaks(request, env);
       if (request.method === "POST" && url.pathname === "/api/detect") return await apiDetect(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth") return await apiAuth(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/google") return await apiGoogle(request, env);
@@ -405,6 +472,7 @@ export default {
       if ((request.method === "GET" || request.method === "PUT") && url.pathname === "/api/me") return await apiMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/sensor") return await apiSensor(request, env);
       if (request.method === "GET" && url.pathname === "/api/admin") return await apiAdmin(request, env);
+      if (request.method === "POST" && url.pathname === "/api/admin/case") return await apiAdminCase(request, env);
       if (request.method === "POST" && url.pathname === "/api/admin/voice") return await apiAdminVoice(request, env);
       if (url.pathname === "/api/devices") return await apiDevices(request, env, null);
       const dm = url.pathname.match(/^\/api\/devices\/(sh-[a-f0-9]{6})$/);

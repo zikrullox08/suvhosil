@@ -249,6 +249,16 @@ input[type=range]{width:100%;accent-color:var(--turq)}
 @keyframes scan{to{top:calc(100% - 3px)}}
 .scan-row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
 .scan-row .field{flex:1 1 200px}
+.watch{margin-top:34px;display:grid;gap:10px}
+.watch h2{margin:0;font-size:1.25rem}
+.watch-lead,.watch-how{margin:0;color:var(--muted);font-size:.92rem;line-height:1.5}
+.watch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:4px}
+.wt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);display:flex;flex-direction:column;gap:5px;font-size:.88rem;line-height:1.35}
+.wt b{font-size:.95rem}
+.wt-calm{color:var(--muted)}
+.wt.hot{border-color:var(--amber);background:var(--amber-soft)}
+.wt-item small{color:var(--muted)}
+.watch-upd{margin:0;color:var(--muted);font-size:.8rem}
 .doc-msg{font-size:.88rem;color:var(--muted)}
 .doc-msg.err{color:var(--amber)}
 .diag{border-top:1px solid var(--line);padding-top:18px;display:grid;gap:16px}
@@ -1486,6 +1496,10 @@ footer .logo{color:var(--ink);font-size:1.05rem}
       <div class="scroll"><table class="ad-table" id="adFarmers"></table></div>
       <h2 class="ad-h2" data-i18n="ad.sensorsH">Sensors</h2>
       <div class="scroll"><table class="ad-table" id="adSensors"></table></div>
+      <h2 class="ad-h2" data-i18n="ad.diseaseH">Disease reports, last 30 days</h2>
+      <div class="scroll"><table class="ad-table" id="adDisease"></table></div>
+      <h2 class="ad-h2" data-i18n="ad.alertsH">Warnings sent</h2>
+      <div class="scroll"><table class="ad-table" id="adAlerts"></table></div>
     </div>
   </main>
 </div>
@@ -1540,6 +1554,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
         <input type="file" id="photo" accept="image/jpeg,image/png,image/webp">
       </label>
       <div class="scan-row">
+        <div class="field"><label for="dregion" data-i18n="det.region">Region (helps warn neighbours)</label><select id="dregion"></select></div>
         <div class="field"><label for="dcrop" data-i18n="det.crop">Crop</label><select id="dcrop"></select></div>
         <button class="btn btn-solid" type="button" id="checkBtn" data-i18n="det.btn">Check my crop</button>
       </div>
@@ -1548,6 +1563,13 @@ footer .logo{color:var(--ink);font-size:1.05rem}
       <button class="ask-ai" type="button" data-ask="det" style="justify-self:start" data-i18n="det.askAi">Ask AI a follow-up question</button>
       </div>
     </div>
+    <section class="watch" id="watch" aria-labelledby="watchH">
+      <h2 id="watchH" data-i18n="dw.title">Disease watch</h2>
+      <p class="watch-lead" data-i18n="dw.lead">Problems found on photos from several farmers in the same region in the last 14 days. Choose your region before a photo check: it helps warn your neighbours.</p>
+      <div class="watch-grid" id="watchGrid"></div>
+      <p class="watch-how" data-i18n="dw.how">A region is marked only when at least 3 different farmers find the same problem. Farmers there who use @suvhosilbot get a warning. It is a warning, not a diagnosis. No names or photos are shared.</p>
+      <p class="watch-upd" id="watchUpd"></p>
+    </section>
   </main>
 </div>
 
@@ -1631,7 +1653,7 @@ function fixDemoLinks(){ if(PAGE!=="demo") return; document.querySelectorAll('#d
 })();
 /* ================= TRANSLATIONS ================= */
 var RU = {
-"nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды","nav.ct":"Контакты","nav.calc":"Калькулятор","nav.fd":"Моё поле","k.admin":"Панель администратора","nav.app":"Установить приложение","app.ios":"На iPhone: нажмите «Поделиться» ⬆, затем «На экран Домой».",
+"nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды","nav.ct":"Контакты","nav.calc":"Калькулятор","nav.fd":"Моё поле","k.admin":"Панель администратора","nav.app":"Установить приложение","det.region":"Регион (поможет предупредить соседей)","dw.title":"Карта болезней","dw.lead":"Проблемы, найденные на фото у нескольких фермеров одного региона за последние 14 дней. Перед проверкой фото выберите свой регион — это поможет предупредить соседей.","dw.how":"Регион отмечается, только когда минимум 3 разных фермера нашли одну и ту же проблему. Фермеры этого региона в @suvhosilbot получают предупреждение. Это предупреждение, а не диагноз. Имена и фото не передаются.","ad.diseaseH":"Сообщения о болезнях за 30 дней","ad.alertsH":"Отправленные предупреждения","app.ios":"На iPhone: нажмите «Поделиться» ⬆, затем «На экран Домой».",
 "ad.h1":"SuvHosil — общая картина","ad.refresh":"Обновить","ad.locked":"Эту страницу может открыть только владелец. Войдите через свой Telegram или Google.",
 "ad.byRegion":"Фермеры по регионам","ad.byCrop":"По культурам и языкам","ad.pilotsH":"Заявки на пилот","ad.farmersH":"Фермеры в боте","ad.sensorsH":"Датчики",
 "fd.eyebrow":"Моё поле","fd.h2":"Влажность почвы в реальном времени с ваших датчиков",
@@ -1747,7 +1769,7 @@ var RU = {
 "foot":"<i>SuvHosil</i> соединяет два узбекских слова: <i>suv</i> — вода и <i>hosil</i> — урожай. Меньше потерь воды, здоровее урожай."
 };
 var UZ = {
-"nav.how":"Qanday ishlaydi","nav.demo":"Namoyish","nav.dy":"Suv kundaligi","nav.ct":"Aloqa","nav.calc":"Kalkulyator","nav.fd":"Mening dalam","k.admin":"Admin panel","nav.app":"Ilovani oʻrnatish","app.ios":"iPhone telefonida: «Ulashish» ⬆ tugmasini, soʻng «Bosh ekranga qoʻshish»ni bosing.",
+"nav.how":"Qanday ishlaydi","nav.demo":"Namoyish","nav.dy":"Suv kundaligi","nav.ct":"Aloqa","nav.calc":"Kalkulyator","nav.fd":"Mening dalam","k.admin":"Admin panel","nav.app":"Ilovani oʻrnatish","det.region":"Viloyat (qoʻshnilarni ogohlantirishga yordam beradi)","dw.title":"Kasalliklar xaritasi","dw.lead":"Soʻnggi 14 kunda bitta viloyatdagi bir nechta fermer suratida topilgan muammolar. Suratni tekshirishdan oldin viloyatingizni tanlang — bu qoʻshnilaringizni ogohlantirishga yordam beradi.","dw.how":"Viloyat faqat kamida 3 ta turli fermer bir xil muammoni topganda belgilanadi. Oʻsha viloyatdagi @suvhosilbot fermerlari ogohlantirish oladi. Bu ogohlantirish, tashxis emas. Ism va suratlar hech kimga berilmaydi.","ad.diseaseH":"30 kunlik kasallik xabarlari","ad.alertsH":"Yuborilgan ogohlantirishlar","app.ios":"iPhone telefonida: «Ulashish» ⬆ tugmasini, soʻng «Bosh ekranga qoʻshish»ni bosing.",
 "ad.h1":"SuvHosil bir qarashda","ad.refresh":"Yangilash","ad.locked":"Bu sahifani faqat egasi ocha oladi. Telegram yoki Google akkauntingiz orqali kiring.",
 "ad.byRegion":"Viloyatlar boʻyicha fermerlar","ad.byCrop":"Ekin va til boʻyicha","ad.pilotsH":"Pilot arizalari","ad.farmersH":"Botdagi fermerlar","ad.sensorsH":"Sensorlar",
 "fd.eyebrow":"Mening dalam","fd.h2":"Oʻz sensorlaringizdan jonli tuproq namligi",
@@ -1989,7 +2011,7 @@ function applyStatic(){
 function setLang(l){
   LANG=l;
   try{ localStorage.setItem("suvhosil-lang", l); }catch(e){}
-  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh(); renderAuth(); clFill(); renderCalc(); fixDemoLinks(); renderField(); renderAdmin();
+  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); if((typeof WTX==="object"&&WTX)) renderWatch(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh(); renderAuth(); clFill(); renderCalc(); fixDemoLinks(); renderField(); renderAdmin();
 }
 
 /* ---------- chat toggle ---------- */
@@ -2161,7 +2183,7 @@ function fillSelect(id,list){
   sel.innerHTML=""; list.forEach(function(t,i){ var o=document.createElement("option"); o.value=i; o.textContent=t; sel.appendChild(o); });
   sel.selectedIndex=idx;
 }
-function fillSelects(){ fillSelect("region",D("regions")); fillSelect("crop",D("mainCrops")); fillSelect("dcrop",D("dCrops")); }
+function fillSelects(){ fillSelect("region",D("regions")); fillSelect("crop",D("mainCrops")); fillSelect("dcrop",D("dCrops")); if((typeof WTX==="object"&&WTX)) fillSelect("dregion",[WT("noRegion")].concat(D("regions"))); }
 var form=document.getElementById("pilotForm"), formDone=false;
 function requestText(){
   var role=D("roles")[+form.querySelector("input[name=role]:checked").value];
@@ -2276,7 +2298,7 @@ checkBtn.addEventListener("click",async function(){
     if(sampleReady){ r = await sampleFn.json(prompt,{images:[photo]}); }
     else {
       var data = await shrinkImage(photo, 1024);
-      var resp = await fetch(API+"/api/detect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:data,crop:cropHint,lang:LANG})});
+      var resp = await fetch(API+"/api/detect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:data,crop:cropHint,lang:LANG,region:document.getElementById("dregion").selectedIndex>0?document.getElementById("dregion").selectedIndex-1:null})});
       var j = await resp.json().catch(function(){ return {}; });
       if(resp.status===429) throw {code:"rate_limited"};
       if(resp.status===400||resp.status===413) throw {code:"image_rejected"};
@@ -2938,6 +2960,10 @@ function renderAdmin(){
   var dt=function(ts){ var x=new Date(ts); return x.toLocaleDateString("ru-RU")+" "+String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0"); };
   adTable("adPilots",AT("pCols"),d.pilots.map(function(p){ return [dt(p.ts),p.name,p.phone,p.role,p.region,p.crop,p.ha,p.lang]; }),[6]);
   adTable("adFarmers",AT("fCols"),f.map(function(x){ return [x.id,x.lang?LANGNAMES[x.lang]:AT("notSet"),x.region!=null?regions[x.region]:AT("notSet"),x.crop?cropLabel(x.crop):AT("notSet"),x.lastWatered,x.lastSent,{text:x.subscribed?AT("on"):AT("off"),cls:x.subscribed?"ad-yes":"ad-no"}]; }));
+  if(d.disease && (typeof WTX==="object"&&WTX)){
+    adTable("adDisease",WT("dCols"),d.disease.cases.map(function(x){ return [regions[x.region],cropName(x.crop),pName(x.problem),x.cases,x.farmers,dt(x.last*1000)]; }),[3,4]);
+    adTable("adAlerts",WT("aCols"),d.disease.alerts.map(function(x){ return [dt(x.ts*1000),regions[x.region],cropName(x.crop),pName(x.problem),x.farmers,x.sent]; }),[4,5]);
+  }
   adTable("adSensors",AT("sCols"),d.sensors.map(function(x){ return [x.id,x.name,x.owner,cropLabel(x.crop),x.moisture!=null?fmt(x.moisture,1)+"%":"",x.last?fdAgo(x.last):"",x.day]; }),[4,6]);
 }
 function loadAdmin(){
@@ -3152,13 +3178,62 @@ function route(){
   if(h==="demo"){ location.replace("./"); return; }
   var app = h==="detector", adm = h==="admin";
   homeEl.hidden = app||adm; appEl.hidden = !app; demoEl.hidden = true; adminEl.hidden = !adm;
-  if(adm){ window.scrollTo(0,0); loadAdmin(); return; }
+  if(adm){ window.scrollTo(0,0); loadAdmin(); loadWatch(); return; }
+  if(app) loadWatch();
   if(app){ window.scrollTo(0,0); requestAnimationFrame(function(){ window.scrollTo(0,0); }); return; }
   placeNow();
   if(h && h!=="home"){ var t=document.getElementById(h); if(t) t.scrollIntoView(); }
   if(h==="diary"&&!diaryVisible){ diaryVisible=true; renderDiary(); }
   else if(h==="home") window.scrollTo(0,0);
 }
+/* Disease watch: outbreaks reported by several farmers, shown as a region map on the detector page */
+var WTX={
+  noRegion:{en:"— not chosen —",ru:"— не выбран —",uz:"— tanlanmagan —"},
+  calm:{en:"No outbreaks reported",ru:"Вспышек не отмечено",uz:"Tarqalish qayd etilmagan"},
+  farmers:{en:"{n} farmers",ru:"фермеров: {n}",uz:"{n} ta fermer"},
+  updated:{en:"Updated {t}",ru:"Обновлено в {t}",uz:"{t} da yangilandi"},
+  fail:{en:"Couldn't load the map. Check the internet and reopen this page.",ru:"Не удалось загрузить карту. Проверьте интернет и откройте страницу снова.",uz:"Xaritani yuklab boʻlmadi. Internetni tekshirib, sahifani qayta oching."},
+  dCols:{en:["Region","Crop","Problem","Reports","Farmers","Last"],ru:["Регион","Культура","Проблема","Сообщений","Фермеров","Последнее"],uz:["Viloyat","Ekin","Muammo","Xabarlar","Fermerlar","Oxirgisi"]},
+  aCols:{en:["Date","Region","Crop","Problem","Farmers","Warned right away"],ru:["Дата","Регион","Культура","Проблема","Фермеров","Предупреждено сразу"],uz:["Sana","Viloyat","Ekin","Muammo","Fermerlar","Darhol ogohlantirildi"]}
+};
+function cropName(k){ var c=CROPS[k]; if(!c) return k; return isUz() ? UZT(cap(c.uz)) : cap(c[LANG]||c.en); }
+function WT(k,vars){ var e=WTX[k], b=(LANG==="uzc"?"uz":LANG), v=e[b]||e.en; if(vars&&!Array.isArray(v)) Object.keys(vars).forEach(function(n){ v=v.replace("{"+n+"}",vars[n]); }); return LANG==="uzc"?(Array.isArray(v)?v.map(toCyr):toCyr(v)):v; }
+var watchData=null, watchBusy=false, watchErr=false;
+function pName(key){ var p=watchData&&watchData.problems&&watchData.problems[key]; if(!p) return String(key||"").replace(/_/g," "); var v=p[LANG==="uzc"?"uz":LANG]||p.en; return LANG==="uzc"?toCyr(v):v; }
+function renderWatch(){
+  var g=document.getElementById("watchGrid"); if(!g) return;
+  g.innerHTML="";
+  var regs=D("regions"), list=(watchData&&watchData.outbreaks)||[];
+  var order=regs.map(function(_,i){ return i; }).sort(function(a,b){ return (list.some(function(o){return o.region===b;})?1:0)-(list.some(function(o){return o.region===a;})?1:0) || a-b; });
+  order.forEach(function(i){
+    var items=list.filter(function(o){ return o.region===i; });
+    var tile=document.createElement("div"); tile.className="wt"+(items.length?" hot":"");
+    var b=document.createElement("b"); b.textContent=regs[i]; tile.appendChild(b);
+    if(!items.length){ var c=document.createElement("span"); c.className="wt-calm"; c.textContent=watchData?WT("calm"):"…"; tile.appendChild(c); }
+    items.forEach(function(o){ var it=document.createElement("span"); it.className="wt-item"; it.textContent="⚠️ "+cropName(o.crop)+" · "+pName(o.problem)+" "; var sm=document.createElement("small"); sm.textContent=WT("farmers",{n:o.farmers}); it.appendChild(sm); tile.appendChild(it); });
+    g.appendChild(tile);
+  });
+  var u=document.getElementById("watchUpd");
+  if(u) u.textContent = watchErr ? WT("fail") : (watchData ? WT("updated",{t:new Date(watchData.updated*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}) : "");
+}
+function loadWatch(){
+  if(watchBusy) return; watchBusy=true; renderWatch();
+  fetch(API+"/api/outbreaks").then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){ watchData=j; watchErr=false; })
+    .catch(function(){ watchErr=true; })
+    .then(function(){ watchBusy=false; renderWatch(); if(!document.getElementById("adminApp").hidden && typeof renderAdmin==="function") renderAdmin(); });
+}
+(function(){
+  var sel=document.getElementById("dregion"); if(!sel) return;
+  fillSelect("dregion",[WT("noRegion")].concat(D("regions")));
+  var saved=null; try{ saved=localStorage.getItem("suvhosil-dregion"); }catch(e){}
+  if(saved!=null && +saved>=0 && +saved<sel.options.length) sel.selectedIndex=+saved;
+  else if(typeof kSettings!=="undefined" && kSettings && kSettings.region!=null) sel.selectedIndex=kSettings.region+1;
+  sel.addEventListener("change",function(){ try{ localStorage.setItem("suvhosil-dregion",String(sel.selectedIndex)); }catch(e){} });
+  renderWatch();
+  if(location.hash==="#detector"||location.hash==="#admin") loadWatch();
+})();
+
 window.addEventListener("hashchange",route);
 route();
 })();
