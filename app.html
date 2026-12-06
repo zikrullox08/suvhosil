@@ -378,6 +378,35 @@ input[type=range]{width:100%;accent-color:var(--turq)}
 .ask-ai::before{content:"✦"}
 @media (max-width:600px){ .ai-fab .ai-lbl{display:none} .ai-fab{padding:8px} .ai-panel{height:calc(100dvh - 24px);bottom:calc(12px + env(safe-area-inset-bottom,0px))} }
 
+/* ---------- SAVINGS CALCULATOR ---------- */
+.calc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.calc-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.calc-out .note,.calc-out .btn{grid-column:1/-1}
+.calc-out .btn{justify-self:start}
+.calc-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px;display:grid;gap:4px;min-width:0}
+.calc-card span{font:500 .7rem/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.calc-card b{font:700 1.45rem/1.15 var(--f-display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.calc-card small{color:var(--muted);font-size:.82rem}
+.calc-card.main{grid-column:1/-1;background:#0E3A2B;color:#F5F1E4;border-color:#0E3A2B}
+.calc-card.main span,.calc-card.main small{color:#B7CBBE}
+.calc-card.main b{font-size:2rem;color:#F5B942}
+.calc-card.money b{color:var(--turq)}
+@media (max-width:900px){ .calc-grid{grid-template-columns:1fr} }
+@media (max-width:420px){ .calc-out{grid-template-columns:1fr} }
+
+/* ---------- FAQ ---------- */
+.faq{background:var(--surface)}
+.faq-list{display:grid;gap:10px;max-width:860px}
+.faq-item{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:0 18px}
+.faq-item summary{cursor:pointer;list-style:none;font:600 1.02rem/1.35 var(--f-display);padding:16px 30px 16px 0;position:relative}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";position:absolute;right:0;top:12px;font:400 1.6rem/1 var(--f-body);color:var(--turq)}
+.faq-item[open] summary::after{content:"−"}
+.faq-item p{color:var(--muted);padding:0 0 16px;max-width:70ch}
+.faq-item a{color:var(--turq)}
+/* contact sits on the plain background now that the FAQ above uses the surface colour */
+.contact{background:var(--bg)!important}
+
 /* ---------- CONTACT ---------- */
 .contact{background:var(--surface)}
 .ct-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -419,8 +448,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .top-cta{flex:none;padding:10px 16px;font-size:.88rem}
 .menu-btn{display:none;flex:none;width:42px;height:42px;border-radius:12px;border:1px solid rgba(245,185,66,.25);background:transparent;cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:4px}
 .menu-btn span{width:18px;height:2px;background:#F5F1E4;border-radius:2px}
-@media (max-width:1400px){ .menu{gap:4px 14px;font-size:.84rem} }
-@media (max-width:1300px){
+@media (max-width:1640px){ .menu{gap:4px 14px;font-size:.84rem} }
+@media (max-width:1500px){
   .menu-btn{display:flex}
   .topbar nav{flex:0}
   .topbar .logo{margin-right:auto}
@@ -708,6 +737,8 @@ footer .logo{color:var(--ink);font-size:1.05rem}
         <li><a href="#detector" data-i18n="nav.det">Disease detector</a></li>
         <li><a href="#model" data-i18n="nav.model">Model</a></li>
         <li><a href="#season" data-i18n="nav.season">Season plan</a></li>
+        <li><a href="#calc" data-i18n="nav.calc">Calculator</a></li>
+        <li><a href="#faq" data-i18n="nav.faq">Questions</a></li>
         <li><a href="#pilot" data-i18n="nav.pilot">Host a pilot</a></li>
         <li><a href="#contact" data-i18n="nav.ct">Contact</a></li>
       </ul>
@@ -1103,6 +1134,55 @@ footer .logo{color:var(--ink);font-size:1.05rem}
   </div>
 </section>
 
+<section class="calc" id="calc">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="cl.eyebrow">Savings calculator</p>
+      <h2 data-i18n="cl.h2">How much could your farm save in a season?</h2>
+      <p class="lead" data-i18n="cl.lead">Enter your field and pump. The estimate uses typical savings of 15–25% when watering follows the soil and the weather instead of a fixed schedule.</p>
+    </div>
+    <div class="calc-grid">
+      <div class="panel">
+        <div class="dy-set">
+          <div class="field"><label for="clHa" data-i18n="dy.area">Area, ha</label><input type="number" id="clHa" min="0.1" step="0.5" value="10" inputmode="decimal"></div>
+          <div class="field"><label for="clCrop" data-i18n="wx.crop">Crop</label><select id="clCrop"></select></div>
+          <div class="field wide"><label for="clNorm" data-i18n="cl.norm">Water you give now, m³ per hectare per season</label><input type="number" id="clNorm" min="500" step="100" inputmode="decimal"></div>
+          <div class="field"><label for="clFlow" data-i18n="dy.flow">Pump flow, m³/hour</label><input type="number" id="clFlow" min="1" step="1" value="150" inputmode="decimal"></div>
+          <div class="field"><label for="clPower" data-i18n="dy.power">Pump power, kW</label><input type="number" id="clPower" min="0" step="0.5" value="30" inputmode="decimal"></div>
+          <div class="field wide"><label for="clPrice" data-i18n="dy.price">Electricity, soʻm per kWh</label><input type="number" id="clPrice" min="0" step="10" value="1000" inputmode="decimal"></div>
+        </div>
+      </div>
+      <div class="calc-out" aria-live="polite">
+        <div class="calc-card main"><span data-i18n="cl.water">Water saved</span><b id="clWater"></b><small id="clWaterSub"></small></div>
+        <div class="calc-card"><span data-i18n="cl.elec">Electricity saved</span><b id="clElec"></b><small id="clElecSub"></small></div>
+        <div class="calc-card money"><span data-i18n="cl.money">Money saved</span><b id="clMoney"></b><small data-i18n="cl.season">per season</small></div>
+        <p class="note" data-i18n="cl.note">Estimate only: 15% (careful) to 25% (typical) less water, the range field studies report for irrigation scheduling. Your real numbers will come from the pilot and your water diary.</p>
+        <a class="btn btn-solid" href="#pilot" data-i18n="cl.cta">Join the free pilot</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="fq.eyebrow">Questions</p>
+      <h2 data-i18n="fq.h2">Questions farmers ask us</h2>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item" open><summary data-i18n="fq.q1">How much does SuvHosil cost?</summary><p data-i18n="fq.a1">The spring 2027 pilot is free. After that the service is paid per hectare per season, with no hardware to buy; the price will be set once the pilot shows how much water farmers save. The Telegram bot, weather calendar and water diary are free to use now.</p></details>
+      <details class="faq-item"><summary data-i18n="fq.q2">Do I have to buy sensors?</summary><p data-i18n="fq.a2">No. The sensors stay SuvHosil's property: we install them, check them and replace broken ones. If you stop, we take them back.</p></details>
+      <details class="faq-item"><summary data-i18n="fq.q3">Does it work with weak internet?</summary><p data-i18n="fq.a3">Yes. Field sensors send data by LoRa radio, which works far from mobile coverage. The bot sends one short Telegram message a day, and it arrives as soon as your phone is online.</p></details>
+      <details class="faq-item"><summary data-i18n="fq.q4">Which crops and regions?</summary><p data-i18n="fq.a4">Cotton, wheat, vegetables and orchards, in all 13 regions of Uzbekistan. More crops will be added after the pilot.</p></details>
+      <details class="faq-item"><summary data-i18n="fq.q5">How accurate is the watering advice?</summary><p data-i18n="fq.a5">Today it uses the weather forecast (ECMWF, DWD and NOAA models) and your crop's needs. Rain is counted only when it is likely, and days 5–7 are marked approximate. With sensors in your field, the advice uses the real soil moisture and becomes much more exact.</p></details>
+      <details class="faq-item"><summary data-i18n="fq.q6">Can the disease detector replace an agronomist?</summary><p data-i18n="fq.a6">No. It names the most likely problem and the first steps, and says how sure it is. Before using any chemical, show the result to an agronomist.</p></details>
+      <details class="faq-item"><summary data-i18n="fq.q7">How do I join the pilot?</summary><p data-i18n="fq.a7">Fill in the <a href="#pilot">pilot form</a> or write to @suvhosilbot. We are looking for one farm or orchard with 2–5 hectares, and an agronomist.</p></details>
+      <details class="faq-item"><summary data-i18n="fq.q8">Is my data safe?</summary><p data-i18n="fq.a8">We collect only what the service needs and never sell it. Photos and AI chats are not stored. Details are in the <a href="privacy.html">privacy policy</a>.</p></details>
+      <details class="faq-item"><summary data-i18n="fq.q9">Which languages does it speak?</summary><p data-i18n="fq.a9">Uzbek (Latin and Cyrillic), Russian and English, on the website and in the bot.</p></details>
+    </div>
+  </div>
+</section>
+
 <section class="contact" id="contact">
   <div class="wrap">
     <div class="sec-head">
@@ -1394,7 +1474,10 @@ var PAGE = window.SH_PAGE === "demo" ? "demo" : "site";
    risks, what comes next) are presentation material: they are shown on the demo page.
    The website keeps only the working tools. */
 var INFO = ["problem","how","model","who","season","risks","next"];
-var SHARED = ["contact"]; // shown on both pages
+var SHARED = ["calc","faq","contact"]; // shown on both pages
+// on the demo page, links to the pilot form go to the website
+// (run again after each language change, which rewrites the text)
+function fixDemoLinks(){ if(PAGE!=="demo") return; document.querySelectorAll('#demoApp a[href="#pilot"]').forEach(function(a){ a.setAttribute("href","app.html#pilot"); }); }
 (function(){
   var end = document.querySelector("#demoApp .demo-final");
   INFO.forEach(function(id){
@@ -1414,7 +1497,22 @@ var SHARED = ["contact"]; // shown on both pages
 })();
 /* ================= TRANSLATIONS ================= */
 var RU = {
-"nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды","nav.ct":"Контакты","foot.privacy":"Политика конфиденциальности",
+"nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды","nav.ct":"Контакты","nav.calc":"Калькулятор","nav.faq":"Вопросы",
+"cl.eyebrow":"Калькулятор экономии","cl.h2":"Сколько может сэкономить ваше хозяйство за сезон?",
+"cl.lead":"Укажите поле и насос. Расчёт исходит из обычной экономии 15–25%, когда полив идёт по почве и погоде, а не по жёсткому графику.",
+"cl.norm":"Сколько воды вы даёте сейчас, м³ на гектар за сезон","cl.water":"Сэкономлено воды","cl.elec":"Сэкономлено электричества","cl.money":"Сэкономлено денег","cl.season":"за сезон",
+"cl.note":"Это только оценка: на 15% (осторожно) — 25% (обычно) меньше воды, такой диапазон дают полевые исследования планирования полива. Настоящие цифры покажут пилот и ваш дневник воды.","cl.cta":"Присоединиться к бесплатному пилоту",
+"fq.eyebrow":"Вопросы","fq.h2":"Что нас спрашивают фермеры",
+"fq.q1":"Сколько стоит SuvHosil?","fq.a1":"Пилот весной 2027 года бесплатный. Потом сервис оплачивается за гектар за сезон, без покупки оборудования; цену определим после пилота, когда станет видно, сколько воды экономят фермеры. Telegram-бот, календарь погоды и дневник воды уже сейчас бесплатны.",
+"fq.q2":"Нужно ли покупать датчики?","fq.a2":"Нет. Датчики остаются собственностью SuvHosil: мы их устанавливаем, проверяем и меняем сломанные. Если вы откажетесь, мы их заберём.",
+"fq.q3":"Работает ли при слабом интернете?","fq.a3":"Да. Датчики в поле передают данные по радио LoRa, которое работает далеко от мобильной связи. Бот присылает одно короткое сообщение в Telegram в день, и оно придёт, как только телефон окажется в сети.",
+"fq.q4":"Какие культуры и регионы?","fq.a4":"Хлопок, пшеница, овощи и сады во всех 13 регионах Узбекистана. После пилота добавим другие культуры.",
+"fq.q5":"Насколько точны советы по поливу?","fq.a5":"Сейчас они строятся на прогнозе погоды (модели ECMWF, DWD и NOAA) и потребностях культуры. Дождь учитывается, только если он вероятен, а дни 5–7 помечены как приблизительные. С датчиками в поле совет опирается на реальную влажность почвы и становится намного точнее.",
+"fq.q6":"Может ли детектор болезней заменить агронома?","fq.a6":"Нет. Он называет самую вероятную проблему и первые шаги и говорит, насколько уверен. Перед любой химией покажите результат агроному.",
+"fq.q7":"Как попасть в пилот?","fq.a7":"Заполните <a href=\"#pilot\">заявку на пилот</a> или напишите @suvhosilbot. Мы ищем одно хозяйство или сад на 2–5 гектаров и агронома.",
+"fq.q8":"Безопасны ли мои данные?","fq.a8":"Мы собираем только то, что нужно для работы сервиса, и никогда их не продаём. Фото и чаты с ИИ не сохраняются. Подробности — в <a href=\"privacy.html\">политике конфиденциальности</a>.",
+"fq.q9":"На каких языках работает сервис?","fq.a9":"Узбекский (латиница и кириллица), русский и английский — на сайте и в боте.",
+"foot.privacy":"Политика конфиденциальности",
 "ct.eyebrow":"Контакты","ct.h2":"Вопросы, пилот или партнёрство? Напишите нам.","ct.lead":"Быстрее всего — через Telegram. Кластеры, партнёры и грантовые программы могут написать и на почту.",
 "ct.tgP":"Утренние советы по поливу, проверка фото листьев и быстрые вопросы.","ct.tgBtn":"Открыть в Telegram",
 "ct.mailH":"Почта","ct.mailP":"Для кластеров, партнёров, грантовых программ и прессы.","ct.copy":"Скопировать адрес","ct.write":"Написать",
@@ -1507,7 +1605,22 @@ var RU = {
 "foot":"<i>SuvHosil</i> соединяет два узбекских слова: <i>suv</i> — вода и <i>hosil</i> — урожай. Меньше потерь воды, здоровее урожай."
 };
 var UZ = {
-"nav.how":"Qanday ishlaydi","nav.demo":"Namoyish","nav.dy":"Suv kundaligi","nav.ct":"Aloqa","foot.privacy":"Maxfiylik siyosati",
+"nav.how":"Qanday ishlaydi","nav.demo":"Namoyish","nav.dy":"Suv kundaligi","nav.ct":"Aloqa","nav.calc":"Kalkulyator","nav.faq":"Savollar",
+"cl.eyebrow":"Tejash kalkulyatori","cl.h2":"Xoʻjaligingiz bir mavsumda qancha tejashi mumkin?",
+"cl.lead":"Dalangiz va nasosingiz maʼlumotini kiriting. Hisob sugʻorish qatʼiy jadval boʻyicha emas, tuproq va ob-havoga qarab qilinganda odatda 15–25% tejalishiga asoslanadi.",
+"cl.norm":"Hozir beradigan suvingiz, bir mavsumda 1 gektarga m³","cl.water":"Tejalgan suv","cl.elec":"Tejalgan elektr","cl.money":"Tejalgan pul","cl.season":"bir mavsumda",
+"cl.note":"Bu faqat taxmin: 15% (ehtiyotkor) dan 25% (odatiy) gacha kam suv — sugʻorishni rejalashtirish boʻyicha dala tadqiqotlari shu oraliqni koʻrsatadi. Haqiqiy raqamlarni pilot va suv kundaligingiz koʻrsatadi.","cl.cta":"Bepul pilotga qoʻshilish",
+"fq.eyebrow":"Savollar","fq.h2":"Fermerlar bizdan nimalarni soʻrashadi",
+"fq.q1":"SuvHosil qancha turadi?","fq.a1":"2027-yil bahorgi pilot bepul. Keyin xizmat har gektar va mavsum uchun toʻlanadi, uskuna sotib olinmaydi; narx pilotdan keyin, fermerlar qancha suv tejagani maʼlum boʻlgach belgilanadi. Telegram bot, ob-havo taqvimi va suv kundaligi hozir bepul.",
+"fq.q2":"Sensorlarni sotib olishim kerakmi?","fq.a2":"Yoʻq. Sensorlar SuvHosil mulki boʻlib qoladi: ularni biz oʻrnatamiz, tekshiramiz va buzilganini almashtiramiz. Toʻxtatsangiz, ularni olib ketamiz.",
+"fq.q3":"Internet zaif boʻlsa ishlaydimi?","fq.a3":"Ha. Daladagi sensorlar maʼlumotni LoRa radiosi orqali yuboradi, u mobil aloqadan uzoqda ham ishlaydi. Bot kuniga bitta qisqa Telegram xabar yuboradi, telefoningiz internetga ulanishi bilan u yetib keladi.",
+"fq.q4":"Qaysi ekinlar va viloyatlar uchun?","fq.a4":"Paxta, bugʻdoy, sabzavot va bogʻlar uchun, Oʻzbekistonning barcha 13 viloyatida. Pilotdan keyin boshqa ekinlar ham qoʻshiladi.",
+"fq.q5":"Sugʻorish maslahati qanchalik aniq?","fq.a5":"Hozir u ob-havo prognozi (ECMWF, DWD va NOAA modellari) va ekiningiz ehtiyojiga asoslanadi. Yomgʻir faqat ehtimoli yuqori boʻlsa hisobga olinadi, 5–7-kunlar taxminiy deb belgilanadi. Dalada sensorlar boʻlsa, maslahat tuproqning haqiqiy namligiga tayanadi va ancha aniqroq boʻladi.",
+"fq.q6":"Kasallik detektori agronom oʻrnini bosa oladimi?","fq.a6":"Yoʻq. U eng ehtimolli muammoni va dastlabki qadamlarni aytadi hamda qanchalik ishonchli ekanini koʻrsatadi. Har qanday kimyoviy vositadan oldin natijani agronomga koʻrsating.",
+"fq.q7":"Pilotga qanday qoʻshilaman?","fq.a7":"<a href=\"#pilot\">Pilot arizasini</a> toʻldiring yoki @suvhosilbot ga yozing. Bizga 2–5 gektarlik bitta xoʻjalik yoki bogʻ hamda agronom kerak.",
+"fq.q8":"Maʼlumotlarim xavfsizmi?","fq.a8":"Faqat xizmat uchun kerakli maʼlumotni yigʻamiz va hech qachon sotmaymiz. Suratlar va AI bilan suhbatlar saqlanmaydi. Batafsil — <a href=\"privacy.html\">maxfiylik siyosatida</a>.",
+"fq.q9":"Qaysi tillarda ishlaydi?","fq.a9":"Oʻzbek (lotin va kirill), rus va ingliz tillarida — saytda ham, botda ham.",
+"foot.privacy":"Maxfiylik siyosati",
 "ct.eyebrow":"Aloqa","ct.h2":"Savol, pilot yoki hamkorlik? Bizga yozing.","ct.lead":"Eng tezi — Telegram orqali. Klasterlar, hamkorlar va grant dasturlari elektron pochta orqali ham yozishlari mumkin.",
 "ct.tgP":"Ertalabki sugʻorish maslahatlari, barg suratini tekshirish va tezkor savollar.","ct.tgBtn":"Telegramda ochish",
 "ct.mailH":"Elektron pochta","ct.mailP":"Klasterlar, hamkorlar, grant dasturlari va matbuot uchun.","ct.copy":"Manzilni nusxalash","ct.write":"Yozish",
@@ -1726,7 +1839,7 @@ function applyStatic(){
 function setLang(l){
   LANG=l;
   try{ localStorage.setItem("suvhosil-lang", l); }catch(e){}
-  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh(); renderAuth();
+  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh(); renderAuth(); clFill(); renderCalc(); fixDemoLinks();
 }
 
 /* ---------- chat toggle ---------- */
@@ -2605,9 +2718,13 @@ dyEl("menu").addEventListener("click",function(e){ if(e.target.tagName==="A"){ d
   var CT={copied:{en:"Copied.",ru:"Скопировано.",uz:"Nusxalandi."},sel:{en:"Selected — press Ctrl+C to copy.",ru:"Выделено — нажмите Ctrl+C.",uz:"Belgilandi — nusxalash uchun Ctrl+C bosing."}};
   function ct(k){ var v=CT[k][base()]||CT[k].en; return LANG==="uzc"?toCyr(v):v; }
   if(PAGE==="demo"){
-    // the demo shows the same contact block before its final call to action
-    var c=document.getElementById("contact"), end=document.querySelector("#demoApp .demo-final");
-    if(c&&end){ end.parentNode.insertBefore(c,end); c.querySelectorAll('a[href="#pilot"]').forEach(function(a){ a.setAttribute("href","app.html#pilot"); }); }
+    // the demo shows the calculator, the questions and the contacts before its final call to action
+    var end=document.querySelector("#demoApp .demo-final");
+    SHARED.forEach(function(id){
+      var c=document.getElementById(id); if(!c||!end) return;
+      end.parentNode.insertBefore(c,end);
+      c.querySelectorAll('a[href="#pilot"]').forEach(function(a){ a.setAttribute("href","app.html#pilot"); });
+    });
   }
   document.querySelectorAll(".ct-copy").forEach(function(b){
     b.addEventListener("click",function(){
@@ -2617,6 +2734,35 @@ dyEl("menu").addEventListener("click",function(e){ if(e.target.tagName==="A"){ d
     });
   });
 })();
+
+/* ================= SAVINGS CALCULATOR ================= */
+var CL={
+  pools:{en:"≈ {n} Olympic swimming pools",ru:"≈ {n} олимпийских бассейнов",uz:"≈ {n} ta olimpiya basseyni"},
+  perHa:{en:"{x} m³ per hectare",ru:"{x} м³ на гектар",uz:"1 gektarga {x} m³"},
+  hours:{en:"{h} fewer pump hours",ru:"на {h} ч меньше работы насоса",uz:"nasos {h} soat kam ishlaydi"}
+};
+function CLT(k){ var v=CL[k][base()]||CL[k].en; return LANG==="uzc"?toCyr(v):v; }
+var CL_NORM={cotton:6500,wheat:4000,veg:5500,orchard:6000}; // typical m³/ha per season with furrow irrigation by habit
+var clNormEdited=false;
+function clFill(){
+  var sel=dyEl("clCrop"), v=sel.value||"cotton";
+  sel.innerHTML=Object.keys(CROPS).map(function(k){ return '<option value="'+k+'">'+cropLabel(k)+'</option>'; }).join(""); sel.value=v;
+  if(!dyEl("clNorm").value) dyEl("clNorm").value=CL_NORM[v];
+}
+function range(a,b,unit){ return fmt(a)+" – "+fmt(b)+" "+unit; }
+function renderCalc(){
+  var num=function(id,def){ var x=parseFloat(dyEl(id).value); return x>=0?x:def; };
+  var ha=num("clHa",0), norm=num("clNorm",0), flow=Math.max(num("clFlow",150),1), kw=num("clPower",30), price=num("clPrice",1000);
+  var w1=ha*norm*0.15, w2=ha*norm*0.25, h1=w1/flow, h2=w2/flow;
+  dyEl("clWater").textContent=range(w1,w2,DY("m3"));
+  dyEl("clWaterSub").textContent=CLT("pools").replace("{n}",fmt(w2/2500,1))+" · "+CLT("perHa").replace("{x}",fmt(norm*0.15)+"–"+fmt(norm*0.25));
+  dyEl("clElec").textContent=range(h1*kw,h2*kw,DY("kwh"));
+  dyEl("clElecSub").textContent=CLT("hours").replace("{h}",fmt(h1)+"–"+fmt(h2));
+  dyEl("clMoney").textContent=range(h1*kw*price,h2*kw*price,DY("som"));
+}
+["clHa","clFlow","clPower","clPrice"].forEach(function(id){ dyEl(id).addEventListener("input",renderCalc); });
+dyEl("clNorm").addEventListener("input",function(){ clNormEdited=true; renderCalc(); });
+dyEl("clCrop").addEventListener("change",function(){ if(!clNormEdited) dyEl("clNorm").value=CL_NORM[dyEl("clCrop").value]; renderCalc(); });
 
 /* ================= OPENING ANIMATION ================= */
 function introStart(){
