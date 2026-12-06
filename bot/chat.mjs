@@ -55,3 +55,49 @@ export async function chat(env, { messages, lang, context }) {
   const raw = out && (out.response !== undefined ? out.response : (out.choices ? out.choices[0].message.content : out));
   return parseAnswer(raw, lang);
 }
+
+/* ---------- the same agronomist inside the Telegram bot (typed or spoken questions) ---------- */
+const BOT_ACTIONS = ["watered", "plan", "settings"];
+
+function botPrompt(lang, farm) {
+  return [
+    "You are the SuvHosil AI agronomist inside the @suvhosilbot Telegram bot. SuvHosil helps farmers in Uzbekistan water by need and protect crops.",
+    "The bot sends a 7-day watering plan every morning. The farmer can also send a leaf photo here to check for disease.",
+    "This farmer: " + farm,
+    "Answer in the language the farmer used (Uzbek, Russian or English). If unclear, answer in " + LANGNAME[lang] + ". Short simple sentences, at most 90 words, practical for Uzbekistan.",
+    "Never give pesticide or fertilizer doses or brand names; say to ask an agronomist and follow the product label. If you are not sure, say so.",
+    "Never decide yourself whether or how much to water today: the bot's plan does that from the forecast. For watering questions use action \"plan\" and say the plan follows below this message.",
+    "If the farmer describes leaf spots, yellowing or pests, suggest sending a clear photo of the leaf here for a disease check.",
+    "Actions: \"watered\" ONLY if the farmer clearly says they watered (irrigated) the field today; \"plan\" if they ask for the watering plan, forecast or when to water; \"settings\" if they want to change region, crop or language. Otherwise null.",
+    "Reply with ONLY a JSON object: {\"reply\": string, \"action\": null | one of " + JSON.stringify(BOT_ACTIONS) + "}.",
+  ].join("\n");
+}
+
+// user: the bot's saved settings for this farmer; today: YYYY-MM-DD in Tashkent
+export async function botAsk(env, { text, user, today }) {
+  const lang = user.lang || "uz";
+  const reg = REGIONS[user.region];
+  const farm = [
+    reg ? "region " + reg.en : "region not set",
+    user.crop ? "crop " + user.crop : "crop not set",
+    user.lastWatered ? "last watered " + user.lastWatered : "last watering unknown",
+    "today " + today,
+  ].join(", ") + ".";
+  const out = await env.AI.run(CHAT_MODEL, {
+    messages: [{ role: "system", content: botPrompt(lang, farm) }, { role: "user", content: String(text).slice(0, 1000) }],
+    max_tokens: 450,
+    temperature: 0.3,
+  });
+  const raw = out && (out.response !== undefined ? out.response : (out.choices ? out.choices[0].message.content : out));
+  const s = (typeof raw === "string" ? raw : JSON.stringify(raw || "")).replace(/```(?:json)?/g, "");
+  let obj = null;
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a >= 0 && b > a) { try { obj = JSON.parse(s.slice(a, b + 1)); } catch (e) {} }
+  let reply = obj && typeof obj.reply === "string" ? obj.reply : s.replace(/\{[\s\S]*\}/, "").trim();
+  reply = reply.slice(0, 1500);
+  const latinUz = !/[а-яё]/i.test(reply); // Uzbek replies come in Latin; Russian ones stay as they are
+  if ((lang === "uz" || lang === "uzc") && latinUz) reply = reply.replace(/'/g, "ʻ").replace(/bargʻ/gi, (m) => m.slice(0, 4));
+  if (lang === "uzc" && latinUz) reply = toCyr(reply);
+  const action = obj && BOT_ACTIONS.includes(obj.action) ? obj.action : null;
+  return { reply: reply || "…", action };
+}

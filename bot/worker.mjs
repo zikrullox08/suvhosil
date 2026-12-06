@@ -9,6 +9,8 @@
 //  • /api/devices   the signed-in farmer's sensors (GET list, POST add, PUT/DELETE /api/devices/<id>)
 //  • /api/sensor    readings sent by a sensor with its own key (POST {id, key, raw, temp, battery, rssi})
 //  • /api/admin     owner-only overview: farmers, pilot requests, sensors, usage (GET)
+//  • /api/admin/voice  owner-only test of voice → text → answer (POST {audio: base64, lang})
+//  • bot: typed questions and voice messages are answered by the AI agronomist
 //  • /api/apply     pilot applications from the website, forwarded to the owner's Telegram
 //  • cron           daily watering plans around 06:00 Tashkent time
 // Secrets (wrangler secret put): BOT_TOKEN, WEBHOOK_SECRET, ADMIN_CHAT_ID, SESSION_SECRET.
@@ -16,13 +18,15 @@
 
 import { createBot, planText, forecast, tashkentDate, REGIONS, CROPS } from "./core.mjs";
 import { detectPrompt, parseDetect, detectionText, dt } from "./detect.mjs";
-import { chat } from "./chat.mjs";
+import { chat, botAsk } from "./chat.mjs";
+import { transcribe } from "./voice.mjs";
 import { checkTelegram, makeSession, readSession } from "./auth.mjs";
 import { listDevices, createDevice, updateDevice, deleteDevice, acceptReading, latestForOwner } from "./sensors.mjs";
 
 const MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";      // reads the photo
 const TRANSLATOR = "@cf/mistralai/mistral-small-3.1-24b-instruct";             // translates the answer
 const DAILY_DETECT_CAP = 150;
+const DAILY_VOICE_CAP = 300;   // voice messages turned into text per day
 const DAILY_CHAT_CAP = 600;     // AI agronomist answers per day   // keeps photo checks inside the free AI allowance
 const ALLOWED_ORIGINS = ["https://zikrullox08.github.io", "http://localhost:5179"];
 const LANGS = ["uz", "uzc", "ru", "en"];
@@ -294,6 +298,7 @@ async function apiAdmin(request, env) {
   const usage = {
     detect: parseInt((await kv.get("cap:detect:" + today)) || "0", 10), detectCap: DAILY_DETECT_CAP,
     chat: parseInt((await kv.get("cap:chat:" + today)) || "0", 10), chatCap: DAILY_CHAT_CAP,
+    voice: parseInt((await kv.get("cap:voice:" + today)) || "0", 10), voiceCap: DAILY_VOICE_CAP,
   };
   const day = Math.floor(Date.now() / 1000) - 86400;
   const { results: sensors } = await env.DB.prepare(
@@ -339,7 +344,42 @@ function makeOnPhoto(env) {
   };
 }
 
-const botFor = (env) => createBot({ token: env.BOT_TOKEN, store: kvStore(env.USERS), onPhoto: makeOnPhoto(env), onLogin: makeOnLogin(env), getSensor: (chat) => latestForOwner(env, chat) });
+// bot: AI agronomist for typed and spoken questions (shares the daily answer limit with the website)
+const makeAsk = (env) => async ({ text, user }) => {
+  if (!(await underCap(env, "cap:chat", DAILY_CHAT_CAP))) throw new Error("limit");
+  return botAsk(env, { text, user, today: tashkentDate() });
+};
+// bot: voice message → text
+const makeOnVoice = (env) => async ({ file_id, user, api }) => {
+  if (!(await underCap(env, "cap:voice", DAILY_VOICE_CAP))) throw new Error("limit");
+  const file = await api("getFile", { file_id });
+  if (!file.file_path || (file.file_size || 0) > 5e6) throw new Error("file too big");
+  const res = await fetch("https://api.telegram.org/file/bot" + env.BOT_TOKEN + "/" + file.file_path);
+  if (!res.ok) throw new Error("download " + res.status);
+  const { text } = await transcribe(env, new Uint8Array(await res.arrayBuffer()), user.lang);
+  return text;
+};
+
+// owner-only: try the voice pipeline without Telegram
+async function apiAdminVoice(request, env) {
+  const me = await readSession(request, env.SESSION_SECRET);
+  if (!me) return json(request, { error: "signed_out" }, 401);
+  if (!me.a) return json(request, { error: "not_admin" }, 403);
+  const body = await request.json().catch(() => ({}));
+  const lang = LANGS.includes(body.lang) ? body.lang : "uz";
+  let heard;
+  if (typeof body.text === "string" && body.text) heard = { text: body.text.slice(0, 1000), language: "typed" };
+  else {
+    if (typeof body.audio !== "string" || body.audio.length > 7e6) return json(request, { error: "audio" }, 400);
+    const bin = atob(body.audio), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    heard = await transcribe(env, bytes, lang);
+  }
+  const answer = heard.text ? await botAsk(env, { text: heard.text, user: { lang, region: 0, crop: "cotton", lastWatered: null }, today: tashkentDate() }) : null;
+  return json(request, { heard, answer });
+}
+
+const botFor = (env) => createBot({ ask: makeAsk(env), onVoice: makeOnVoice(env), token: env.BOT_TOKEN, store: kvStore(env.USERS), onPhoto: makeOnPhoto(env), onLogin: makeOnLogin(env), getSensor: (chat) => latestForOwner(env, chat) });
 
 export default {
   async fetch(request, env) {
@@ -365,6 +405,7 @@ export default {
       if ((request.method === "GET" || request.method === "PUT") && url.pathname === "/api/me") return await apiMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/sensor") return await apiSensor(request, env);
       if (request.method === "GET" && url.pathname === "/api/admin") return await apiAdmin(request, env);
+      if (request.method === "POST" && url.pathname === "/api/admin/voice") return await apiAdminVoice(request, env);
       if (url.pathname === "/api/devices") return await apiDevices(request, env, null);
       const dm = url.pathname.match(/^\/api\/devices\/(sh-[a-f0-9]{6})$/);
       if (dm) return await apiDevices(request, env, dm[1]);

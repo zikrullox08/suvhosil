@@ -68,7 +68,13 @@ const TX = {
     btnWatered: "💧 Bugun sugʻordim", btnPlan: "🔄 Yangilash", btnSettings: "⚙️ Sozlamalar",
     watered: "Yozib qoʻydim: bugun sugʻorildi ✅",
     photo: "📷 Surat uchun rahmat! Kasallikni aniqlash tez orada botga qoʻshiladi. Hozircha saytimizga qarang: " + SITE,
-    help: "Buyruqlar:\n/plan — 7 kunlik sugʻorish rejasi\n/settings — viloyat, ekin yoki tilni oʻzgartirish\n/stop — kunlik xabarlarni toʻxtatish\n/start — qaytadan boshlash\n\nSayt: " + SITE,
+    heard: "🎙 Eshitdim: «%s»",
+    voiceLong: "🎙 Ovozli xabar 1,5 daqiqadan qisqa boʻlsin. Qisqaroq qilib qayta yuboring.",
+    voiceEmpty: "🎙 Ovozni tushunolmadim. Biroz balandroq va aniqroq gapirib, qayta yuboring.",
+    voiceErr: "🎙 Ovozli xabarni hozir oʻqib boʻlmadi. Birozdan keyin qayta urinib koʻring yoki yozib yuboring.",
+    aiErr: "Hozir javob bera olmadim. Birozdan keyin qayta soʻrang.",
+    aiLimit: "Bugungi savollar limiti tugadi. Ertaga qayta soʻrang. Sugʻorish rejasi: /plan",
+    help: "Savolingizni yozing yoki 🎙 ovozli xabar yuboring — AI agronom javob beradi. Barg suratini yuborsangiz, kasallikni tekshiraman.\n\nBuyruqlar:\n/plan — 7 kunlik sugʻorish rejasi\n/settings — viloyat, ekin yoki tilni oʻzgartirish\n/stop — kunlik xabarlarni toʻxtatish\n/start — qaytadan boshlash\n\nSayt: " + SITE,
     stop: "Kunlik xabarlar toʻxtatildi. Qayta yoqish uchun /start bosing.",
     wxErr: "Ob-havoni hozir yuklab boʻlmadi. Birozdan keyin /plan ni qayta bosing.",
     needSetup: "Avval sozlab olaylik: /start",
@@ -93,7 +99,13 @@ const TX = {
     btnWatered: "💧 Полил сегодня", btnPlan: "🔄 Обновить", btnSettings: "⚙️ Настройки",
     watered: "Записал: сегодня был полив ✅",
     photo: "📷 Спасибо за фото! Определение болезней скоро появится в боте. Пока загляните на наш сайт: " + SITE,
-    help: "Команды:\n/plan — план полива на 7 дней\n/settings — изменить регион, культуру или язык\n/stop — отключить ежедневные сообщения\n/start — начать заново\n\nСайт: " + SITE,
+    heard: "🎙 Услышал: «%s»",
+    voiceLong: "🎙 Голосовое сообщение должно быть короче 1,5 минуты. Запишите покороче.",
+    voiceEmpty: "🎙 Не смог разобрать голос. Скажите чуть громче и чётче и отправьте снова.",
+    voiceErr: "🎙 Не удалось прочитать голосовое сообщение. Попробуйте чуть позже или напишите текстом.",
+    aiErr: "Сейчас не получилось ответить. Спросите чуть позже.",
+    aiLimit: "Лимит вопросов на сегодня исчерпан. Спросите завтра. План полива: /plan",
+    help: "Напишите вопрос или отправьте 🎙 голосовое — ответит ИИ-агроном. Пришлите фото листа — проверю на болезни.\n\nКоманды:\n/plan — план полива на 7 дней\n/settings — изменить регион, культуру или язык\n/stop — отключить ежедневные сообщения\n/start — начать заново\n\nСайт: " + SITE,
     stop: "Ежедневные сообщения отключены. Чтобы включить снова, нажмите /start.",
     wxErr: "Не удалось загрузить погоду. Попробуйте /plan чуть позже.",
     needSetup: "Сначала настроим бота: /start",
@@ -118,7 +130,13 @@ const TX = {
     btnWatered: "💧 I watered today", btnPlan: "🔄 Refresh", btnSettings: "⚙️ Settings",
     watered: "Noted: watered today ✅",
     photo: "📷 Thanks for the photo! Disease detection is coming to the bot soon. Meanwhile, see our website: " + SITE,
-    help: "Commands:\n/plan — 7-day watering plan\n/settings — change region, crop or language\n/stop — stop daily messages\n/start — start again\n\nWebsite: " + SITE,
+    heard: "🎙 I heard: «%s»",
+    voiceLong: "🎙 Please keep voice messages under 1.5 minutes.",
+    voiceEmpty: "🎙 I couldn't make out the voice. Please speak a bit louder and clearer, then send it again.",
+    voiceErr: "🎙 Couldn't read the voice message right now. Try again in a moment or type it.",
+    aiErr: "Couldn't answer right now. Please ask again in a moment.",
+    aiLimit: "Today's question limit is used up. Ask again tomorrow. Watering plan: /plan",
+    help: "Type a question or send a 🎙 voice message — the AI agronomist will answer. Send a leaf photo and I'll check it for disease.\n\nCommands:\n/plan — 7-day watering plan\n/settings — change region, crop or language\n/stop — stop daily messages\n/start — start again\n\nWebsite: " + SITE,
     stop: "Daily messages are off. Press /start to turn them back on.",
     wxErr: "Couldn't load the weather right now. Try /plan again in a moment.",
     needSetup: "Let's set things up first: /start",
@@ -213,7 +231,9 @@ export function planText(u, d, sensor) {
 // onPhoto (optional): async ({ chat, user, photo, api, send }) => …  handles leaf photos.
 // onLogin (optional): async ({ chat, from, code, user, send }) => …  website sign-in via /start login_<code>.
 // getSensor (optional): async (chat) => { vwc, ageMin, name } | null  — the farmer's latest field reading.
-export function createBot({ token, store, onPhoto, onLogin, getSensor }) {
+// ask (optional): async ({ text, user }) => { reply, action }  — AI agronomist; action: watered | plan | settings | null.
+// onVoice (optional): async ({ file_id, user, api }) => text  — speech to text for voice messages.
+export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVoice }) {
   async function api(method, params) {
     const r = await fetch("https://api.telegram.org/bot" + token + "/" + method, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params || {}),
@@ -253,6 +273,35 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor }) {
     }
   }
 
+  const typing = (chat) => api("sendChatAction", { chat_id: chat, action: "typing" }).catch(() => {});
+
+  // A typed or spoken question → AI agronomist. "heard" is the transcript of a voice message.
+  async function answer(chat, u, q, heard) {
+    typing(chat);
+    const head = heard ? t(u.lang, "heard").replace("%s", q.length > 300 ? q.slice(0, 300) + "…" : q) + "\n\n" : "";
+    let r;
+    try { r = await ask({ text: q, user: u }); }
+    catch (e) { console.error("ask failed", e.message); return send(chat, head + t(u.lang, e.message === "limit" ? "aiLimit" : "aiErr")); }
+    if (r.action === "watered") {
+      u.lastWatered = tashkentDate(); await store.put(chat, u);
+      await send(chat, head + r.reply + "\n\n" + t(u.lang, "watered"));
+      return ready(u) ? sendPlan(chat, u) : null;
+    }
+    if (r.action === "plan") { await send(chat, head + r.reply); return ready(u) ? sendPlan(chat, u) : send(chat, t(u.lang, "needSetup")); }
+    if (r.action === "settings") { await send(chat, head + r.reply); return send(chat, t(u.lang, "chooseLang"), langKb()); }
+    return send(chat, head + r.reply);
+  }
+
+  async function onVoiceMessage(chat, u, v) {
+    if ((v.duration || 0) > 90) return send(chat, t(u.lang, "voiceLong"));
+    typing(chat);
+    let q;
+    try { q = await onVoice({ file_id: v.file_id, user: u, api }); }
+    catch (e) { console.error("voice failed", e.message); return send(chat, t(u.lang, e.message === "limit" ? "aiLimit" : "voiceErr")); }
+    if (!q) return send(chat, t(u.lang, "voiceEmpty"));
+    return answer(chat, u, q, true);
+  }
+
   async function onMessage(m) {
     const chat = String(m.chat.id), u = (await store.get(chat)) || blank(), text = (m.text || "").trim();
     const login = text.match(/^\/start login_([a-f0-9]{16,64})$/);
@@ -268,6 +317,8 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor }) {
     if (text.startsWith("/settings")) return send(chat, t(u.lang, "chooseLang"), langKb());
     if (text.startsWith("/stop")) { u.subscribed = false; await store.put(chat, u); return send(chat, t(u.lang, "stop")); }
     if (text.startsWith("/plan")) return ready(u) ? sendPlan(chat, u) : send(chat, t(u.lang, "needSetup"));
+    if ((m.voice || m.audio) && onVoice && ask) return onVoiceMessage(chat, u, m.voice || m.audio);
+    if (text && !text.startsWith("/") && ask) return answer(chat, u, text, false);
     return send(chat, t(u.lang, "help"));
   }
 
