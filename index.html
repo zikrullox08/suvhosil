@@ -489,6 +489,69 @@ input[type=range]{width:100%;accent-color:var(--turq)}
 .calc-card.main span,.calc-card.main small{color:#B7CBBE}
 .calc-card.main b{font-size:2rem;color:#F5B942}
 .calc-card.money b{color:var(--turq)}
+
+/* ---------- FERTILIZER GUIDE ---------- */
+.fz-crops{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 22px}
+.fz-crops button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:.95rem;transition:all .2s}
+.fz-crops button:hover{border-color:var(--turq)}
+.fz-crops button[aria-pressed="true"]{background:#0E3A2B;color:#F5F1E4;border-color:#0E3A2B}
+.fz-crops button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.fz-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:24px;align-items:start}
+.fz-npk{display:grid;gap:12px;margin:6px 0 16px}
+.fz-bar{display:grid;grid-template-columns:2.2em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
+.fz-bar b{font:800 1.15rem/1 var(--f-display)}
+.fz-bar i{display:block;height:12px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.fz-bar i s{display:block;height:100%;border-radius:99px;text-decoration:none;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.fz-bar small{text-align:right;color:var(--muted);font-size:.85rem}
+.fz-n s{background:#157A4F}.fz-p s{background:#C98A0C}.fz-k s{background:#1D6FA8}
+.fz-area{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:8px 0 14px}
+.fz-area .field{max-width:150px}
+.fz-buy{display:grid;gap:8px}
+.fz-buy div{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface)}
+.fz-buy div b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fz-buy div small{display:block;color:var(--muted);font-size:.8rem}
+.fz-tl{list-style:none;margin:0;padding:0;display:grid;gap:0;position:relative}
+.fz-tl li{position:relative;padding:0 0 18px 34px}
+.fz-tl li:before{content:"";position:absolute;left:10px;top:24px;bottom:0;width:2px;background:var(--line)}
+.fz-tl li:last-child:before{display:none}
+.fz-tl li>span{position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;background:var(--amber-soft);color:var(--amber);display:grid;place-items:center;font:700 .75rem var(--f-display)}
+.fz-tl h4{margin:0 0 4px;font-size:1rem}
+.fz-tl p{margin:0;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.fz-tl .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.fz-tl .chips em{font-style:normal;font-size:.8rem;font-weight:600;padding:3px 9px;border-radius:8px;background:var(--turq-soft);color:var(--turq)}
+.fz-tip{display:flex;gap:12px;border-radius:14px;padding:14px 16px;background:var(--amber-soft);margin-top:14px}
+.fz-tip b{flex:none}
+.fz-signs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+.fz-sign{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:14px;display:grid;gap:6px;align-content:start}
+.fz-sign .ic{font-size:1.5rem}
+.fz-sign b{font-size:.95rem}
+.fz-sign p{margin:0;font-size:.85rem;color:var(--muted)}
+.fz-foot{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:18px}
+.fz-foot .note{max-width:70ch;margin:0}
+@media (max-width:900px){ .fz-grid{grid-template-columns:minmax(0,1fr)} .fz-signs{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* ---------- PRICING ---------- */
+.pr-free{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:#0E3A2B;color:#F5F1E4;border-radius:22px;padding:22px 26px;margin-bottom:22px}
+.pr-free b{font:800 1.6rem/1.15 var(--f-display);color:#F5B942}
+.pr-free p{margin:4px 0 0;color:#C9DBCF}
+.pr-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.pr-plan{position:relative;border:1px solid var(--line);border-radius:20px;background:var(--surface);padding:20px 18px;display:flex;flex-direction:column;gap:10px}
+.pr-plan.hot{border:2px solid var(--turq);box-shadow:0 14px 40px rgba(21,122,79,.15)}
+.pr-plan .badge{position:absolute;top:-12px;left:18px;background:var(--turq);color:var(--on-turq);font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px}
+.pr-plan h3{margin:0;font-size:1.1rem}
+.pr-plan .who{margin:0;color:var(--muted);font-size:.88rem;min-height:2.6em}
+.pr-plan .amt{font:800 1.75rem/1.05 var(--f-display);font-variant-numeric:tabular-nums}
+.pr-plan .amt small{font:500 .85rem var(--f-body,inherit);color:var(--muted)}
+.pr-plan .yr{font-size:.82rem;color:var(--turq);font-weight:600;margin-top:-4px;min-height:1.2em}
+.pr-plan ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:7px;font-size:.9rem;flex:1}
+.pr-plan li{display:flex;gap:8px}
+.pr-plan li:before{content:"✓";color:var(--turq);font-weight:800}
+.pr-plan .btn{justify-content:center;margin-top:8px}
+.pr-extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.pr-extra div{border:1px dashed var(--line);border-radius:16px;padding:14px 16px;font-size:.9rem}
+.pr-extra b{display:block;margin-bottom:4px}
+@media (max-width:1000px){ .pr-plans{grid-template-columns:repeat(2,minmax(0,1fr))} .pr-extra{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:600px){ .pr-plans{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:900px){ .calc-grid{grid-template-columns:1fr} }
 @media (max-width:420px){ .calc-out{grid-template-columns:1fr} }
 
@@ -841,6 +904,8 @@ footer .logo{color:var(--ink);font-size:1.05rem}
         <li><a href="#model" data-i18n="nav.model">Model</a></li>
         <li><a href="#season" data-i18n="nav.season">Season plan</a></li>
         <li><a href="#calc" data-i18n="nav.calc">Calculator</a></li>
+        <li><a href="#fert" data-i18n="nav.fert">Fertilizer</a></li>
+        <li><a href="#price" data-i18n="nav.price">Prices</a></li>
         <li><a href="#faq" data-i18n="nav.faq">Questions</a></li>
         <li><a href="#pilot" data-i18n="nav.pilot">Host a pilot</a></li>
         <li><a href="#contact" data-i18n="nav.ct">Contact</a></li>
@@ -876,7 +941,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
         </div>
         <ul class="facts">
           <li data-i18n="hero.f1">No hardware to buy</li>
-          <li data-i18n="hero.f2">Paid per hectare, per season</li>
+          <li data-i18n="hero.f2">30 days free, then from 39 000 soʻm a month</li>
           <li data-i18n="hero.f3">LoRa radio where mobile signal is weak</li>
         </ul>
       </div>
@@ -1147,7 +1212,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
     </div>
     <div class="model-grid">
       <div><span class="k" data-i18n="model.m1k">We own</span><h3 data-i18n="model.m1h">Sensors, gateways, upkeep</h3><p data-i18n="model.m1p">Installed before the season, checked during it, collected after harvest. Dust, heat and breakage are our problem.</p></div>
-      <div><span class="k" data-i18n="model.m2k">You pay</span><h3 data-i18n="model.m2h">Per hectare, per season</h3><p data-i18n="model.m2p">One seasonal subscription covers the advice, the monitoring and the support. Bigger farms pay for more hectares, not more devices.</p></div>
+      <div><span class="k" data-i18n="model.m2k">You pay</span><h3 data-i18n="model.m2h">A small monthly plan</h3><p data-i18n="model.m2p">30 days free, then from 39 000 soʻm a month — less than one bag of fertilizer. Bigger farms pick a bigger plan; soil sensors are optional and can be rented.</p></div>
       <div><span class="k" data-i18n="model.m3k">You can stop</span><h3 data-i18n="model.m3h">We take the sensors back</h3><p data-i18n="model.m3p">No contract that outlives its value. If the subscription ends, the equipment comes home with us.</p></div>
     </div>
     <ul class="covers">
@@ -1319,6 +1384,14 @@ footer .logo{color:var(--ink);font-size:1.05rem}
   </div>
 </section>
 
+<section class="fert" id="fert">
+  <div class="wrap" id="fertWrap"></div>
+</section>
+
+<section class="price" id="price">
+  <div class="wrap" id="priceWrap"></div>
+</section>
+
 <section class="faq" id="faq">
   <div class="wrap">
     <div class="sec-head">
@@ -1326,7 +1399,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
       <h2 data-i18n="fq.h2">Questions farmers ask us</h2>
     </div>
     <div class="faq-list">
-      <details class="faq-item" open><summary data-i18n="fq.q1">How much does SuvHosil cost?</summary><p data-i18n="fq.a1">The spring 2027 pilot is free. After that the service is paid per hectare per season, with no hardware to buy; the price will be set once the pilot shows how much water farmers save. The Telegram bot, weather calendar and water diary are free to use now.</p></details>
+      <details class="faq-item" open><summary data-i18n="fq.q1">How much does SuvHosil cost?</summary><p data-i18n="fq.a1">Every plan starts with 30 days free, with no card. Then: Farmer 39 000 soʻm a month (up to 20 ha), Farmer Pro 99 000 soʻm (up to 100 ha), clusters from 450 000 soʻm. No hardware to buy; sensors are optional. Farms in the spring 2027 pilot use Farmer Pro free for the whole season. See the Prices section.</p></details>
       <details class="faq-item"><summary data-i18n="fq.q2">Do I have to buy sensors?</summary><p data-i18n="fq.a2">No. The sensors stay SuvHosil's property: we install them, check them and replace broken ones. If you stop, we take them back.</p></details>
       <details class="faq-item"><summary data-i18n="fq.q3">Does it work with weak internet?</summary><p data-i18n="fq.a3">Yes. Field sensors send data by LoRa radio, which works far from mobile coverage. The bot sends one short Telegram message a day, and it arrives as soon as your phone is online.</p></details>
       <details class="faq-item"><summary data-i18n="fq.q4">Which crops and regions?</summary><p data-i18n="fq.a4">Cotton, wheat, vegetables and orchards, in all 13 regions of Uzbekistan. More crops will be added after the pilot.</p></details>
@@ -1715,13 +1788,13 @@ var RU = {
 "fd.add":"Добавить датчик","fd.signin":"Войдите, чтобы подключить свои датчики. Поле и его показания хранятся в вашем аккаунте.",
 "fd.newH":"Новый датчик","fd.name":"Название (где стоит)","fd.namePh":"например, Поле 1, северный угол","fd.create":"Создать датчик","fd.cancel":"Отмена",
 "fd.keyH":"Датчик готов. Сохраните эти две строки сейчас.","fd.keyP":"Впишите их в программу датчика. Ключ показывается только один раз; если потеряете его, удалите датчик и создайте новый.",
-"fd.test":"Отправить тестовое показание","fd.fw":"Программа датчика и схема подключения","nav.faq":"Вопросы",
+"fd.test":"Отправить тестовое показание","fd.fw":"Программа датчика и схема подключения","nav.faq":"Вопросы","nav.fert":"Удобрения","nav.price":"Цены",
 "cl.eyebrow":"Калькулятор экономии","cl.h2":"Сколько может сэкономить ваше хозяйство за сезон?",
 "cl.lead":"Укажите поле и насос. Расчёт исходит из обычной экономии 15–25%, когда полив идёт по почве и погоде, а не по жёсткому графику.",
 "cl.norm":"Сколько воды вы даёте сейчас, м³ на гектар за сезон","cl.water":"Сэкономлено воды","cl.elec":"Сэкономлено электричества","cl.money":"Сэкономлено денег","cl.season":"за сезон",
 "cl.note":"Это только оценка: на 15% (осторожно) — 25% (обычно) меньше воды, такой диапазон дают полевые исследования планирования полива. Настоящие цифры покажут пилот и ваш дневник воды.","cl.cta":"Присоединиться к бесплатному пилоту",
 "fq.eyebrow":"Вопросы","fq.h2":"Что нас спрашивают фермеры",
-"fq.q1":"Сколько стоит SuvHosil?","fq.a1":"Пилот весной 2027 года бесплатный. Потом сервис оплачивается за гектар за сезон, без покупки оборудования; цену определим после пилота, когда станет видно, сколько воды экономят фермеры. Telegram-бот, календарь погоды и дневник воды уже сейчас бесплатны.",
+"fq.q1":"Сколько стоит SuvHosil?","fq.a1":"Каждый тариф начинается с 30 бесплатных дней, без карты. Затем: «Фермер» 39 000 сум в месяц (до 20 га), «Фермер Про» 99 000 сум (до 100 га), кластеры от 450 000 сум. Оборудование покупать не нужно, датчики — по желанию. Хозяйства пилота весны 2027 года пользуются «Фермер Про» бесплатно весь сезон. Подробнее — в разделе «Цены».",
 "fq.q2":"Нужно ли покупать датчики?","fq.a2":"Нет. Датчики остаются собственностью SuvHosil: мы их устанавливаем, проверяем и меняем сломанные. Если вы откажетесь, мы их заберём.",
 "fq.q3":"Работает ли при слабом интернете?","fq.a3":"Да. Датчики в поле передают данные по радио LoRa, которое работает далеко от мобильной связи. Бот присылает одно короткое сообщение в Telegram в день, и оно придёт, как только телефон окажется в сети.",
 "fq.q4":"Какие культуры и регионы?","fq.a4":"Хлопок, пшеница, овощи и сады во всех 13 регионах Узбекистана. После пилота добавим другие культуры.",
@@ -1759,7 +1832,7 @@ var RU = {
 "hero.sub":"Odatga emas, ehtiyojga qarab sugʻoring.",
 "hero.lead":"Небольшие датчики в почве, прогноз погоды и потребности вашей культуры каждое утро превращаются в одно простое сообщение на узбекском: какое поле поливать, когда и сколько. А если лист выглядит больным, одно фото подскажет, что с ним.",
 "hero.cta1":"Открыть бота в Telegram","hero.cta2":"Проверить больной лист",
-"hero.f1":"Не нужно покупать оборудование","hero.f2":"Оплата за гектар за сезон","hero.f3":"Радио LoRa там, где слабая связь",
+"hero.f1":"Не нужно покупать оборудование","hero.f2":"30 дней бесплатно, затем от 39 000 сум в месяц","hero.f3":"Радио LoRa там, где слабая связь",
 "chat.sub":"3 поля · 12 датчиков онлайн",
 "prob.eyebrow":"Проблема","prob.h2":"Фермер платит за воду дважды.",
 "prob.1h":"Первый раз: в канале и на насосе","prob.1p":"Полив напуском и по жёсткому графику отправляет воду на поля, которым она не нужна, а каждый лишний час работы насоса оплачивается электричеством или дизелем.",
@@ -1794,7 +1867,7 @@ var RU = {
 "det.tipsH":"Как сделать хорошее фото","det.tip1":"Один лист, плод или стебель занимает большую часть кадра","det.tip2":"Дневной свет, без вспышки и без тени на пятнах","det.tip3":"Держите телефон неподвижно, чтобы фото было чётким",
 "model.eyebrow":"Модель","model.h2":"Вы никогда не покупаете датчики.","model.lead":"SuvHosil продаёт сервис, а не оборудование. Датчики остаются нашей собственностью: мы их устанавливаем, обслуживаем и меняем, если на них наехал трактор.",
 "model.m1k":"Наше","model.m1h":"Датчики, шлюзы, обслуживание","model.m1p":"Устанавливаем до сезона, проверяем в течение сезона, забираем после уборки. Пыль, жара и поломки — наша забота.",
-"model.m2k":"Вы платите","model.m2h":"За гектар, за сезон","model.m2p":"Одна сезонная подписка включает советы, мониторинг и поддержку. Крупные хозяйства платят за гектары, а не за устройства.",
+"model.m2k":"Вы платите","model.m2h":"Небольшой ежемесячный тариф","model.m2p":"30 дней бесплатно, затем от 39 000 сум в месяц — дешевле одного мешка удобрений. Крупные хозяйства выбирают тариф побольше; датчики почвы по желанию, их можно арендовать.",
 "model.m3k":"Можно остановить","model.m3h":"Мы забираем датчики","model.m3p":"Никаких договоров, которые живут дольше своей пользы. Закончилась подписка, и оборудование уезжает с нами.",
 "model.c1":"Ежедневные советы на узбекском","model.c2":"Мониторинг каждого поля","model.c3":"Определение болезней по фото","model.c4":"Ремонт и замена датчиков","model.c5":"Поддержка агронома","model.c6":"Отчёт о воде в конце сезона",
 "who.eyebrow":"Для кого","who.h2":"Три типа клиентов, одна первая цель.",
@@ -1831,13 +1904,13 @@ var UZ = {
 "fd.add":"Sensor qoʻshish","fd.signin":"Sensorlaringizni ulash uchun kiring. Dalangiz va uning koʻrsatkichlari akkauntingizda saqlanadi.",
 "fd.newH":"Yangi sensor","fd.name":"Nomi (qayerda turibdi)","fd.namePh":"masalan, 1-dala, shimoliy burchak","fd.create":"Sensorni yaratish","fd.cancel":"Bekor qilish",
 "fd.keyH":"Sensor tayyor. Bu ikki qatorni hozir saqlab qoʻying.","fd.keyP":"Ularni sensor dasturiga yozing. Kalit faqat bir marta koʻrsatiladi; yoʻqotsangiz, sensorni oʻchirib, yangisini yarating.",
-"fd.test":"Sinov koʻrsatkichini yuborish","fd.fw":"Sensor dasturi va ulanish sxemasi","nav.faq":"Savollar",
+"fd.test":"Sinov koʻrsatkichini yuborish","fd.fw":"Sensor dasturi va ulanish sxemasi","nav.faq":"Savollar","nav.fert":"Oʻgʻitlar","nav.price":"Narxlar",
 "cl.eyebrow":"Tejash kalkulyatori","cl.h2":"Xoʻjaligingiz bir mavsumda qancha tejashi mumkin?",
 "cl.lead":"Dalangiz va nasosingiz maʼlumotini kiriting. Hisob sugʻorish qatʼiy jadval boʻyicha emas, tuproq va ob-havoga qarab qilinganda odatda 15–25% tejalishiga asoslanadi.",
 "cl.norm":"Hozir beradigan suvingiz, bir mavsumda 1 gektarga m³","cl.water":"Tejalgan suv","cl.elec":"Tejalgan elektr","cl.money":"Tejalgan pul","cl.season":"bir mavsumda",
 "cl.note":"Bu faqat taxmin: 15% (ehtiyotkor) dan 25% (odatiy) gacha kam suv — sugʻorishni rejalashtirish boʻyicha dala tadqiqotlari shu oraliqni koʻrsatadi. Haqiqiy raqamlarni pilot va suv kundaligingiz koʻrsatadi.","cl.cta":"Bepul pilotga qoʻshilish",
 "fq.eyebrow":"Savollar","fq.h2":"Fermerlar bizdan nimalarni soʻrashadi",
-"fq.q1":"SuvHosil qancha turadi?","fq.a1":"2027-yil bahorgi pilot bepul. Keyin xizmat har gektar va mavsum uchun toʻlanadi, uskuna sotib olinmaydi; narx pilotdan keyin, fermerlar qancha suv tejagani maʼlum boʻlgach belgilanadi. Telegram bot, ob-havo taqvimi va suv kundaligi hozir bepul.",
+"fq.q1":"SuvHosil qancha turadi?","fq.a1":"Har bir tarif 30 kun bepul boshlanadi, kartasiz. Keyin: «Fermer» oyiga 39 000 soʻm (20 gektargacha), «Fermer Pro» 99 000 soʻm (100 gektargacha), klasterlar 450 000 soʻmdan. Uskuna sotib olish shart emas, sensorlar ixtiyoriy. 2027-yil bahorgi pilot xoʻjaliklari «Fermer Pro»dan butun mavsum bepul foydalanadi. Batafsil — «Narxlar» boʻlimida.",
 "fq.q2":"Sensorlarni sotib olishim kerakmi?","fq.a2":"Yoʻq. Sensorlar SuvHosil mulki boʻlib qoladi: ularni biz oʻrnatamiz, tekshiramiz va buzilganini almashtiramiz. Toʻxtatsangiz, ularni olib ketamiz.",
 "fq.q3":"Internet zaif boʻlsa ishlaydimi?","fq.a3":"Ha. Daladagi sensorlar maʼlumotni LoRa radiosi orqali yuboradi, u mobil aloqadan uzoqda ham ishlaydi. Bot kuniga bitta qisqa Telegram xabar yuboradi, telefoningiz internetga ulanishi bilan u yetib keladi.",
 "fq.q4":"Qaysi ekinlar va viloyatlar uchun?","fq.a4":"Paxta, bugʻdoy, sabzavot va bogʻlar uchun, Oʻzbekistonning barcha 13 viloyatida. Pilotdan keyin boshqa ekinlar ham qoʻshiladi.",
@@ -1875,7 +1948,7 @@ var UZ = {
 "hero.sub":"",
 "hero.lead":"Tuprogʻingizdagi kichik sensorlar, ob-havo prognozi va ekiningiz ehtiyoji har kuni ertalab bitta oddiy xabarga aylanadi: qaysi dalani, qachon va qancha vaqt sugʻorish kerak. Barg kasal koʻrinsa, bitta surat uning nima ekanini aytib beradi.",
 "hero.cta1":"Botni Telegramda ochish","hero.cta2":"Kasal bargni tekshiring",
-"hero.f1":"Uskuna sotib olish shart emas","hero.f2":"Har gektar, har mavsum uchun toʻlov","hero.f3":"Aloqa zaif joyda LoRa radiosi",
+"hero.f1":"Uskuna sotib olish shart emas","hero.f2":"30 kun bepul, keyin oyiga 39 000 soʻmdan","hero.f3":"Aloqa zaif joyda LoRa radiosi",
 "chat.sub":"3 ta dala · 12 ta sensor ulangan",
 "prob.eyebrow":"Muammo","prob.h2":"Fermer suv uchun ikki marta toʻlaydi.",
 "prob.1h":"Birinchi marta: kanal va nasosda","prob.1p":"Bostirib sugʻorish va qatʼiy jadval boʻyicha sugʻorish suvni unga muhtoj boʻlmagan dalalarga yuboradi. Nasosning har bir ortiqcha soati elektr yoki dizel bilan toʻlanadi.",
@@ -1910,7 +1983,7 @@ var UZ = {
 "det.tipsH":"Yaxshi surat uchun","det.tip1":"Bitta barg, meva yoki poya suratning katta qismini egallasin","det.tip2":"Kunduzgi yorugʻlik, chaqnoqsiz, dogʻlar ustida soya boʻlmasin","det.tip3":"Surat aniq chiqishi uchun telefonni qimirlatmang",
 "model.eyebrow":"Model","model.h2":"Siz hech qachon sensor sotib olmaysiz.","model.lead":"SuvHosil uskuna emas, xizmat sotadi. Sensorlar bizning mulkimiz boʻlib qoladi: ularni biz oʻrnatamiz, xizmat koʻrsatamiz va traktor bosib ketsa, almashtiramiz.",
 "model.m1k":"Bizniki","model.m1h":"Sensorlar, shlyuzlar, texnik xizmat","model.m1p":"Mavsumdan oldin oʻrnatiladi, mavsum davomida tekshiriladi, hosildan keyin yigʻib olinadi. Chang, issiq va buzilishlar bizning tashvishimiz.",
-"model.m2k":"Siz toʻlaysiz","model.m2h":"Har gektar, har mavsum uchun","model.m2p":"Bitta mavsumiy obuna maslahat, monitoring va yordamni oʻz ichiga oladi. Katta xoʻjaliklar qurilma soni uchun emas, gektar uchun toʻlaydi.",
+"model.m2k":"Siz toʻlaysiz","model.m2h":"Kichik oylik tarif","model.m2p":"30 kun bepul, keyin oyiga 39 000 soʻmdan — bir qop oʻgʻitdan ham arzon. Katta xoʻjaliklar kattaroq tarif tanlaydi; tuproq sensorlari ixtiyoriy, ijaraga ham olish mumkin.",
 "model.m3k":"Toʻxtatish mumkin","model.m3h":"Sensorlarni qaytarib olamiz","model.m3p":"Foydasidan uzoq yashaydigan shartnoma yoʻq. Obuna tugasa, uskunani olib ketamiz.",
 "model.c1":"Oʻzbek tilida kunlik maslahat","model.c2":"Har bir dala monitoringi","model.c3":"Surat orqali kasallikni aniqlash","model.c4":"Sensorlarni taʼmirlash va almashtirish","model.c5":"Agronom yordami","model.c6":"Mavsum yakunidagi suv hisoboti",
 "who.eyebrow":"Kim uchun","who.h2":"Uch xil mijoz, bitta birinchi maqsad.",
@@ -2065,7 +2138,7 @@ function applyStatic(){
 function setLang(l){
   LANG=l;
   try{ localStorage.setItem("suvhosil-lang", l); }catch(e){}
-  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); if((typeof WTX==="object"&&WTX)) renderWatch(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh(); renderAuth(); clFill(); renderCalc(); fixDemoLinks(); renderField(); renderAdmin();
+  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); if((typeof WTX==="object"&&WTX)) renderWatch(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh(); renderAuth(); clFill(); renderCalc(); if(typeof FTX==="object"&&FTX){ renderFert(); renderPrice(); } fixDemoLinks(); renderField(); renderAdmin();
 }
 
 /* ---------- chat toggle ---------- */
@@ -3410,6 +3483,210 @@ dyEl("dnForm").addEventListener("submit",function(e){
   }).catch(function(){ dyEl("dnMsg").textContent=NT("badPhoto"); });
 });
 renderNotes();
+
+/* ================= FERTILIZER GUIDE + PRICES ================= */
+// Nutrient needs are typical ranges for irrigated fields in Uzbekistan (kg of active substance per hectare per season).
+// They are a starting point, not a prescription: a soil test changes them.
+var FTX={
+  eyebrow:{en:"Fertilizer guide",ru:"Гид по удобрениям",uz:"Oʻgʻit boʻyicha qoʻllanma"},
+  h2:{en:"Which fertilizer, how much and when — for your crop.",ru:"Какое удобрение, сколько и когда — для вашей культуры.",uz:"Qaysi oʻgʻit, qancha va qachon — ekiningiz uchun."},
+  lead:{en:"Pick a crop and enter your area. You get the season's nitrogen, phosphorus and potassium, how many bags to buy, and when to give each part.",ru:"Выберите культуру и площадь. Вы увидите азот, фосфор и калий на сезон, сколько мешков купить и когда вносить каждую часть.",uz:"Ekinni tanlang va maydonni kiriting. Mavsum uchun azot, fosfor va kaliy, nechta qop olish kerakligi va har bir qismini qachon berish koʻrinadi."},
+  need:{en:"Season need, kg per hectare",ru:"Потребность за сезон, кг на гектар",uz:"Mavsumiy ehtiyoj, 1 gektarga kg"},
+  area:{en:"Area, ha",ru:"Площадь, га",uz:"Maydon, ga"},
+  buy:{en:"What to buy for {ha} ha",ru:"Что купить на {ha} га",uz:"{ha} ga uchun nima olish kerak"},
+  bags:{en:"{n} bags × 50 kg",ru:"{n} мешков × 50 кг",uz:"{n} qop × 50 kg"},
+  manure:{en:"Manure",ru:"Навоз",uz:"Goʻng"},
+  manureT:{en:"{t} t/ha, in autumn before ploughing",ru:"{t} т/га, осенью под вспашку",uz:"{t} t/ga, kuzda shudgor oldidan"},
+  when:{en:"When to give it",ru:"Когда вносить",uz:"Qachon berish kerak"},
+  tip:{en:"Agronomist tip",ru:"Совет агронома",uz:"Agronom maslahati"},
+  signsH:{en:"What the leaves tell you",ru:"О чём говорят листья",uz:"Barglar nima deydi"},
+  note:{en:"These are typical norms for irrigated fields. A soil test every 3 years tells your exact need — and often saves money. Ask an agronomist before using any chemical.",ru:"Это типичные нормы для орошаемых полей. Анализ почвы раз в 3 года покажет точную потребность — и часто экономит деньги. Перед применением химии посоветуйтесь с агрономом.",uz:"Bu sugʻoriladigan dalalar uchun odatiy meʼyorlar. Har 3 yilda tuproq tahlili aniq ehtiyojni koʻrsatadi — koʻpincha pulni ham tejaydi. Har qanday kimyoviy vositadan oldin agronom bilan maslahatlashing."},
+  ask:{en:"Ask the AI agronomist",ru:"Спросить ИИ-агронома",uz:"AI agronomdan soʻrash"},
+  askQ:{en:"Fertilizer plan for my {c}: what and when?",ru:"План удобрений для моей культуры ({c}): что и когда?",uz:"{c} uchun oʻgʻit rejasi: nima va qachon?"},
+  amm:{en:"Ammophos (11-52-0)",ru:"Аммофос (11-52-0)",uz:"Ammofos (11-52-0)"},
+  urea:{en:"Urea (46% N)",ru:"Карбамид (46% N)",uz:"Karbamid (46% N)"},
+  kcl:{en:"Potassium chloride (60% K₂O)",ru:"Хлористый калий (60% K₂O)",uz:"Kaliy xlorid (60% K₂O)"},
+  kso:{en:"Potassium sulfate (50% K₂O)",ru:"Сульфат калия (50% K₂O)",uz:"Kaliy sulfat (50% K₂O)"},
+  ammS:{en:"gives all the phosphorus and part of the nitrogen",ru:"даёт весь фосфор и часть азота",uz:"butun fosfor va azotning bir qismini beradi"},
+  ureaS:{en:"or ammonium nitrate: × 1.35 by weight",ru:"или аммиачная селитра: × 1,35 по весу",uz:"yoki ammiakli selitra: ogʻirligi × 1,35"},
+  kclS:{en:"cheapest potassium",ru:"самый дешёвый калий",uz:"eng arzon kaliy"},
+  ksoS:{en:"this crop dislikes chloride",ru:"культура не любит хлор",uz:"bu ekin xlorni yoqtirmaydi"},
+  perHa:{en:"per ha",ru:"на га",uz:"gektariga"}
+};
+var STG={
+  pre:{en:"Before sowing (autumn ploughing)",ru:"До посева (под зяблевую вспашку)",uz:"Ekishdan oldin (kuzgi shudgor)"},
+  sow:{en:"At sowing",ru:"При посеве",uz:"Ekish bilan birga"},
+  leaf4:{en:"2–4 true leaves",ru:"2–4 настоящих листа",uz:"2–4 chin barg"},
+  bud:{en:"Budding (squaring)",ru:"Бутонизация",uz:"Shonalash"},
+  flower:{en:"Flowering",ru:"Цветение",uz:"Gullash"},
+  tiller:{en:"Early spring, tillering",ru:"Ранняя весна, кущение",uz:"Erta bahor, tuplanish"},
+  stem:{en:"Stem elongation",ru:"Выход в трубку",uz:"Naychalash"},
+  head:{en:"Heading (foliar urea)",ru:"Колошение (по листу карбамидом)",uz:"Boshoqlash (barg orqali karbamid)"},
+  plant:{en:"Before transplanting",ru:"Перед высадкой рассады",uz:"Koʻchat oʻtqazishdan oldin"},
+  after2:{en:"2–3 weeks after transplanting",ru:"Через 2–3 недели после высадки",uz:"Oʻtqazgandan 2–3 hafta keyin"},
+  fruit:{en:"Fruit set",ru:"Завязывание плодов",uz:"Meva tugish"},
+  hill:{en:"Budding, hilling",ru:"Бутонизация, окучивание",uz:"Shonalash, tuproq tortish"},
+  leaf34:{en:"3–4 leaves",ru:"3–4 листа",uz:"3–4 barg"},
+  bulb:{en:"Bulb growth",ru:"Рост луковицы",uz:"Bosh oʻsishi"},
+  spring:{en:"Early spring, bud break",ru:"Ранняя весна, распускание почек",uz:"Erta bahor, kurtak yozilishi"},
+  preFl:{en:"Before flowering",ru:"Перед цветением",uz:"Gullashdan oldin"},
+  berry:{en:"Berry growth",ru:"Рост ягод",uz:"Gʻujum oʻsishi"},
+  post:{en:"After harvest (autumn)",ru:"После сбора урожая (осень)",uz:"Hosildan keyin (kuz)"},
+  afterFl:{en:"After flowering",ru:"После цветения",uz:"Gullashdan keyin"},
+  fgrow:{en:"Fruit growth",ru:"Рост плодов",uz:"Meva oʻsishi"},
+  leaf5:{en:"4–5 leaves, vines start",ru:"4–5 листьев, начало плетей",uz:"4–5 barg, palak chiqishi"},
+  leaf6:{en:"4–6 leaves",ru:"4–6 листьев",uz:"4–6 barg"},
+  leaf10:{en:"8–10 leaves (before tasseling)",ru:"8–10 листьев (до выметывания)",uz:"8–10 barg (roʻvak chiqishidan oldin)"},
+  panicle:{en:"Before panicle",ru:"Перед выходом метёлки",uz:"Roʻvaklashdan oldin"}
+};
+// N, P (P₂O₅), K (K₂O) kg/ha; so = potassium sulfate instead of chloride; m = manure t/ha;
+// st = stages: [stage, %N, %P, %K]
+var FERT={
+  cotton:{ic:"🌱",n:{en:"Cotton",ru:"Хлопок",uz:"Paxta"},N:200,P:140,K:90,m:20,
+    st:[["pre",0,70,50],["sow",10,15,0],["leaf4",30,0,0],["bud",30,15,25],["flower",30,0,25]],
+    tip:{en:"Give no nitrogen after mid-August: it keeps the plant green and delays boll opening.",ru:"Не вносите азот после середины августа: куст «жирует» и коробочки раскрываются позже.",uz:"Avgust oʻrtasidan keyin azot bermang: gʻoʻza «semiradi» va koʻsak kech ochiladi."}},
+  wheat:{ic:"🌾",n:{en:"Wheat",ru:"Пшеница",uz:"Bugʻdoy"},N:180,P:100,K:60,m:0,
+    st:[["pre",20,80,100],["tiller",40,0,0],["stem",30,20,0],["head",10,0,0]],
+    tip:{en:"Split the nitrogen: the early-spring dose decides the number of ears, the late foliar one raises protein and price.",ru:"Делите азот: ранневесенняя подкормка определяет число колосьев, поздняя по листу повышает белок и цену зерна.",uz:"Azotni boʻlib bering: erta bahordagisi boshoq sonini, kechki barg orqali berilgani oqsil va don narxini oshiradi."}},
+  tomato:{ic:"🍅",n:{en:"Tomato",ru:"Томат",uz:"Pomidor"},N:150,P:120,K:200,m:30,so:1,
+    st:[["plant",20,60,40],["after2",30,20,20],["flower",25,20,20],["fruit",25,0,20]],
+    tip:{en:"Black spots on the bottom of the fruit mean too little calcium: spray calcium nitrate and keep watering even.",ru:"Чёрная верхушечная гниль плодов — нехватка кальция: опрыскайте кальциевой селитрой и поливайте равномерно.",uz:"Mevaning uchi qorayib chirisa — kalsiy yetishmaydi: kalsiyli selitra purkang va bir xil sugʻoring."}},
+  potato:{ic:"🥔",n:{en:"Potato",ru:"Картофель",uz:"Kartoshka"},N:140,P:110,K:200,m:30,so:1,
+    st:[["sow",50,80,60],["hill",30,20,20],["flower",20,0,20]],
+    tip:{en:"Use potassium sulfate, not chloride: chloride lowers starch and storage life of tubers.",ru:"Берите сульфат калия, а не хлористый: хлор снижает крахмал и лёжкость клубней.",uz:"Kaliy xlorid emas, kaliy sulfat oling: xlor tugunakdagi kraxmal va saqlanishni pasaytiradi."}},
+  onion:{ic:"🧅",n:{en:"Onion",ru:"Лук",uz:"Piyoz"},N:120,P:90,K:120,m:25,so:1,
+    st:[["pre",20,70,50],["leaf34",40,15,0],["bulb",40,15,50]],
+    tip:{en:"Stop nitrogen a month before harvest: the bulbs ripen better and keep all winter.",ru:"Прекратите азот за месяц до уборки: луковицы лучше вызревают и хранятся всю зиму.",uz:"Yigʻimdan bir oy oldin azotni toʻxtating: piyoz yaxshi pishadi va qishgacha saqlanadi."}},
+  grape:{ic:"🍇",n:{en:"Grapes",ru:"Виноград",uz:"Uzum"},N:100,P:80,K:120,m:20,so:1,
+    st:[["spring",50,30,0],["preFl",30,30,30],["berry",20,20,40],["post",0,20,30]],
+    tip:{en:"Spray boron before flowering for better fruit set; no nitrogen after July so the wood ripens before winter.",ru:"Перед цветением опрыскайте бором для лучшей завязи; после июля — без азота, чтобы лоза вызрела к зиме.",uz:"Gullashdan oldin bor purkang — gʻujum yaxshi tugadi; iyuldan keyin azot bermang, novda qishga pishsin."}},
+  apple:{ic:"🍎",n:{en:"Orchard (apple)",ru:"Сад (яблоня)",uz:"Bogʻ (olma)"},N:120,P:80,K:120,m:30,so:1,
+    st:[["spring",50,0,0],["afterFl",30,30,30],["fgrow",20,20,40],["post",0,50,30]],
+    tip:{en:"2–3 calcium sprays in summer prevent bitter pit and help apples store longer.",ru:"2–3 опрыскивания кальцием летом защищают от горькой ямчатости и продлевают хранение яблок.",uz:"Yozda 2–3 marta kalsiy purkash olmani achchiq dogʻdan saqlaydi va uzoq saqlanishiga yordam beradi."}},
+  melon:{ic:"🍈",n:{en:"Melon & watermelon",ru:"Дыня и арбуз",uz:"Qovun-tarvuz"},N:100,P:90,K:120,m:20,so:1,
+    st:[["pre",30,70,50],["leaf5",40,30,0],["fruit",30,0,50]],
+    tip:{en:"Too much nitrogen makes melons watery and less sweet; potassium makes them sweeter.",ru:"Избыток азота делает дыню водянистой и менее сладкой, калий — слаще.",uz:"Ortiqcha azot qovunni suvli va kam shirin qiladi, kaliy esa shirinroq qiladi."}},
+  corn:{ic:"🌽",n:{en:"Corn",ru:"Кукуруза",uz:"Makkajoʻxori"},N:180,P:90,K:80,m:20,
+    st:[["pre",30,80,100],["leaf6",40,20,0],["leaf10",30,0,0]],
+    tip:{en:"On alkaline soils corn often lacks zinc (white stripes on young leaves): add zinc sulfate.",ru:"На щелочных почвах кукурузе часто не хватает цинка (белые полосы на молодых листьях): внесите сульфат цинка.",uz:"Ishqoriy tuproqda makkajoʻxoriga rux yetishmaydi (yosh bargda oq chiziqlar): rux sulfat bering."}},
+  rice:{ic:"🍚",n:{en:"Rice",ru:"Рис",uz:"Sholi"},N:160,P:90,K:60,m:0,
+    st:[["pre",40,100,100],["tiller",35,0,0],["panicle",25,0,0]],
+    tip:{en:"In flooded paddies use urea or ammonium sulfate, not nitrate: nitrate washes away in the water.",ru:"На затопленных чеках используйте карбамид или сульфат аммония, а не селитру: она вымывается водой.",uz:"Suv bostirilgan pollarda selitra emas, karbamid yoki ammoniy sulfat ishlating: selitra suv bilan yuvilib ketadi."}}
+};
+var FSIGN=[
+  {ic:"🟡",h:{en:"Old leaves turn yellow",ru:"Желтеют нижние листья",uz:"Pastki barglar sargʻayadi"},p:{en:"Nitrogen is short. Give urea with the next watering.",ru:"Не хватает азота. Дайте карбамид со следующим поливом.",uz:"Azot yetishmaydi. Keyingi sugʻorish bilan karbamid bering."}},
+  {ic:"🟣",h:{en:"Purple, dark leaves",ru:"Фиолетовые, тёмные листья",uz:"Binafsha, toʻq barglar"},p:{en:"Phosphorus is short, often in cold soil. Ammophos before sowing.",ru:"Не хватает фосфора, часто в холодной почве. Аммофос до посева.",uz:"Fosfor yetishmaydi, koʻpincha sovuq tuproqda. Ekishdan oldin ammofos."}},
+  {ic:"🟤",h:{en:"Leaf edges dry and burn",ru:"Края листьев сохнут",uz:"Barg cheti quriydi, kuyadi"},p:{en:"Potassium is short. Plants also suffer more from heat.",ru:"Не хватает калия. Растение хуже переносит жару.",uz:"Kaliy yetishmaydi. Ekin issiqqa ham chidamsiz boʻladi."}},
+  {ic:"⚪",h:{en:"Young leaves go pale",ru:"Бледнеют молодые листья",uz:"Yosh barglar oqaradi"},p:{en:"Iron or zinc — common on alkaline soils. Spray micronutrients.",ru:"Железо или цинк — часто на щелочных почвах. Опрыскайте микроудобрениями.",uz:"Temir yoki rux — ishqoriy tuproqda koʻp uchraydi. Mikrooʻgʻit purkang."}}
+];
+function FT(k,vars){ var e=FTX[k]||STG[k], v=e[LANG==="uzc"?"uz":LANG]||e.en; if(vars) Object.keys(vars).forEach(function(n){ v=v.split("{"+n+"}").join(vars[n]); }); return LANG==="uzc"?toCyr(v):v; }
+function FL(o){ var v=o[LANG==="uzc"?"uz":LANG]||o.en; return LANG==="uzc"?toCyr(v):v; }
+function fnum(x){ return Math.round(x).toLocaleString(LANG==="en"?"en-US":"ru-RU"); }
+var fzCrop="cotton", fzHa=5;
+try{ var fs0=JSON.parse(localStorage.getItem("suvhosil-fert")||"{}"); if(FERT[fs0.c]) fzCrop=fs0.c; if(fs0.h>0) fzHa=fs0.h; }catch(e){}
+// split one stage's nutrients (kg/ha) into products: ammophos covers P (and some N), urea the rest of N, potash the K
+function fzProducts(c,N,P,K){
+  var amm=P/0.52, urea=Math.max(0,N-amm*0.11)/0.46, pot=K/(c.so?0.5:0.6);
+  return {amm:amm,urea:urea,pot:pot};
+}
+function renderFert(){
+  var box=document.getElementById("fertWrap"); if(!box) return;
+  var c=FERT[fzCrop], ha=fzHa, maxN=220;
+  var tot=fzProducts(c,c.N,c.P,c.K);
+  var crops=Object.keys(FERT).map(function(k){ return '<button type="button" data-fz="'+k+'" aria-pressed="'+(k===fzCrop)+'"><span aria-hidden="true">'+FERT[k].ic+'</span>'+FL(FERT[k].n)+'</button>'; }).join("");
+  var bar=function(cls,l,v){ return '<div class="fz-bar '+cls+'"><b>'+l+'</b><i><s style="width:'+Math.round(v/maxN*100)+'%"></s></i><small>'+v+' kg</small></div>'; };
+  var buyRow=function(name,sub,kg){ return '<div><span>'+name+'<small>'+sub+'</small></span><b>'+fnum(kg*ha)+' kg<small>'+FT("bags",{n:Math.ceil(kg*ha/50)})+'</small></b></div>'; };
+  var potName=c.so?"kso":"kcl", potSub=c.so?"ksoS":"kclS";
+  var tl=c.st.map(function(s,i){
+    var N=c.N*s[1]/100, P=c.P*s[2]/100, K=c.K*s[3]/100, pr=fzProducts(c,N,P,K), chips=[];
+    if(pr.amm>=1) chips.push(FT("amm").split(" (")[0]+" "+fnum(pr.amm*ha)+" kg");
+    if(pr.urea>=1) chips.push(FT("urea").split(" (")[0]+" "+fnum(pr.urea*ha)+" kg");
+    if(pr.pot>=1) chips.push(FT(potName).split(" (")[0]+" "+fnum(pr.pot*ha)+" kg");
+    var npk=[N?"N "+fnum(N):"",P?"P "+fnum(P):"",K?"K "+fnum(K):""].filter(Boolean).join(" · ");
+    return '<li><span>'+(i+1)+'</span><h4>'+FT(s[0])+'</h4><p>'+npk+' kg '+FT("perHa")+'</p><div class="chips">'+chips.map(function(x){return "<em>"+x+"</em>";}).join("")+'</div></li>';
+  }).join("");
+  box.innerHTML=
+    '<div class="sec-head"><p class="eyebrow">'+FT("eyebrow")+'</p><h2>'+FT("h2")+'</h2><p class="lead">'+FT("lead")+'</p></div>'+
+    '<div class="fz-crops" role="group">'+crops+'</div>'+
+    '<div class="fz-grid"><div class="panel">'+
+      '<h3>'+c.ic+' '+FL(c.n)+'</h3><p class="note">'+FT("need")+'</p>'+
+      '<div class="fz-npk">'+bar("fz-n","N",c.N)+bar("fz-p","P",c.P)+bar("fz-k","K",c.K)+'</div>'+
+      '<div class="fz-area"><div class="field"><label for="fzHa">'+FT("area")+'</label><input type="number" id="fzHa" min="0.1" step="0.5" value="'+ha+'" inputmode="decimal"></div></div>'+
+      '<h4 style="margin:0 0 8px">'+FT("buy",{ha:String(ha).replace(".",LANG==="en"?".":",")})+'</h4>'+
+      '<div class="fz-buy">'+buyRow(FT("amm"),FT("ammS"),tot.amm)+buyRow(FT("urea"),FT("ureaS"),tot.urea)+buyRow(FT(potName),FT(potSub),tot.pot)+
+        (c.m?'<div><span>'+FT("manure")+'<small>'+FT("manureT",{t:c.m})+'</small></span><b>'+fnum(c.m*ha)+' t</b></div>':'')+'</div>'+
+    '</div><div class="panel">'+
+      '<h3>'+FT("when")+'</h3><ol class="fz-tl">'+tl+'</ol>'+
+      '<div class="fz-tip"><b aria-hidden="true">💡</b><span><b>'+FT("tip")+':</b> '+FL(c.tip)+'</span></div>'+
+    '</div></div>'+
+    '<h3 style="margin-top:30px">'+FT("signsH")+'</h3><div class="fz-signs">'+FSIGN.map(function(s){ return '<div class="fz-sign"><span class="ic" aria-hidden="true">'+s.ic+'</span><b>'+FL(s.h)+'</b><p>'+FL(s.p)+'</p></div>'; }).join("")+'</div>'+
+    '<div class="fz-foot"><p class="note">'+FT("note")+'</p><button class="btn btn-solid" type="button" id="fzAsk">'+FT("ask")+'</button></div>';
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-fz]");
+  if(b){ fzCrop=b.getAttribute("data-fz"); fzSave(); renderFert(); return; }
+  if(e.target.closest&&e.target.closest("#fzAsk")){
+    var fab=document.getElementById("aiFab"), inp=document.getElementById("aiInput");
+    if(fab && fab.getAttribute("aria-expanded")!=="true") fab.click();
+    if(inp){ inp.value=FT("askQ",{c:FL(FERT[fzCrop].n).toLowerCase()}); inp.focus(); }
+  }
+});
+document.addEventListener("input",function(e){
+  if(e.target.id!=="fzHa") return;
+  var v=parseFloat(String(e.target.value).replace(",",".")); if(!(v>0)) return;
+  fzHa=Math.min(v,10000); fzSave();
+  var pos=e.target.selectionStart; renderFert();
+  var n=document.getElementById("fzHa"); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(er){}
+});
+function fzSave(){ try{ localStorage.setItem("suvhosil-fert",JSON.stringify({c:fzCrop,h:fzHa})); }catch(e){} }
+
+/* ---------- prices ---------- */
+var PTX={
+  eyebrow:{en:"Prices",ru:"Цены",uz:"Narxlar"},
+  h2:{en:"The first month is free. Then less than one bag of fertilizer.",ru:"Первый месяц бесплатно. Потом — дешевле одного мешка удобрений.",uz:"Birinchi oy bepul. Keyin — bir qop oʻgʻitdan ham arzon."},
+  lead:{en:"Every plan starts with 30 days of everything, no card and no contract. If SuvHosil doesn't save you more than it costs, simply stop.",ru:"Каждый тариф начинается с 30 дней полного доступа — без карты и договора. Если SuvHosil не экономит больше, чем стоит, просто остановитесь.",uz:"Har bir tarif 30 kunlik toʻliq imkoniyat bilan boshlanadi — kartasiz va shartnomasiz. SuvHosil narxidan koʻproq tejamasa, shunchaki toʻxtatasiz."},
+  freeB:{en:"30 days free — all features",ru:"30 дней бесплатно — все функции",uz:"30 kun bepul — barcha imkoniyatlar"},
+  freeP:{en:"Start in Telegram in one minute. We remind you 3 days before the trial ends.",ru:"Начните в Telegram за минуту. Напомним за 3 дня до конца пробного периода.",uz:"Telegram'da bir daqiqada boshlang. Sinov tugashidan 3 kun oldin eslatamiz."},
+  start:{en:"Start free in Telegram",ru:"Начать бесплатно в Telegram",uz:"Telegram'da bepul boshlash"},
+  mo:{en:"so'm / month",ru:"сум / мес",uz:"soʻm / oy"},
+  yr:{en:"or {p} so'm a year — 2 months free",ru:"или {p} сум в год — 2 месяца в подарок",uz:"yoki yiliga {p} soʻm — 2 oy sovgʻa"},
+  from:{en:"from",ru:"от",uz:""},
+  moFrom:{en:"so'm / month",ru:"сум / мес",uz:"soʻmdan / oy"},
+  popular:{en:"Most chosen",ru:"Выбирают чаще",uz:"Eng koʻp tanlanadi"},
+  choose:{en:"Try 30 days free",ru:"30 дней бесплатно",uz:"30 kun bepul sinash"},
+  talk:{en:"Talk to us",ru:"Связаться",uz:"Bogʻlanish"},
+  x1h:{en:"Soil sensor kit",ru:"Комплект датчиков почвы",uz:"Tuproq sensori toʻplami"},
+  x1p:{en:"3 moisture sensors + solar gateway: 1 490 000 so'm once, or rent for 79 000 so'm a month.",ru:"3 датчика влажности + шлюз на солнечной батарее: 1 490 000 сум разово или аренда 79 000 сум в месяц.",uz:"3 ta namlik sensori + quyosh panelli shlyuz: bir martalik 1 490 000 soʻm yoki ijaraga oyiga 79 000 soʻm."},
+  x2h:{en:"Pilot farms",ru:"Пилотные хозяйства",uz:"Pilot xoʻjaliklar"},
+  x2p:{en:"Farms in the spring 2027 pilot use Farmer Pro free for the whole first season.",ru:"Хозяйства пилота весны 2027 года пользуются «Фермер Про» бесплатно весь первый сезон.",uz:"2027-yil bahorgi pilot xoʻjaliklari «Fermer Pro»dan butun birinchi mavsum bepul foydalanadi."},
+  x3h:{en:"Payment",ru:"Оплата",uz:"Toʻlov"},
+  x3p:{en:"Monthly or yearly, by card or bank transfer. Cancel any time in the bot: /stop.",ru:"Помесячно или за год, картой или переводом. Отменить можно в любой момент в боте: /stop.",uz:"Oylik yoki yillik, karta yoki bank oʻtkazmasi orqali. Istalgan payt botda bekor qilasiz: /stop."}
+};
+var PLANS=[
+  {id:"farmer",price:39000,hot:1,name:{en:"Farmer",ru:"Фермер",uz:"Fermer"},who:{en:"Family farm up to 20 ha",ru:"Семейное хозяйство до 20 га",uz:"20 gektargacha oilaviy xoʻjalik"},
+    f:{en:["Daily watering plan, up to 3 fields","7-day weather calendar and water diary","Unlimited AI agronomist, text & voice","30 leaf checks a month","Fertilizer plan per crop","Disease alerts from neighbours"],ru:["Ежедневный план полива, до 3 полей","Календарь погоды на 7 дней и дневник воды","ИИ-агроном без лимита, текстом и голосом","30 проверок листа в месяц","План удобрений по культуре","Тревоги о болезнях у соседей"],uz:["Kunlik sugʻorish rejasi, 3 tagacha dala","7 kunlik ob-havo taqvimi va suv kundaligi","Cheksiz AI agronom, matn va ovoz","Oyiga 30 ta barg tekshiruvi","Ekin boʻyicha oʻgʻit rejasi","Qoʻshnilardan kasallik ogohlantirishi"]}},
+  {id:"pro",price:99000,name:{en:"Farmer Pro",ru:"Фермер Про",uz:"Fermer Pro"},who:{en:"Large farm up to 100 ha",ru:"Крупное хозяйство до 100 га",uz:"100 gektargacha yirik xoʻjalik"},
+    f:{en:["Everything in Farmer, up to 10 fields","Soil sensors connected","Unlimited leaf checks","Season report (PDF) for the bank and cluster","Priority help from an agronomist"],ru:["Всё из «Фермера», до 10 полей","Подключение датчиков почвы","Проверки листа без лимита","Отчёт за сезон (PDF) для банка и кластера","Приоритетная помощь агронома"],uz:["Fermerdagi hammasi, 10 tagacha dala","Tuproq sensorlarini ulash","Cheksiz barg tekshiruvi","Bank va klaster uchun mavsum hisoboti (PDF)","Agronomdan birinchi navbatda yordam"]}},
+  {id:"cluster",price:450000,from:1,name:{en:"Cluster",ru:"Кластер",uz:"Klaster"},who:{en:"Clusters, agro firms, programs",ru:"Кластеры, агрофирмы, программы",uz:"Klasterlar, agrofirmalar, dasturlar"},
+    f:{en:["Unlimited fields and farmers","Dashboard for all fields","Disease map of your area","Sensor installation and training","Data export"],ru:["Поля и фермеры без лимита","Панель по всем полям","Карта болезней вашего района","Установка датчиков и обучение","Выгрузка данных"],uz:["Cheksiz dala va fermerlar","Barcha dalalar uchun panel","Hududingiz kasallik xaritasi","Sensor oʻrnatish va oʻqitish","Maʼlumotlarni eksport qilish"]}}
+];
+function PT(k,vars){ var e=PTX[k], b=LANG==="uzc"?"uz":LANG, v=(b in e)?e[b]:e.en; if(vars) Object.keys(vars).forEach(function(n){ v=v.split("{"+n+"}").join(vars[n]); }); return LANG==="uzc"?toCyr(v):v; }
+function renderPrice(){
+  var box=document.getElementById("priceWrap"); if(!box) return;
+  var money=function(x){ return x.toLocaleString("ru-RU").replace(/,/g," "); };
+  var plans=PLANS.map(function(p){
+    var amt = (p.from&&PT("from")?"<small>"+PT("from")+"</small> ":"")+money(p.price)+" <small>"+PT(p.from?"moFrom":"mo")+"</small>";
+    var yr = p.price && !p.from ? PT("yr",{p:money(p.price*10)}) : "";
+    var cta = p.from ? '<a class="btn btn-line" href="#contact">'+PT("talk")+'</a>' : '<a class="btn '+(p.hot?"btn-solid":"btn-line")+'" href="https://t.me/suvhosilbot" target="_blank" rel="noopener">'+PT("choose")+'</a>';
+    return '<div class="pr-plan'+(p.hot?" hot":"")+'">'+(p.hot?'<span class="badge">'+PT("popular")+'</span>':'')+'<h3>'+FL(p.name)+'</h3><p class="who">'+FL(p.who)+'</p><div class="amt">'+amt+'</div><div class="yr">'+yr+'</div><ul>'+FL(p.f).map(function(x){return "<li>"+x+"</li>";}).join("")+'</ul>'+cta+'</div>';
+  }).join("");
+  box.innerHTML=
+    '<div class="sec-head"><p class="eyebrow">'+PT("eyebrow")+'</p><h2>'+PT("h2")+'</h2><p class="lead">'+PT("lead")+'</p></div>'+
+    '<div class="pr-free"><div><b>🎁 '+PT("freeB")+'</b><p>'+PT("freeP")+'</p></div><a class="btn btn-solid" href="https://t.me/suvhosilbot" target="_blank" rel="noopener" style="background:#F5B942;color:#0E3A2B;border-color:#F5B942">'+PT("start")+' →</a></div>'+
+    '<div class="pr-plans">'+plans+'</div>'+
+    '<div class="pr-extra">'+["x1","x2","x3"].map(function(k){ return '<div><b>'+PT(k+"h")+'</b>'+PT(k+"p")+'</div>'; }).join("")+'</div>';
+}
+renderFert(); renderPrice();
 
 window.addEventListener("hashchange",route);
 route();
