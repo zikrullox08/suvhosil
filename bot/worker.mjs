@@ -18,10 +18,10 @@
 // Secrets (wrangler secret put): BOT_TOKEN, WEBHOOK_SECRET, ADMIN_CHAT_ID, SESSION_SECRET.
 // Bindings: USERS (KV), AI (Workers AI).
 
-import { createBot, planText, forecast, tashkentDate, REGIONS, CROPS, loc } from "./core.mjs";
+import { createBot, planText, planCalc, forecast, tashkentDate, REGIONS, CROPS, loc } from "./core.mjs";
 import { fertText } from "./fert.mjs";
 import { PLANS, planName, paidText, status as trialStatus } from "./trial.mjs";
-import { fieldsOf } from "./fields.mjs";
+import { fieldsOf, saveFields, syncMain, newFieldId, cleanName, fieldLimit } from "./fields.mjs";
 import { detectPrompt, parseDetect, detectionText, dt } from "./detect.mjs";
 import { chat, botAsk } from "./chat.mjs";
 import { transcribe } from "./voice.mjs";
@@ -318,10 +318,73 @@ async function apiMe(request, env) {
     if (Number.isInteger(b.settings.region) && b.settings.region >= 0 && b.settings.region < REGIONS.length) u.region = b.settings.region;
     if (CROPS[b.settings.crop]) u.crop = b.settings.crop;
     if (LANGS.includes(b.settings.lang)) u.lang = b.settings.lang;
+    syncMain(u);
     await env.USERS.put("u:" + me.id, JSON.stringify(u));
     return json(request, { ok: true, settings: publicSettings(u) });
   }
   return json(request, { ok: true });
+}
+
+/* ---------- "My farm" on the website: the bot farmer's fields, plans and plan status ---------- */
+// The website account and the bot are the same person when they signed in with Telegram:
+// the session id is the Telegram user id, which is also the bot chat id (key "u:<id>").
+async function farmView(env, id, u) {
+  const today = tashkentDate(), list = fieldsOf(u), cache = {}, fields = [];
+  for (const x of list) {
+    let days = [];
+    try {
+      if (!cache[x.region]) cache[x.region] = await forecast(REGIONS[x.region].c);
+      days = planCalc({ lang: "en", crop: x.crop, lastWatered: x.lastWatered }, cache[x.region]).days;
+    } catch (e) { console.error("farm forecast", e.message); }
+    fields.push({ id: x.id, name: x.name || null, region: x.region, crop: x.crop, lastWatered: x.lastWatered || null, days });
+  }
+  const st = trialStatus(u, today);
+  return { linked: true, today, lang: u.lang, subscribed: !!u.subscribed, fields, limit: fieldLimit(u, today),
+    trial: { state: st.state, left: st.left, until: st.until }, plan: u.plan || null, paidUntil: u.paidUntil || null,
+    asked: u.buyAsked === today ? u.buyPlan || "farmer" : null, fert: u.fert || null };
+}
+async function apiFarm(request, env) {
+  const me = await readSession(request, env.SESSION_SECRET);
+  if (!me) return json(request, { error: "signed_out" }, 401);
+  if (String(me.id).startsWith("g:")) return json(request, { linked: false, reason: "google" });
+  const key = "u:" + me.id;
+  const u = await env.USERS.get(key, "json");
+  if (!u || !u.lang || !fieldsOf(u).length) return json(request, { linked: false, reason: u ? "setup" : "nobot" });
+  if (request.method === "GET") return json(request, await farmView(env, me.id, u));
+
+  const b = await request.json().catch(() => null);
+  if (!b || typeof b.action !== "string") return json(request, { error: "bad_request" }, 400);
+  const today = tashkentDate(), list = fieldsOf(u).map((x) => Object.assign({}, x));
+  const find = (fid) => list.findIndex((x) => x.id === fid);
+  if (b.action === "watered") {
+    if (b.id === "all") list.forEach((x) => { x.lastWatered = today; });
+    else { const i = find(b.id); if (i < 0) return json(request, { error: "not_found" }, 404); list[i].lastWatered = today; }
+    saveFields(u, list);
+  } else if (b.action === "add") {
+    if (list.length >= fieldLimit(u, today)) return json(request, { error: "limit" }, 403);
+    const region = Number(b.region), last = Number(b.lastDays);
+    if (!Number.isInteger(region) || !REGIONS[region] || !CROPS[b.crop] || ![0, 2, 4, 8].includes(last)) return json(request, { error: "bad_request" }, 400);
+    const d = new Date(); d.setUTCDate(d.getUTCDate() - last);
+    list.push({ id: newFieldId(), name: cleanName(b.name) || null, region, crop: b.crop, lastWatered: tashkentDate(d) });
+    saveFields(u, list);
+  } else if (b.action === "rename") {
+    const i = find(b.id), name = cleanName(b.name);
+    if (i < 0) return json(request, { error: "not_found" }, 404);
+    list[i].name = name || null; saveFields(u, list);
+  } else if (b.action === "delete") {
+    const i = find(b.id);
+    if (i < 0) return json(request, { error: "not_found" }, 404);
+    if (list.length <= 1) return json(request, { error: "last_field" }, 400);
+    list.splice(i, 1); saveFields(u, list);
+  } else if (b.action === "buy") {
+    if (!PLANS[b.plan]) return json(request, { error: "bad_request" }, 400);
+    if (u.buyAsked !== today) {
+      u.buyAsked = today; u.buyPlan = b.plan;
+      await makeOnBuy(env)({ chat: String(me.id), user: u, plan: b.plan, from: { first_name: (me.n || "") + " (website)" } }).catch((e) => console.error("buy notify", e.message));
+    }
+  } else return json(request, { error: "bad_request" }, 400);
+  await env.USERS.put(key, JSON.stringify(u));
+  return json(request, await farmView(env, me.id, u));
 }
 
 /* ---------- admin overview (owner only) ---------- */
@@ -547,6 +610,7 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/login/start") return await apiLoginStart(request, env);
       if (request.method === "GET" && url.pathname === "/api/login/poll") return await apiLoginPoll(request, env);
       if ((request.method === "GET" || request.method === "PUT") && url.pathname === "/api/me") return await apiMe(request, env);
+      if ((request.method === "GET" || request.method === "POST") && url.pathname === "/api/farm") return await apiFarm(request, env);
       if (request.method === "POST" && url.pathname === "/api/sensor") return await apiSensor(request, env);
       if (request.method === "GET" && url.pathname === "/api/admin") return await apiAdmin(request, env);
       if (request.method === "POST" && url.pathname === "/api/admin/case") return await apiAdminCase(request, env);

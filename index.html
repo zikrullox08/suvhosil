@@ -438,6 +438,41 @@ input[type=range]{width:100%;accent-color:var(--turq)}
 .ad-table th,.ad-table td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 .ad-table th{font-size:.78rem;color:var(--muted);font-weight:600}
 .ad-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+/* ---------- MY FARM ---------- */
+.fm-h1{font:800 clamp(1.8rem,4vw,2.6rem)/1.1 var(--f-display);margin:12px 0 6px}
+.fm-empty{display:grid;gap:14px;justify-items:start;max-width:640px;margin-top:18px}
+.fm-status{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;background:#0E3A2B;color:#F5F1E4;border-radius:18px;padding:16px 20px;margin:18px 0 14px}
+.fm-status b{display:block;font-size:1.05rem}
+.fm-status small{color:#B7CBBE}
+.fm-status.ended b{color:#F5B942}
+.fm-buy{display:flex;flex-wrap:wrap;gap:8px}
+.fm-buy .btn-line{color:#F5F1E4;border-color:#5C8C76}
+.fm-asked{margin:0;color:#F5B942;max-width:46ch}
+.fm-msg{background:var(--amber-soft);color:var(--amber);border-radius:10px;padding:8px 12px;display:inline-block}
+.fm-top-acts{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:6px 0 12px}
+.fm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;margin-top:10px}
+.fm-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:10px;align-content:start}
+.fm-card header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fm-card h3{margin:0;font-size:1.15rem;overflow-wrap:anywhere}
+.fm-icon{all:unset;cursor:pointer;padding:6px 8px;border-radius:8px}
+.fm-icon:hover,.fm-icon:focus-visible{background:var(--surface-2)}
+.fm-meta{margin:0;color:var(--muted);font-size:.9rem}
+.fm-week{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.fm-d{display:grid;justify-items:center;gap:2px;padding:7px 2px;border-radius:10px;background:var(--surface-2);font-size:.75rem}
+.fm-d b{font-size:1.05rem;line-height:1.2}
+.fm-d small{color:var(--muted);font-variant-numeric:tabular-nums}
+.fm-d.water{background:var(--turq-soft);outline:2px solid var(--turq)}
+.fm-d.rain{background:color-mix(in srgb,var(--lapis) 18%,var(--surface))}
+.fm-d.far{opacity:.78}
+.fm-sum{margin:0;font-weight:600}
+.fm-acts{display:flex;flex-wrap:wrap;gap:8px}
+.fm-acts .btn{padding:8px 14px}
+.fm-del{color:var(--muted)}
+.fm-ren{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.fm-ren input{flex:1 1 160px;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.fm-add .field{display:grid;gap:4px}
+.fm-add select,.fm-add input{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.fm-add .btn{justify-self:start}
 .ad-pay{display:flex;gap:6px;align-items:center}
 .ad-pay select{font:inherit;font-size:.82rem;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .ad-mini{padding:4px 10px;font-size:.8rem;min-height:0}
@@ -903,6 +938,7 @@ footer .logo{color:var(--ink);font-size:1.05rem}
         <li><a href="#field" data-i18n="nav.fd">My field</a></li>
         <li><a href="#weather" data-i18n="nav.wx">Weather</a></li>
         <li><a href="#diary" data-i18n="nav.dy">Water diary</a></li>
+        <li><a href="#farm" data-i18n="nav.farm">My farm</a></li>
         <li><a href="#detector" data-i18n="nav.det">Disease detector</a></li>
         <li><a href="#model" data-i18n="nav.model">Model</a></li>
         <li><a href="#season" data-i18n="nav.season">Season plan</a></li>
@@ -1591,6 +1627,27 @@ footer .logo{color:var(--ink);font-size:1.05rem}
 </div>
 
 <!-- ===== ADMIN: owner-only overview, shown at #admin ===== -->
+<div class="app" id="farmApp" hidden>
+  <header class="app-top">
+    <div class="wrap app-top-in">
+      <a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></svg><span>suv<span class="lm-h">hosil</span></span></a>
+      <span class="app-name" data-i18n="fm.title">My farm</span>
+      <div class="langs" role="group" aria-label="Language / Til / Язык">
+        <button type="button" data-lang="uz" lang="uz">Oʻzbekcha</button>
+        <button type="button" data-lang="uzc" lang="uz-Cyrl">Ўзбекча</button>
+        <button type="button" data-lang="ru" lang="ru">Русский</button>
+        <button type="button" data-lang="en" lang="en">English</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap app-main">
+    <a class="back" href="#home" data-i18n="fm.back">← Back to the main page</a>
+    <h1 class="fm-h1" data-i18n="fm.title">My farm</h1>
+    <p class="lead" data-i18n="fm.lead">Your fields from the Telegram bot: this week’s watering, fertilizer and your plan.</p>
+    <div id="fmBody"></div>
+  </main>
+</div>
+
 <div class="app" id="adminApp" hidden>
   <header class="app-top">
     <div class="wrap app-top-in">
@@ -1733,7 +1790,8 @@ footer .logo{color:var(--ink);font-size:1.05rem}
       <p class="k-note" id="kTgOnly" hidden data-i18n="k.tgOnly">Bot settings (region, crop, morning plans) work with a Telegram account. Your water diary is saved to this Google account.</p>
       <p class="k-sync" id="kSync"></p>
       <div class="k-acts">
-        <a class="btn btn-solid" href="#diary" id="kToDiary" data-i18n="k.toDiary">My water diary</a>
+        <a class="btn btn-solid" href="#farm" id="kToFarm" data-i18n="k.toFarm">My farm</a>
+        <a class="btn btn-line" href="#diary" id="kToDiary" data-i18n="k.toDiary">My water diary</a>
         <a class="btn btn-line" href="https://t.me/suvhosilbot" target="_blank" rel="noopener" data-i18n="k.openBot">Open the bot</a>
         <a class="btn btn-line" href="#admin" id="kAdmin" hidden data-i18n="k.admin">Admin panel</a>
         <button class="btn btn-line" id="kLogout" type="button" data-i18n="k.logout">Sign out</button>
@@ -1791,7 +1849,7 @@ var RU = {
 "fd.add":"Добавить датчик","fd.signin":"Войдите, чтобы подключить свои датчики. Поле и его показания хранятся в вашем аккаунте.",
 "fd.newH":"Новый датчик","fd.name":"Название (где стоит)","fd.namePh":"например, Поле 1, северный угол","fd.create":"Создать датчик","fd.cancel":"Отмена",
 "fd.keyH":"Датчик готов. Сохраните эти две строки сейчас.","fd.keyP":"Впишите их в программу датчика. Ключ показывается только один раз; если потеряете его, удалите датчик и создайте новый.",
-"fd.test":"Отправить тестовое показание","fd.fw":"Программа датчика и схема подключения","nav.faq":"Вопросы","nav.fert":"Удобрения","nav.price":"Цены",
+"fd.test":"Отправить тестовое показание","fd.fw":"Программа датчика и схема подключения","nav.faq":"Вопросы","nav.farm":"Моё хозяйство","k.toFarm":"Моё хозяйство","fm.title":"Моё хозяйство","fm.back":"← На главную","fm.lead":"Ваши поля из Telegram-бота: полив на неделю, удобрения и тариф. Изменения здесь сразу видны в боте.","nav.fert":"Удобрения","nav.price":"Цены",
 "cl.eyebrow":"Калькулятор экономии","cl.h2":"Сколько может сэкономить ваше хозяйство за сезон?",
 "cl.lead":"Укажите поле и насос. Расчёт исходит из обычной экономии 15–25%, когда полив идёт по почве и погоде, а не по жёсткому графику.",
 "cl.norm":"Сколько воды вы даёте сейчас, м³ на гектар за сезон","cl.water":"Сэкономлено воды","cl.elec":"Сэкономлено электричества","cl.money":"Сэкономлено денег","cl.season":"за сезон",
@@ -1907,7 +1965,7 @@ var UZ = {
 "fd.add":"Sensor qoʻshish","fd.signin":"Sensorlaringizni ulash uchun kiring. Dalangiz va uning koʻrsatkichlari akkauntingizda saqlanadi.",
 "fd.newH":"Yangi sensor","fd.name":"Nomi (qayerda turibdi)","fd.namePh":"masalan, 1-dala, shimoliy burchak","fd.create":"Sensorni yaratish","fd.cancel":"Bekor qilish",
 "fd.keyH":"Sensor tayyor. Bu ikki qatorni hozir saqlab qoʻying.","fd.keyP":"Ularni sensor dasturiga yozing. Kalit faqat bir marta koʻrsatiladi; yoʻqotsangiz, sensorni oʻchirib, yangisini yarating.",
-"fd.test":"Sinov koʻrsatkichini yuborish","fd.fw":"Sensor dasturi va ulanish sxemasi","nav.faq":"Savollar","nav.fert":"Oʻgʻitlar","nav.price":"Narxlar",
+"fd.test":"Sinov koʻrsatkichini yuborish","fd.fw":"Sensor dasturi va ulanish sxemasi","nav.faq":"Savollar","nav.farm":"Mening xoʻjaligim","k.toFarm":"Mening xoʻjaligim","fm.title":"Mening xoʻjaligim","fm.back":"← Bosh sahifaga","fm.lead":"Telegram botdagi dalalaringiz: haftalik sugʻorish, oʻgʻit va tarifingiz. Bu yerdagi oʻzgarishlar botda darhol koʻrinadi.","nav.fert":"Oʻgʻitlar","nav.price":"Narxlar",
 "cl.eyebrow":"Tejash kalkulyatori","cl.h2":"Xoʻjaligingiz bir mavsumda qancha tejashi mumkin?",
 "cl.lead":"Dalangiz va nasosingiz maʼlumotini kiriting. Hisob sugʻorish qatʼiy jadval boʻyicha emas, tuproq va ob-havoga qarab qilinganda odatda 15–25% tejalishiga asoslanadi.",
 "cl.norm":"Hozir beradigan suvingiz, bir mavsumda 1 gektarga m³","cl.water":"Tejalgan suv","cl.elec":"Tejalgan elektr","cl.money":"Tejalgan pul","cl.season":"bir mavsumda",
@@ -2141,7 +2199,7 @@ function applyStatic(){
 function setLang(l){
   LANG=l;
   try{ localStorage.setItem("suvhosil-lang", l); }catch(e){}
-  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); if((typeof WTX==="object"&&WTX)) renderWatch(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh(); renderAuth(); clFill(); renderCalc(); if(typeof FTX==="object"&&FTX){ renderFert(); renderPrice(); } fixDemoLinks(); renderField(); renderAdmin();
+  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); if((typeof WTX==="object"&&WTX)) renderWatch(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh(); renderAuth(); clFill(); renderCalc(); if(typeof FTX==="object"&&FTX){ renderFert(); renderPrice(); } if(typeof FMX==="object"&&FMX) renderFarm(); fixDemoLinks(); renderField(); renderAdmin();
 }
 
 /* ---------- chat toggle ---------- */
@@ -2862,6 +2920,7 @@ function authHeaders(){ return {"Content-Type":"application/json","Authorization
 function initial(n){ return (String(n||"?").trim().charAt(0)||"?").toUpperCase(); }
 function setAv(el){ el.innerHTML=""; if(sess&&sess.user&&sess.user.photo_url){ var im=document.createElement("img"); im.src=sess.user.photo_url; im.alt=""; el.appendChild(im); } else el.textContent=initial(sess&&sess.user&&sess.user.first_name); }
 function renderAuth(){
+  if(typeof FMX==="object"&&FMX&&location.hash==="#farm") setTimeout(function(){ loadFarm(); },0);
   var lbl=dyEl("kLabel"), av=dyEl("kAv"), inV=dyEl("kInView"), outV=dyEl("kOutView");
   var note=document.querySelector('[data-i18n="dy.local"]');
   if(sess&&sess.user){
@@ -3338,19 +3397,20 @@ if(PAGE==="site") loadField();
 introStart();
 
 /* ================= ROUTER: #detector opens the detector as its own page ================= */
-var homeEl=document.getElementById("home"), appEl=document.getElementById("detectorApp"), demoEl=document.getElementById("demoApp"), adminEl=document.getElementById("adminApp");
+var homeEl=document.getElementById("home"), appEl=document.getElementById("detectorApp"), demoEl=document.getElementById("demoApp"), adminEl=document.getElementById("adminApp"), farmEl=document.getElementById("farmApp");
 function route(){
   var h=location.hash.replace("#","");
   if(PAGE==="demo"){
     // old links like suvhosil/#weather or #detector belong to the website now
     if(h && h!=="demo" && h!=="home" && h!=="top" && h!=="simulator" && INFO.indexOf(h)<0 && SHARED.indexOf(h)<0){ location.replace("app.html#"+h); return; }
-    homeEl.hidden=true; appEl.hidden=true; adminEl.hidden=true; demoEl.hidden=false;
+    homeEl.hidden=true; appEl.hidden=true; adminEl.hidden=true; farmEl.hidden=true; demoEl.hidden=false;
     if(h==="simulator"||INFO.indexOf(h)>-1||SHARED.indexOf(h)>-1){ var target=document.getElementById(h); if(target) requestAnimationFrame(function(){ target.scrollIntoView(); }); }
     return;
   }
   if(h==="demo"){ location.replace("./"); return; }
-  var app = h==="detector", adm = h==="admin";
-  homeEl.hidden = app||adm; appEl.hidden = !app; demoEl.hidden = true; adminEl.hidden = !adm;
+  var app = h==="detector", adm = h==="admin", farm = h==="farm";
+  homeEl.hidden = app||adm||farm; appEl.hidden = !app; demoEl.hidden = true; adminEl.hidden = !adm; farmEl.hidden = !farm;
+  if(farm){ window.scrollTo(0,0); loadFarm(); return; }
   if(adm){ window.scrollTo(0,0); loadAdmin(); loadWatch(); return; }
   if(app) loadWatch();
   if(app){ window.scrollTo(0,0); requestAnimationFrame(function(){ window.scrollTo(0,0); }); return; }
@@ -3729,6 +3789,152 @@ function renderPrice(){
     '<div class="pr-extra">'+["x1","x2","x3"].map(function(k){ return '<div><b>'+PT(k+"h")+'</b>'+PT(k+"p")+'</div>'; }).join("")+'</div>';
 }
 renderFert(); renderPrice();
+
+/* ================= MY FARM (the bot farmer's fields on the website) ================= */
+var FMX={
+  title:{en:"My farm",ru:"Моё хозяйство",uz:"Mening xoʻjaligim"},
+  lead:{en:"Your fields from the Telegram bot: this week’s watering, fertilizer and your plan. Changes here appear in the bot right away.",ru:"Ваши поля из Telegram-бота: полив на неделю, удобрения и тариф. Изменения здесь сразу видны в боте.",uz:"Telegram botdagi dalalaringiz: haftalik sugʻorish, oʻgʻit va tarifingiz. Bu yerdagi oʻzgarishlar botda darhol koʻrinadi."},
+  signin:{en:"Sign in with Telegram to see your fields.",ru:"Войдите через Telegram, чтобы увидеть свои поля.",uz:"Dalalaringizni koʻrish uchun Telegram orqali kiring."},
+  signinBtn:{en:"Sign in",ru:"Войти",uz:"Kirish"},
+  google:{en:"Your fields live in the Telegram bot. Sign out and sign in with Telegram to see them here; your water diary stays in this Google account.",ru:"Ваши поля хранятся в Telegram-боте. Выйдите и войдите через Telegram, чтобы увидеть их здесь; дневник воды остаётся в этом Google-аккаунте.",uz:"Dalalaringiz Telegram botda saqlanadi. Ularni bu yerda koʻrish uchun chiqib, Telegram orqali kiring; suv kundaligi shu Google hisobida qoladi."},
+  nobot:{en:"You haven’t set up the bot yet. Open @suvhosilbot, press Start and choose your region and crop — your field will appear here.",ru:"Вы ещё не настроили бота. Откройте @suvhosilbot, нажмите «Старт» и выберите область и культуру — поле появится здесь.",uz:"Siz hali botni sozlamagansiz. @suvhosilbot ni oching, «Start» ni bosing, viloyat va ekinni tanlang — dalangiz shu yerda paydo boʻladi."},
+  openBot:{en:"Open the bot",ru:"Открыть бота",uz:"Botni ochish"},
+  loading:{en:"Loading your fields…",ru:"Загружаем ваши поля…",uz:"Dalalaringiz yuklanmoqda…"},
+  fail:{en:"Couldn’t load. Check the internet and try again.",ru:"Не удалось загрузить. Проверьте интернет и попробуйте ещё раз.",uz:"Yuklab boʻlmadi. Internetni tekshirib, qayta urinib koʻring."},
+  retry:{en:"Try again",ru:"Ещё раз",uz:"Qayta urinish"},
+  stTrial:{en:"Free month: {n} days left (until {d})",ru:"Бесплатный месяц: осталось {n} дн. (до {d})",uz:"Bepul oy: {n} kun qoldi ({d} gacha)"},
+  stEnded:{en:"Your free month is over — pick a plan to continue",ru:"Бесплатный месяц закончился — выберите тариф",uz:"Bepul oyingiz tugadi — davom etish uchun tarif tanlang"},
+  stPaid:{en:"{p} until {d}. Thank you!",ru:"«{p}» до {d}. Спасибо!",uz:"«{p}» {d} gacha. Rahmat!"},
+  fieldsN:{en:"Fields: {n} of {max}",ru:"Поля: {n} из {max}",uz:"Dalalar: {n} / {max}"},
+  plans:{en:["Farmer · 39 000 so’m/mo","Farmer Pro · 99 000 so’m/mo","Cluster · from 450 000"],ru:["Фермер · 39 000 сум/мес","Фермер Про · 99 000 сум/мес","Кластер · от 450 000"],uz:["Fermer · 39 000 soʻm/oy","Fermer Pro · 99 000 soʻm/oy","Klaster · 450 000 soʻmdan"]},
+  planNames:{en:["Farmer","Farmer Pro","Cluster"],ru:["Фермер","Фермер Про","Кластер"],uz:["Fermer","Fermer Pro","Klaster"]},
+  asked:{en:"Request for “{p}” sent today. The administrator will contact you on Telegram.",ru:"Заявка на «{p}» отправлена сегодня. Администратор свяжется с вами в Telegram.",uz:"«{p}» uchun soʻrov bugun yuborildi. Administrator Telegram'da bogʻlanadi."},
+  fieldN:{en:"Field {n}",ru:"Поле {n}",uz:"{n}-dala"},
+  main:{en:"main field",ru:"основное поле",uz:"asosiy dala"},
+  last:{en:"last watered {d}",ru:"последний полив {d}",uz:"oxirgi sugʻorish {d}"},
+  sumWater:{en:"Water on: {d}",ru:"Поливать: {d}",uz:"Sugʻorish kunlari: {d}"},
+  sumNone:{en:"No watering needed in the next 7 days",ru:"В ближайшие 7 дней полив не нужен",uz:"Keyingi 7 kunda sugʻorish shart emas"},
+  noWx:{en:"Weather is not available right now.",ru:"Прогноз сейчас недоступен.",uz:"Ob-havo hozircha mavjud emas."},
+  watered:{en:"💧 I watered today",ru:"💧 Полил сегодня",uz:"💧 Bugun sugʻordim"},
+  wateredAll:{en:"💧 Watered all fields today",ru:"💧 Полил все поля сегодня",uz:"💧 Bugun hammasini sugʻordim"},
+  fert:{en:"🌱 Fertilizer plan",ru:"🌱 План удобрений",uz:"🌱 Oʻgʻit rejasi"},
+  rename:{en:"Rename",ru:"Переименовать",uz:"Nomini oʻzgartirish"},
+  del:{en:"Delete",ru:"Удалить",uz:"Oʻchirish"},
+  save:{en:"Save",ru:"Сохранить",uz:"Saqlash"},
+  cancel:{en:"Cancel",ru:"Отмена",uz:"Bekor"},
+  delQ:{en:"Delete the field “{n}”?",ru:"Удалить поле «{n}»?",uz:"«{n}» dalasini oʻchirasizmi?"},
+  addH:{en:"Add a field",ru:"Добавить поле",uz:"Dala qoʻshish"},
+  name:{en:"Name (optional)",ru:"Название (необязательно)",uz:"Nomi (ixtiyoriy)"},
+  namePh:{en:"e.g. By the house",ru:"например, У дома",uz:"masalan, Uy oldidagi"},
+  region:{en:"Region",ru:"Область",uz:"Viloyat"},
+  crop:{en:"Crop",ru:"Культура",uz:"Ekin"},
+  lastQ:{en:"Last watered",ru:"Последний полив",uz:"Oxirgi sugʻorish"},
+  lastOpts:{en:["Today","1–2 days ago","3–5 days ago","Over a week ago"],ru:["Сегодня","1–2 дня назад","3–5 дней назад","Больше недели"],uz:["Bugun","1–2 kun oldin","3–5 kun oldin","Bir haftadan koʻp"]},
+  addBtn:{en:"Add field",ru:"Добавить",uz:"Qoʻshish"},
+  limit:{en:"Your plan allows {max} fields. For more, choose Farmer Pro (10 fields).",ru:"Ваш тариф позволяет {max} полей. Для большего — «Фермер Про» (10 полей).",uz:"Tarifingizda {max} tagacha dala. Koʻproq uchun «Fermer Pro» (10 ta dala)."},
+  saving:{en:"Saving…",ru:"Сохраняем…",uz:"Saqlanmoqda…"},
+  errSave:{en:"Couldn’t save. Try again.",ru:"Не удалось сохранить. Попробуйте ещё раз.",uz:"Saqlab boʻlmadi. Qayta urinib koʻring."},
+  legend:{en:"💧 water · 🌧 rain is enough · ✓ no need",ru:"💧 полив · 🌧 хватит дождя · ✓ не нужно",uz:"💧 sugʻorish · 🌧 yomgʻir yetadi · ✓ shart emas"},
+  days:{en:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],ru:["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],uz:["Du","Se","Chor","Pay","Ju","Shan","Yak"]},
+  today:{en:"Today",ru:"Сегодня",uz:"Bugun"},
+  todayS:{en:"Today",ru:"Сег.",uz:"Bugun"},
+  morningOff:{en:"Morning messages are off in the bot. Send /start there to turn them on.",ru:"Утренние сообщения в боте выключены. Отправьте там /start, чтобы включить.",uz:"Botda ertalabki xabarlar oʻchirilgan. Yoqish uchun botga /start yuboring."}
+};
+function FM(k,vars){ var e=FMX[k], v=e[base()]||e.en; if(LANG==="uzc") v=Array.isArray(v)?v.map(toCyr):toCyr(v); if(vars&&!Array.isArray(v)) Object.keys(vars).forEach(function(n){ v=v.split("{"+n+"}").join(vars[n]); }); return v; }
+function fmEsc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var fmData=null, fmLoading=false, fmErr=false, fmBusy=false, fmEdit=null, fmMsg="", fmFor=null;
+var FM_PLANS=["farmer","pro","cluster"], FM_FERT={cotton:"cotton",wheat:"wheat",veg:"tomato",orchard:"apple"};
+function fmDmy(iso){ return iso?iso.slice(8,10)+"."+iso.slice(5,7)+"."+iso.slice(0,4):""; }
+function fmFieldName(f,i){ return f.name?fmEsc(f.name):fmEsc(FM("fieldN",{n:i+1})); }
+function fmCall(method,body){
+  return fetch(API+"/api/farm",{method:method,headers:authHeaders(),body:body?JSON.stringify(body):undefined})
+    .then(function(r){ if(r.status===401){ signOut(); throw 0; } return r.json().then(function(j){ if(!r.ok) throw j; return j; }); });
+}
+function loadFarm(force){
+  var who=sess&&sess.user?String(sess.user.id):null;
+  if(!who){ fmData=null; fmFor=null; renderFarm(); return; }
+  if(!force&&fmData&&fmFor===who){ renderFarm(); return; }
+  if(fmLoading) return;
+  fmLoading=true; fmErr=false; renderFarm();
+  fmCall("GET").then(function(j){ fmData=j; fmFor=who; }).catch(function(){ fmErr=true; })
+    .then(function(){ fmLoading=false; renderFarm(); });
+}
+function fmAct(body){
+  if(fmBusy) return; fmBusy=true; fmMsg=FM("saving"); renderFarm();
+  fmCall("POST",body).then(function(j){ fmData=j; fmMsg=""; fmEdit=null; })
+    .catch(function(e){ fmMsg=e&&e.error==="limit"?FM("limit",{max:fmData?fmData.limit:3}):FM("errSave"); })
+    .then(function(){ fmBusy=false; renderFarm(); });
+}
+function fmWeek(f){
+  if(!f.days||!f.days.length) return '<p class="note">'+FM("noWx")+'</p>';
+  var dn=FM("days");
+  var cells=f.days.map(function(d,i){
+    var wd=i===0?FM("todayS"):dn[(new Date(d.date+"T00:00:00Z").getUTCDay()+6)%7];
+    var ic=d.st==="water"?"💧":(d.st==="rain"?"🌧":"✓");
+    return '<li class="fm-d '+d.st+(i>=4?' far':'')+'" title="'+fmEsc(d.date)+": "+d.tmax+"°/"+d.tmin+"°, "+d.rain+' mm"><span>'+fmEsc(wd)+'</span><b>'+ic+'</b><small>'+d.tmax+'°</small></li>';
+  }).join("");
+  var wd2=f.days.filter(function(d){ return d.st==="water"; }).map(function(d,i){ var j=f.days.indexOf(d); return j===0?FM("today"):dn[(new Date(d.date+"T00:00:00Z").getUTCDay()+6)%7]; });
+  return '<ol class="fm-week">'+cells+'</ol><p class="fm-sum">'+(wd2.length?FM("sumWater",{d:fmEsc(wd2.join(", "))}):FM("sumNone"))+'</p>';
+}
+function renderFarm(){
+  var box=dyEl("fmBody"); if(!box) return;
+  var regions=D("regions");
+  if(!(sess&&sess.user)){ box.innerHTML='<div class="panel fm-empty"><p>'+FM("signin")+'</p><button class="btn btn-solid" type="button" id="fmSignin">'+FM("signinBtn")+'</button></div>'; return; }
+  if(fmLoading&&!fmData){ box.innerHTML='<p class="note">'+FM("loading")+'</p>'; return; }
+  if(fmErr&&!fmData){ box.innerHTML='<div class="panel fm-empty"><p>'+FM("fail")+'</p><button class="btn btn-line" type="button" id="fmRetry">'+FM("retry")+'</button></div>'; return; }
+  if(!fmData) return;
+  if(!fmData.linked){
+    box.innerHTML='<div class="panel fm-empty"><p>'+FM(fmData.reason==="google"?"google":"nobot")+'</p>'+(fmData.reason==="google"?'':'<a class="btn btn-solid" href="https://t.me/suvhosilbot" target="_blank" rel="noopener">'+FM("openBot")+' →</a>')+'</div>'; return;
+  }
+  var d=fmData, t=d.trial, pn=FM("planNames"), html="";
+  var st=t.state==="paid"?FM("stPaid",{p:pn[Math.max(0,FM_PLANS.indexOf(d.plan))],d:fmDmy(d.paidUntil)}):(t.state==="trial"?FM("stTrial",{n:t.left,d:fmDmy(t.until)}):FM("stEnded"));
+  html+='<div class="fm-status '+t.state+'"><div><b>'+st+'</b><small>'+FM("fieldsN",{n:d.fields.length,max:d.limit})+'</small></div>';
+  if(d.asked) html+='<p class="fm-asked">'+FM("asked",{p:pn[Math.max(0,FM_PLANS.indexOf(d.asked))]})+'</p>';
+  else if(t.state!=="paid"||t.left<=3) html+='<div class="fm-buy">'+FM("plans").map(function(p,i){ return '<button type="button" class="btn '+(i===0?'btn-solid':'btn-line')+'" data-fmbuy="'+FM_PLANS[i]+'">'+fmEsc(p)+'</button>'; }).join("")+'</div>';
+  html+='</div>';
+  if(!d.subscribed) html+='<p class="note">'+FM("morningOff")+'</p>';
+  if(fmMsg) html+='<p class="fm-msg" role="status">'+fmEsc(fmMsg)+'</p>';
+  if(d.fields.length>1) html+='<div class="fm-top-acts"><button class="btn btn-line" type="button" data-fmwat="all">'+FM("wateredAll")+'</button><span class="note">'+FM("legend")+'</span></div>';
+  else html+='<p class="note">'+FM("legend")+'</p>';
+  html+='<div class="fm-grid">'+d.fields.map(function(f,i){
+    var head=fmEdit===f.id
+      ? '<form class="fm-ren" data-fmren="'+fmEsc(f.id)+'"><input id="fmRenIn" maxlength="30" value="'+(f.name?fmEsc(f.name):"")+'" placeholder="'+fmEsc(FM("namePh"))+'" aria-label="'+fmEsc(FM("rename"))+'"><button class="btn btn-solid" type="submit">'+FM("save")+'</button><button class="btn btn-line" type="button" data-fmcancel="1">'+FM("cancel")+'</button></form>'
+      : '<h3>'+(i===0?'<span class="fm-star" title="'+fmEsc(FM("main"))+'">⭐</span> ':'')+fmFieldName(f,i)+'</h3><button class="fm-icon" type="button" data-fmedit="'+fmEsc(f.id)+'" aria-label="'+fmEsc(FM("rename"))+'">✏️</button>';
+    return '<article class="fm-card"><header>'+head+'</header>'+
+      '<p class="fm-meta">'+fmEsc(regions[f.region]||"")+' · '+cropLabel(f.crop)+(f.lastWatered?' · '+FM("last",{d:fmDmy(f.lastWatered)}):'')+'</p>'+
+      fmWeek(f)+
+      '<div class="fm-acts"><button class="btn btn-solid" type="button" data-fmwat="'+fmEsc(f.id)+'">'+FM("watered")+'</button><button class="btn btn-line" type="button" data-fmfert="'+fmEsc(f.crop)+'">'+FM("fert")+'</button>'+
+      (d.fields.length>1?'<button class="btn btn-line fm-del" type="button" data-fmdel="'+fmEsc(f.id)+'" data-fmname="'+fmFieldName(f,i)+'">'+FM("del")+'</button>':'')+'</div></article>';
+  }).join("");
+  if(d.fields.length<d.limit){
+    html+='<form class="fm-card fm-add" id="fmAdd"><h3>➕ '+FM("addH")+'</h3>'+
+      '<div class="field"><label for="fmAddRegion">'+FM("region")+'</label><select id="fmAddRegion">'+regions.map(function(r,i){ return '<option value="'+i+'">'+fmEsc(r)+'</option>'; }).join("")+'</select></div>'+
+      '<div class="field"><label for="fmAddCrop">'+FM("crop")+'</label><select id="fmAddCrop">'+Object.keys(CROPS).map(function(k){ return '<option value="'+k+'">'+cropLabel(k)+'</option>'; }).join("")+'</select></div>'+
+      '<div class="field"><label for="fmAddLast">'+FM("lastQ")+'</label><select id="fmAddLast">'+FM("lastOpts").map(function(o,i){ return '<option value="'+[0,2,4,8][i]+'"'+(i===1?' selected':'')+'>'+fmEsc(o)+'</option>'; }).join("")+'</select></div>'+
+      '<div class="field"><label for="fmAddName">'+FM("name")+'</label><input id="fmAddName" maxlength="30" placeholder="'+fmEsc(FM("namePh"))+'"></div>'+
+      '<button class="btn btn-solid" type="submit">'+FM("addBtn")+'</button></form>';
+  } else html+='<div class="fm-card fm-add"><p>'+FM("limit",{max:d.limit})+'</p></div>';
+  html+='</div>';
+  box.innerHTML=html;
+  if(fmEdit){ var ri=document.getElementById("fmRenIn"); if(ri){ ri.focus(); } }
+}
+document.addEventListener("click",function(e){
+  var t=e.target.closest?e.target:null; if(!t||!document.getElementById("farmApp")||document.getElementById("farmApp").hidden) return;
+  var b;
+  if((b=t.closest("#fmSignin"))) return openKirish();
+  if((b=t.closest("#fmRetry"))) return loadFarm(true);
+  if((b=t.closest("[data-fmwat]"))) return fmAct({action:"watered",id:b.getAttribute("data-fmwat")});
+  if((b=t.closest("[data-fmedit]"))){ fmEdit=b.getAttribute("data-fmedit"); fmMsg=""; return renderFarm(); }
+  if((b=t.closest("[data-fmcancel]"))){ fmEdit=null; return renderFarm(); }
+  if((b=t.closest("[data-fmdel]"))){ if(window.confirm(FM("delQ",{n:b.getAttribute("data-fmname")}))) fmAct({action:"delete",id:b.getAttribute("data-fmdel")}); return; }
+  if((b=t.closest("[data-fmbuy]"))) return fmAct({action:"buy",plan:b.getAttribute("data-fmbuy")});
+  if((b=t.closest("[data-fmfert]"))){ var k=FM_FERT[b.getAttribute("data-fmfert")]||"cotton"; if(typeof FTX==="object"&&FTX){ fzCrop=k; fzSave(); renderFert(); } location.hash="#fert"; return; }
+});
+document.addEventListener("submit",function(e){
+  var f=e.target;
+  if(f.id==="fmAdd"){ e.preventDefault(); fmAct({action:"add",region:+dyEl("fmAddRegion").value,crop:dyEl("fmAddCrop").value,lastDays:+dyEl("fmAddLast").value,name:dyEl("fmAddName").value}); }
+  else if(f.getAttribute&&f.getAttribute("data-fmren")){ e.preventDefault(); fmAct({action:"rename",id:f.getAttribute("data-fmren"),name:dyEl("fmRenIn").value}); }
+});
 
 window.addEventListener("hashchange",route);
 route();

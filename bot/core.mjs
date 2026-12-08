@@ -221,7 +221,7 @@ export function planCalc(u, d, sensor) {
     const tpl = lang === "uzc" ? toCyr(SENSOR_TX.uz) : (SENSOR_TX[lang] || SENSOR_TX.uz);
     sensorLine = tpl.replace("{n}", sensor.name || "").replace("{v}", sensor.vwc).replace("{a}", sensor.ageMin) + "\n";
   }
-  const lines = [], waterDays = [];
+  const lines = [], waterDays = [], days = [];
   for (let i = 0; i < d.time.length; i++) {
     const rain = +d.precipitation_sum[i] || 0, et0 = +d.et0_fao_evapotranspiration[i] || 0;
     const prob = d.precipitation_probability_max ? d.precipitation_probability_max[i] : null;
@@ -233,10 +233,11 @@ export function planCalc(u, d, sensor) {
     const tmax = Math.round(d.temperature_2m_max[i]), tmin = Math.round(d.temperature_2m_min[i]), wind = d.wind_speed_10m_max[i] || 0;
     let status = t(lang, st);
     if (st === "water") { waterDays.push(name); status += wind >= 25 ? t(lang, "windy") : (tmax >= 30 ? t(lang, "early") : ""); }
+    days.push({ date: d.time[i], st, tmax, tmin, rain: Math.round(rain * 10) / 10, prob: prob == null ? null : prob });
     lines.push(name + " " + d.time[i].slice(8, 10) + "." + d.time[i].slice(5, 7) + ": " + tmax + "°/" + tmin + "°, " +
       t(lang, "rainW") + " " + rain.toFixed(1) + " " + t(lang, "mm") + (prob != null && rain >= 0.5 ? " (" + prob + "%)" : "") + " — " + status + (i >= 4 ? " ~" : ""));
   }
-  return { lines, waterDays, sensorLine };
+  return { lines, waterDays, sensorLine, days };
 }
 
 /* ---------------- the bot ---------------- */
