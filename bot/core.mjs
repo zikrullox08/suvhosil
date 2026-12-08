@@ -1,6 +1,8 @@
 // SuvHosil bot: shared logic used by both the Cloudflare Worker (worker.mjs)
 // and the local version (local.mjs). Storage and the bot token are passed in.
 
+import { FERT_CROPS, fertCropName, defaultFertCrop, seasonPlan, dueStage, reminder, fertText } from "./fert.mjs";
+
 export const SITE = "https://zikrullox08.github.io/suvhosil/";
 
 /* ---------------- Uzbek Latin -> Cyrillic ---------------- */
@@ -74,12 +76,12 @@ const TX = {
     voiceErr: "🎙 Ovozli xabarni hozir oʻqib boʻlmadi. Birozdan keyin qayta urinib koʻring yoki yozib yuboring.",
     aiErr: "Hozir javob bera olmadim. Birozdan keyin qayta soʻrang.",
     aiLimit: "Bugungi savollar limiti tugadi. Ertaga qayta soʻrang. Sugʻorish rejasi: /plan",
-    help: "Savolingizni yozing yoki 🎙 ovozli xabar yuboring — AI agronom javob beradi. Barg suratini yuborsangiz, kasallikni tekshiraman.\n\nBuyruqlar:\n/plan — 7 kunlik sugʻorish rejasi\n/settings — viloyat, ekin yoki tilni oʻzgartirish\n/stop — kunlik xabarlarni toʻxtatish\n/start — qaytadan boshlash\n\nSayt: " + SITE,
+    help: "Savolingizni yozing yoki 🎙 ovozli xabar yuboring — AI agronom javob beradi. Barg suratini yuborsangiz, kasallikni tekshiraman.\n\nBuyruqlar:\n/plan — 7 kunlik sugʻorish rejasi\n/ogit — oʻgʻit rejasi: nima, qancha, qachon\n/settings — viloyat, ekin yoki tilni oʻzgartirish\n/stop — kunlik xabarlarni toʻxtatish\n/start — qaytadan boshlash\n\nSayt: " + SITE,
     stop: "Kunlik xabarlar toʻxtatildi. Qayta yoqish uchun /start bosing.",
     wxErr: "Ob-havoni hozir yuklab boʻlmadi. Birozdan keyin /plan ni qayta bosing.",
     needSetup: "Avval sozlab olaylik: /start",
     today: "Bugun", days: ["Du", "Se", "Chor", "Pay", "Ju", "Shan", "Yak"],
-    cmds: { plan: "7 kunlik sugʻorish rejasi", settings: "Viloyat, ekin, til", stop: "Kunlik xabarlarni toʻxtatish", help: "Yordam" },
+    cmds: { plan: "7 kunlik sugʻorish rejasi", ogit: "Oʻgʻit rejasi", settings: "Viloyat, ekin, til", stop: "Kunlik xabarlarni toʻxtatish", help: "Yordam" },
   },
   ru: {
     welcome: "Здравствуйте! Я бот SuvHosil 💧🌱\nКаждое утро я подскажу, когда и сколько поливать ваше поле.\n\nВыберите язык:",
@@ -105,12 +107,12 @@ const TX = {
     voiceErr: "🎙 Не удалось прочитать голосовое сообщение. Попробуйте чуть позже или напишите текстом.",
     aiErr: "Сейчас не получилось ответить. Спросите чуть позже.",
     aiLimit: "Лимит вопросов на сегодня исчерпан. Спросите завтра. План полива: /plan",
-    help: "Напишите вопрос или отправьте 🎙 голосовое — ответит ИИ-агроном. Пришлите фото листа — проверю на болезни.\n\nКоманды:\n/plan — план полива на 7 дней\n/settings — изменить регион, культуру или язык\n/stop — отключить ежедневные сообщения\n/start — начать заново\n\nСайт: " + SITE,
+    help: "Напишите вопрос или отправьте 🎙 голосовое — ответит ИИ-агроном. Пришлите фото листа — проверю на болезни.\n\nКоманды:\n/plan — план полива на 7 дней\n/ogit — план удобрений: что, сколько, когда\n/settings — изменить регион, культуру или язык\n/stop — отключить ежедневные сообщения\n/start — начать заново\n\nСайт: " + SITE,
     stop: "Ежедневные сообщения отключены. Чтобы включить снова, нажмите /start.",
     wxErr: "Не удалось загрузить погоду. Попробуйте /plan чуть позже.",
     needSetup: "Сначала настроим бота: /start",
     today: "Сегодня", days: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
-    cmds: { plan: "План полива на 7 дней", settings: "Регион, культура, язык", stop: "Отключить сообщения", help: "Помощь" },
+    cmds: { plan: "План полива на 7 дней", ogit: "План удобрений", settings: "Регион, культура, язык", stop: "Отключить сообщения", help: "Помощь" },
   },
   en: {
     welcome: "Hello! I'm the SuvHosil bot 💧🌱\nEvery morning I'll tell you when and how long to water your field.\n\nChoose a language:",
@@ -136,12 +138,12 @@ const TX = {
     voiceErr: "🎙 Couldn't read the voice message right now. Try again in a moment or type it.",
     aiErr: "Couldn't answer right now. Please ask again in a moment.",
     aiLimit: "Today's question limit is used up. Ask again tomorrow. Watering plan: /plan",
-    help: "Type a question or send a 🎙 voice message — the AI agronomist will answer. Send a leaf photo and I'll check it for disease.\n\nCommands:\n/plan — 7-day watering plan\n/settings — change region, crop or language\n/stop — stop daily messages\n/start — start again\n\nWebsite: " + SITE,
+    help: "Type a question or send a 🎙 voice message — the AI agronomist will answer. Send a leaf photo and I'll check it for disease.\n\nCommands:\n/plan — 7-day watering plan\n/ogit — fertilizer plan: what, how much, when\n/settings — change region, crop or language\n/stop — stop daily messages\n/start — start again\n\nWebsite: " + SITE,
     stop: "Daily messages are off. Press /start to turn them back on.",
     wxErr: "Couldn't load the weather right now. Try /plan again in a moment.",
     needSetup: "Let's set things up first: /start",
     today: "Today", days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    cmds: { plan: "7-day watering plan", settings: "Region, crop, language", stop: "Stop daily messages", help: "Help" },
+    cmds: { plan: "7-day watering plan", ogit: "Fertilizer plan", settings: "Region, crop, language", stop: "Stop daily messages", help: "Help" },
   },
 };
 
@@ -154,6 +156,10 @@ export function t(lang, key) {
   if (typeof v === "string") return v.split(/(\{[a-z]+\}|https?:\/\/\S+|\/[a-z]+\b)/).map((p, i) => (i % 2 ? p : toCyr(p))).join("");
   if (Array.isArray(v)) return toCyr(v);
   return v;
+}
+export function loc(lang, s) {
+  if (lang !== "uzc") return s;
+  return s.split(/(https?:\/\/\S+|(?<!\S)\/[a-z]+\b|\b[NPK]\b)/).map((p, i) => (i % 2 ? p : toCyr(p))).join("");
 }
 function nameOf(obj, lang) { const b = lang === "uzc" ? "uz" : lang; const v = obj[b] || obj.uz; return lang === "uzc" ? toCyr(v) : v; }
 
@@ -256,6 +262,30 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
   const lastKb = (lang) => kb(t(lang, "lastOpts").map((o, i) => [{ text: o, callback_data: "last:" + [0, 2, 4, 8][i] }]));
   const planKb = (lang) => kb([[{ text: t(lang, "btnWatered"), callback_data: "watered" }], [{ text: t(lang, "btnPlan"), callback_data: "plan" }, { text: t(lang, "btnSettings"), callback_data: "settings" }]]);
 
+  // fertilizer plan (/ogit)
+  const fertCropKb = (lang) => { const rows = []; FERT_CROPS.forEach((k, i) => { if (i % 2 === 0) rows.push([]); rows[rows.length - 1].push({ text: loc(lang, fertCropName(k, lang)), callback_data: "fc:" + k }); }); return kb(rows); };
+  const fertHaKb = () => kb([[0.5, 1, 2], [3, 5, 10], [20, 50, 100]].map((r) => r.map((h) => ({ text: String(h).replace(".", ","), callback_data: "fh:" + h }))));
+  const fertPlanKb = (lang) => kb([[{ text: loc(lang, fertText(lang, "btnCrop")), callback_data: "fcrop" }, { text: loc(lang, fertText(lang, "btnHa")), callback_data: "fha" }]]);
+  async function fertStart(chat, u) {
+    const f = u.fert || {};
+    if (!f.crop) return send(chat, loc(u.lang, fertText(u.lang, "pickCrop")), fertCropKb(u.lang));
+    if (!(f.ha > 0)) { u.awaitHa = true; await store.put(chat, u); return send(chat, loc(u.lang, fertText(u.lang, "pickHa")), fertHaKb()); }
+    return send(chat, loc(u.lang, seasonPlan(f.crop, f.ha, u.lang, SITE)), fertPlanKb(u.lang));
+  }
+  async function setHa(chat, u, ha) {
+    u.fert = Object.assign({}, u.fert, { ha: Math.round(ha * 100) / 100 }); u.awaitHa = false; await store.put(chat, u);
+    return fertStart(chat, u);
+  }
+  // With the morning plan: once per feeding stage per season, for the farmer's fertilizer crop.
+  async function fertReminder(chat, u) {
+    const key = (u.fert && u.fert.crop) || defaultFertCrop(u.crop); if (!key) return;
+    const today = tashkentDate(), s = dueStage(key, today); if (s < 0) return;
+    const id = key + ":" + s + ":" + today.slice(0, 4), seen = u.fertSeen || [];
+    if (seen.includes(id)) return;
+    await send(chat, loc(u.lang, reminder(key, s, u.fert && u.fert.ha, u.lang)), kb([[{ text: loc(u.lang, fertText(u.lang, "btnFull")), callback_data: "fplan" }]]));
+    u.fertSeen = [...seen, id].slice(-30); await store.put(chat, u);
+  }
+
   const blank = () => ({ lang: null, region: null, crop: null, lastWatered: null, subscribed: true, lastSent: null });
   const ready = (u) => u.lang && u.region !== null && u.crop;
 
@@ -272,6 +302,7 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
         for (const a of fresh) await send(chat, a.text).catch(() => {});
         if (fresh.length) { u.seenAlerts = [...seen, ...fresh.map((a) => a.id)].slice(-20); await store.put(chat, u); }
       }
+      await fertReminder(chat, u).catch((e) => console.error("fert reminder", chat, e.message));
       return true;
     } catch (e) {
       console.error("plan failed for", chat, e.message);
@@ -324,6 +355,12 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
     if (text.startsWith("/settings")) return send(chat, t(u.lang, "chooseLang"), langKb());
     if (text.startsWith("/stop")) { u.subscribed = false; await store.put(chat, u); return send(chat, t(u.lang, "stop")); }
     if (text.startsWith("/plan")) return ready(u) ? sendPlan(chat, u) : send(chat, t(u.lang, "needSetup"));
+    if (text.startsWith("/ogit") || text.startsWith("/fert")) return fertStart(chat, u);
+    if (u.awaitHa && text) {
+      const m2 = text.replace(",", ".").match(/^\s*(\d+(?:\.\d+)?)\s*(ga|га|ha|gektar|гектар\S*)?\s*$/i);
+      if (m2 && +m2[1] > 0 && +m2[1] <= 100000) return setHa(chat, u, +m2[1]);
+      u.awaitHa = false; await store.put(chat, u);
+    }
     if ((m.voice || m.audio) && onVoice && ask) return onVoiceMessage(chat, u, m.voice || m.audio);
     if (text && !text.startsWith("/") && ask) return answer(chat, u, text, false);
     return send(chat, t(u.lang, "help"));
@@ -345,6 +382,11 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
     if (kind === "watered") { u.lastWatered = tashkentDate(); await store.put(chat, u); await send(chat, t(u.lang, "watered")); return sendPlan(chat, u); }
     if (kind === "plan") return ready(u) ? sendPlan(chat, u) : send(chat, t(u.lang, "needSetup"));
     if (kind === "settings") return send(chat, t(u.lang, "chooseLang"), langKb());
+    if (kind === "fc" && FERT_CROPS.includes(val)) { u.fert = Object.assign({}, u.fert, { crop: val }); await store.put(chat, u); return fertStart(chat, u); }
+    if (kind === "fh" && +val > 0) return setHa(chat, u, +val);
+    if (kind === "fplan") return fertStart(chat, u);
+    if (kind === "fcrop") return send(chat, loc(u.lang, fertText(u.lang, "pickCrop")), fertCropKb(u.lang));
+    if (kind === "fha") { u.awaitHa = true; await store.put(chat, u); return send(chat, loc(u.lang, fertText(u.lang, "pickHa")), fertHaKb()); }
   }
 
   return {

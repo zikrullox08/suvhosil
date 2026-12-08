@@ -18,7 +18,8 @@
 // Secrets (wrangler secret put): BOT_TOKEN, WEBHOOK_SECRET, ADMIN_CHAT_ID, SESSION_SECRET.
 // Bindings: USERS (KV), AI (Workers AI).
 
-import { createBot, planText, forecast, tashkentDate, REGIONS, CROPS } from "./core.mjs";
+import { createBot, planText, forecast, tashkentDate, REGIONS, CROPS, loc } from "./core.mjs";
+import { fertText } from "./fert.mjs";
 import { detectPrompt, parseDetect, detectionText, dt } from "./detect.mjs";
 import { chat, botAsk } from "./chat.mjs";
 import { transcribe } from "./voice.mjs";
@@ -384,7 +385,7 @@ function makeOnPhoto(env) {
       const bytes = new Uint8Array(await r.arrayBuffer());
       const crop = user.crop && CROPS[user.crop] ? CROPS[user.crop].en.toLowerCase() : "";
       const result = await runDetect(env, "data:image/jpeg;base64," + toBase64(bytes), lang, crop);
-      await send(chat, detectionText(lang, result));
+      await send(chat, detectionText(lang, result) + (result.status === "deficiency" ? "\n\n" + loc(lang, fertText(lang, "defic")) : ""));
       if (Number.isInteger(user.region) && CROPS[user.crop]) {
         try {
           const alert = await recordCase(env, { region: user.region, crop: user.crop, result, source: "bot", reporter: await reporterId(env.SESSION_SECRET, "tg:" + chat) });
