@@ -438,6 +438,9 @@ input[type=range]{width:100%;accent-color:var(--turq)}
 .ad-table th,.ad-table td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 .ad-table th{font-size:.78rem;color:var(--muted);font-weight:600}
 .ad-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+.ad-pay{display:flex;gap:6px;align-items:center}
+.ad-pay select{font:inherit;font-size:.82rem;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.ad-mini{padding:4px 10px;font-size:.8rem;min-height:0}
 .ad-table .empty{color:var(--muted);text-align:center;padding:18px;white-space:normal}
 .ad-yes{color:var(--turq);font-weight:600}.ad-no{color:var(--muted)}
 @media (max-width:800px){ .ad-split{grid-template-columns:1fr} }
@@ -3047,7 +3050,16 @@ var ADD={
   photos:{en:"Photo checks today",ru:"Проверок фото сегодня",uz:"Bugungi surat tekshiruvlari"}, ai:{en:"AI answers today",ru:"Ответов ИИ сегодня",uz:"Bugungi AI javoblari"}, of:{en:"of {n}",ru:"из {n}",uz:"{n} tadan"},
   updated:{en:"Updated {t} · {d}",ru:"Обновлено {t} · {d}",uz:"{t} da yangilandi · {d}"},
   pCols:{en:["Date","Name","Phone","Role","Region","Crop","Hectares","Language"],ru:["Дата","Имя","Телефон","Роль","Регион","Культура","Гектары","Язык"],uz:["Sana","Ism","Telefon","Rol","Viloyat","Ekin","Gektar","Til"]},
-  fCols:{en:["Telegram ID","Language","Region","Crop","Last watered","Last plan","Morning plans"],ru:["Telegram ID","Язык","Регион","Культура","Последний полив","Последний план","Утренние планы"],uz:["Telegram ID","Til","Viloyat","Ekin","Oxirgi sugʻorish","Oxirgi reja","Ertalabki reja"]},
+  fCols:{en:["Telegram ID","Language","Region","Crop","Last watered","Last plan","Morning plans","Plan","Record payment"],ru:["Telegram ID","Язык","Регион","Культура","Последний полив","Последний план","Утренние планы","Тариф","Записать оплату"],uz:["Telegram ID","Til","Viloyat","Ekin","Oxirgi sugʻorish","Oxirgi reja","Ertalabki reja","Tarif","Toʻlovni yozish"]},
+  pTrial:{en:"Trial · {n} d left",ru:"Пробный · ещё {n} дн.",uz:"Sinov · {n} kun qoldi"},
+  pEnded:{en:"Trial ended",ru:"Пробный закончился",uz:"Sinov tugagan"},
+  pPaid:{en:"{p} · till {d}",ru:"{p} · до {d}",uz:"{p} · {d} gacha"},
+  pWants:{en:"wants {p}",ru:"хочет «{p}»",uz:"«{p}» soʻradi"},
+  pPlans:{en:["Farmer","Farmer Pro","Cluster"],ru:["Фермер","Фермер Про","Кластер"],uz:["Fermer","Fermer Pro","Klaster"]},
+  pMo:{en:"+1 mo",ru:"+1 мес",uz:"+1 oy"}, pYr:{en:"+1 yr",ru:"+1 год",uz:"+1 yil"}, pCancel:{en:"Cancel",ru:"Отменить",uz:"Bekor"},
+  pAsk:{en:"Record payment for {id}: {p}, {m}? The farmer gets a thank-you message.",ru:"Записать оплату для {id}: {p}, {m}? Фермеру придёт сообщение «спасибо».",uz:"{id} uchun toʻlovni yozasizmi: {p}, {m}? Fermerga rahmat xabari boradi."},
+  pAskCancel:{en:"Remove the paid plan of {id}?",ru:"Снять оплаченный тариф у {id}?",uz:"{id} ning pullik tarifini olib tashlaysizmi?"},
+  pFail:{en:"Could not save. Try again.",ru:"Не удалось сохранить. Попробуйте ещё раз.",uz:"Saqlab boʻlmadi. Qayta urinib koʻring."},
   sCols:{en:["ID","Name","Owner","Crop","Moisture","Last reading","Readings 24 h"],ru:["ID","Название","Владелец","Культура","Влажность","Последнее показание","Показаний за 24 ч"],uz:["ID","Nomi","Egasi","Ekin","Namlik","Oxirgi koʻrsatkich","24 soatdagi koʻrsatkichlar"]},
   on:{en:"on",ru:"вкл",uz:"yoqilgan"}, off:{en:"off",ru:"выкл",uz:"oʻchirilgan"}, none:{en:"Nothing yet.",ru:"Пока ничего.",uz:"Hozircha hech narsa yoʻq."},
   notSet:{en:"not set",ru:"не выбран",uz:"tanlanmagan"}, fail:{en:"Couldn't load the data. Try Refresh.",ru:"Не удалось загрузить данные. Нажмите «Обновить».",uz:"Maʼlumotni yuklab boʻlmadi. «Yangilash»ni bosing."}
@@ -3060,7 +3072,7 @@ function adTable(id,cols,rows,numCols){
   var hr=document.createElement("tr"); cols.forEach(function(c){ hr.appendChild(adEl("th",c)); }); var th=document.createElement("thead"); th.appendChild(hr); t.appendChild(th);
   var tb=document.createElement("tbody");
   if(!rows.length){ var r=document.createElement("tr"), td=adEl("td",AT("none"),"empty"); td.colSpan=cols.length; r.appendChild(td); tb.appendChild(r); }
-  rows.forEach(function(row){ var tr=document.createElement("tr"); row.forEach(function(v,i){ var td=adEl("td",v==null||v===""?"—":v,(numCols||[]).indexOf(i)>-1?"num":""); if(v&&v.cls){ td.textContent=v.text; td.className=v.cls; } tr.appendChild(td); }); tb.appendChild(tr); });
+  rows.forEach(function(row){ var tr=document.createElement("tr"); row.forEach(function(v,i){ var td=adEl("td",v==null||v===""?"—":(v&&v.node?"":v),(numCols||[]).indexOf(i)>-1?"num":""); if(v&&v.text!=null&&!v.node){ td.textContent=v.text; td.className=v.cls||""; } if(v&&v.node){ td.textContent=""; td.appendChild(v.node); } tr.appendChild(td); }); tb.appendChild(tr); });
   t.appendChild(tb);
 }
 function adBars(id,counts){
@@ -3090,12 +3102,42 @@ function renderAdmin(){
   adBars("adLangs",Object.keys(LANGNAMES).map(function(l){ return [LANGNAMES[l],f.filter(function(x){ return x.lang===l; }).length]; }));
   var dt=function(ts){ var x=new Date(ts); return x.toLocaleDateString("ru-RU")+" "+String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0"); };
   adTable("adPilots",AT("pCols"),d.pilots.map(function(p){ return [dt(p.ts),p.name,p.phone,p.role,p.region,p.crop,p.ha,p.lang]; }),[6]);
-  adTable("adFarmers",AT("fCols"),f.map(function(x){ return [x.id,x.lang?LANGNAMES[x.lang]:AT("notSet"),x.region!=null?regions[x.region]:AT("notSet"),x.crop?cropLabel(x.crop):AT("notSet"),x.lastWatered,x.lastSent,{text:x.subscribed?AT("on"):AT("off"),cls:x.subscribed?"ad-yes":"ad-no"}]; }));
+  adTable("adFarmers",AT("fCols"),f.map(function(x){ return [x.id,x.lang?LANGNAMES[x.lang]:AT("notSet"),x.region!=null?regions[x.region]:AT("notSet"),x.crop?cropLabel(x.crop):AT("notSet"),x.lastWatered,x.lastSent,{text:x.subscribed?AT("on"):AT("off"),cls:x.subscribed?"ad-yes":"ad-no"},adPlanCell(x),{node:adPayCell(x)}]; }));
   if(d.disease && (typeof WTX==="object"&&WTX)){
     adTable("adDisease",WT("dCols"),d.disease.cases.map(function(x){ return [regions[x.region],cropName(x.crop),pName(x.problem),x.cases,x.farmers,dt(x.last*1000)]; }),[3,4]);
     adTable("adAlerts",WT("aCols"),d.disease.alerts.map(function(x){ return [dt(x.ts*1000),regions[x.region],cropName(x.crop),pName(x.problem),x.farmers,x.sent]; }),[4,5]);
   }
   adTable("adSensors",AT("sCols"),d.sensors.map(function(x){ return [x.id,x.name,x.owner,cropLabel(x.crop),x.moisture!=null?fmt(x.moisture,1)+"%":"",x.last?fdAgo(x.last):"",x.day]; }),[4,6]);
+}
+var PLAN_KEYS=["farmer","pro","cluster"];
+function adPlanName(k){ var i=PLAN_KEYS.indexOf(k); return i>-1?AT("pPlans")[i]:k; }
+function adPlanCell(x){
+  var t=x.trial, s;
+  if(!t) return "—";
+  if(t.state==="paid") s={text:AT("pPaid").replace("{p}",adPlanName(x.plan)).replace("{d}",x.paidUntil),cls:"ad-yes"};
+  else if(t.state==="trial") s={text:AT("pTrial").replace("{n}",t.left),cls:""};
+  else s={text:AT("pEnded"),cls:"ad-no"};
+  if(x.buyAsked&&t.state!=="paid") s.text+=" · "+AT("pWants").replace("{p}",adPlanName(x.buyPlan||"farmer"))+" ("+x.buyAsked.slice(5)+")";
+  return s;
+}
+function adPayCell(x){
+  var box=adEl("div",null,"ad-pay"); if(!x.trial) return box;
+  var sel=document.createElement("select"); sel.setAttribute("aria-label",AT("fCols")[7]);
+  PLAN_KEYS.forEach(function(k){ var o=document.createElement("option"); o.value=k; o.textContent=adPlanName(k); sel.appendChild(o); });
+  sel.value=x.plan||x.buyPlan||"farmer"; box.appendChild(sel);
+  [[1,AT("pMo")],[12,AT("pYr")]].concat(x.paidUntil?[[0,AT("pCancel")]]:[]).forEach(function(b){
+    var btn=adEl("button",b[1],"btn btn-line ad-mini"); btn.type="button";
+    btn.addEventListener("click",function(){
+      var q=b[0]===0?AT("pAskCancel").replace("{id}",x.id):AT("pAsk").replace("{id}",x.id).replace("{p}",adPlanName(sel.value)).replace("{m}",b[1]);
+      if(!window.confirm(q)) return;
+      btn.disabled=true;
+      fetch(API+"/api/admin/pay",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},authHeaders()),body:JSON.stringify({id:x.id,plan:sel.value,months:b[0]})})
+        .then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(){ loadAdmin(); })
+        .catch(function(){ btn.disabled=false; window.alert(AT("pFail")); });
+    });
+    box.appendChild(btn);
+  });
+  return box;
 }
 function loadAdmin(){
   renderAdmin();

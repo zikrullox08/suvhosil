@@ -20,6 +20,7 @@
 
 import { createBot, planText, forecast, tashkentDate, REGIONS, CROPS, loc } from "./core.mjs";
 import { fertText } from "./fert.mjs";
+import { PLANS, planName, paidText, status as trialStatus } from "./trial.mjs";
 import { detectPrompt, parseDetect, detectionText, dt } from "./detect.mjs";
 import { chat, botAsk } from "./chat.mjs";
 import { transcribe } from "./voice.mjs";
@@ -337,7 +338,9 @@ async function apiAdmin(request, env) {
   const farmers = [];
   for (const k of userKeys.slice(0, 500)) {
     const u = await kv.get(k, "json"); if (!u) continue;
-    farmers.push({ id: k.slice(2), lang: u.lang, region: u.region, crop: u.crop, lastWatered: u.lastWatered, lastSent: u.lastSent, subscribed: !!u.subscribed });
+    const st = u.lang ? trialStatus(u, today) : null;
+    farmers.push({ id: k.slice(2), lang: u.lang, region: u.region, crop: u.crop, lastWatered: u.lastWatered, lastSent: u.lastSent, subscribed: !!u.subscribed,
+      trial: st ? { state: st.state, left: st.left, until: st.until } : null, plan: u.plan || null, paidUntil: u.paidUntil || null, buyAsked: u.buyAsked || null, buyPlan: u.buyPlan || null });
   }
   const pilots = [];
   for (const k of applyKeys.sort().reverse().slice(0, 200)) {
@@ -353,6 +356,46 @@ async function apiAdmin(request, env) {
     "SELECT d.id, d.name, d.owner, d.crop, d.region, d.created, (SELECT moisture FROM readings r WHERE r.device_id = d.id ORDER BY ts DESC LIMIT 1) AS moisture, (SELECT ts FROM readings r WHERE r.device_id = d.id ORDER BY ts DESC LIMIT 1) AS last, (SELECT COUNT(*) FROM readings r WHERE r.device_id = d.id AND r.ts > ?) AS day FROM devices d ORDER BY d.created DESC LIMIT 500").bind(day).all();
   const disease = await recentCases(env, 30);
   return json(request, { today, farmers, pilots, usage, diaries: diaryKeys.length, sensors, disease });
+}
+
+async function apiAdminPay(request, env, bot) {
+  const me = await readSession(request, env.SESSION_SECRET);
+  if (!me) return json(request, { error: "signed_out" }, 401);
+  if (!me.a) return json(request, { error: "not_admin" }, 403);
+  const b = await request.json().catch(() => null);
+  const id = b && String(b.id || ""), months = b ? Number(b.months) : NaN, plan = b && PLANS[b.plan] ? b.plan : "farmer";
+  if (!/^-?\d{1,20}$/.test(id) || ![0, 1, 3, 6, 12].includes(months)) return json(request, { error: "bad_request" }, 400);
+  const store = kvStore(env.USERS), u = await store.get(id);
+  if (!u) return json(request, { error: "not_found" }, 404);
+  const today = tashkentDate();
+  if (months === 0) { u.paidUntil = null; u.plan = null; await store.put(id, u); return json(request, { ok: true, paidUntil: null }); }
+  const from = u.paidUntil && u.paidUntil >= today ? u.paidUntil : today;
+  const d = new Date(from + "T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() + months);
+  u.paidUntil = d.toISOString().slice(0, 10); u.plan = plan; u.buyAsked = null;
+  await store.put(id, u);
+  let told = false;
+  if (u.lang) {
+    try { await bot.api("sendMessage", { chat_id: id, text: loc(u.lang, paidText(u.lang, plan, u.paidUntil)) }); told = true; }
+    catch (e) { console.error("pay notify:", e.message); }
+  }
+  return json(request, { ok: true, paidUntil: u.paidUntil, plan, told });
+}
+
+// A farmer tapped "I want this plan" in the bot: tell the owner on Telegram.
+function makeOnBuy(env) {
+  return async ({ chat, user, plan, from }) => {
+    const name = [from.first_name, from.last_name].filter(Boolean).join(" ") || "—";
+    const st = trialStatus(user, tashkentDate());
+    const text = "💳 Plan request: " + planName(plan, "en") + "\n\n" +
+      "Name: " + name + (from.username ? " (@" + from.username + ")" : "") + "\nTelegram ID: " + chat +
+      (Number.isInteger(user.region) ? "\nRegion: " + REGIONS[user.region].en : "") + (CROPS[user.crop] ? "\nCrop: " + CROPS[user.crop].en : "") +
+      "\nNow: " + (st.state === "paid" ? "paid until " + st.until : st.state === "trial" ? "trial, " + st.left + " days left" : "trial ended") +
+      "\n\nAfter they pay, mark it on the website: Admin → Farmers.";
+    await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendMessage", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: env.ADMIN_CHAT_ID, text, disable_web_page_preview: true }),
+    });
+  };
 }
 
 async function apiApply(request, env, bot) {
@@ -478,7 +521,7 @@ async function apiAdminVoice(request, env) {
   return json(request, { heard, answer });
 }
 
-const botFor = (env) => createBot({ getAlerts: async (u) => (await alertsFor(env, u.region, u.crop)).map((a) => ({ id: a.id, text: alertText(u.lang, a) })), ask: makeAsk(env), onVoice: makeOnVoice(env), token: env.BOT_TOKEN, store: kvStore(env.USERS), onPhoto: makeOnPhoto(env), onLogin: makeOnLogin(env), getSensor: (chat) => latestForOwner(env, chat) });
+const botFor = (env) => createBot({ getAlerts: async (u) => (await alertsFor(env, u.region, u.crop)).map((a) => ({ id: a.id, text: alertText(u.lang, a) })), ask: makeAsk(env), onVoice: makeOnVoice(env), token: env.BOT_TOKEN, store: kvStore(env.USERS), onPhoto: makeOnPhoto(env), onLogin: makeOnLogin(env), getSensor: (chat) => latestForOwner(env, chat), onBuy: makeOnBuy(env) });
 
 export default {
   async fetch(request, env) {
@@ -506,6 +549,7 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/sensor") return await apiSensor(request, env);
       if (request.method === "GET" && url.pathname === "/api/admin") return await apiAdmin(request, env);
       if (request.method === "POST" && url.pathname === "/api/admin/case") return await apiAdminCase(request, env);
+      if (request.method === "POST" && url.pathname === "/api/admin/pay") return await apiAdminPay(request, env, bot);
       if (request.method === "POST" && url.pathname === "/api/admin/voice") return await apiAdminVoice(request, env);
       if (url.pathname.startsWith("/api/photos/")) return await apiPhotos(request, env, url.pathname.slice(12));
       if (url.pathname === "/api/devices") return await apiDevices(request, env, null);
