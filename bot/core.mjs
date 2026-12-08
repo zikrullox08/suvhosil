@@ -1,6 +1,7 @@
 // SuvHosil bot: shared logic used by both the Cloudflare Worker (worker.mjs)
 // and the local version (local.mjs). Storage and the bot token are passed in.
 
+import { fieldsOf, saveFields, syncMain, newFieldId, cleanName, fieldLimit, fieldText, fieldName, fill } from "./fields.mjs";
 import { ensureTrial, notice, tarifText, buyButtons, trialText, planName } from "./trial.mjs";
 import { FERT_CROPS, fertCropName, defaultFertCrop, seasonPlan, dueStage, reminder, fertText } from "./fert.mjs";
 
@@ -77,12 +78,12 @@ const TX = {
     voiceErr: "🎙 Ovozli xabarni hozir oʻqib boʻlmadi. Birozdan keyin qayta urinib koʻring yoki yozib yuboring.",
     aiErr: "Hozir javob bera olmadim. Birozdan keyin qayta soʻrang.",
     aiLimit: "Bugungi savollar limiti tugadi. Ertaga qayta soʻrang. Sugʻorish rejasi: /plan",
-    help: "Savolingizni yozing yoki 🎙 ovozli xabar yuboring — AI agronom javob beradi. Barg suratini yuborsangiz, kasallikni tekshiraman.\n\nBuyruqlar:\n/plan — 7 kunlik sugʻorish rejasi\n/ogit — oʻgʻit rejasi: nima, qancha, qachon\n/tarif — tariflar va bepul oy\n/settings — viloyat, ekin yoki tilni oʻzgartirish\n/stop — kunlik xabarlarni toʻxtatish\n/start — qaytadan boshlash\n\nSayt: " + SITE,
+    help: "Savolingizni yozing yoki 🎙 ovozli xabar yuboring — AI agronom javob beradi. Barg suratini yuborsangiz, kasallikni tekshiraman.\n\nBuyruqlar:\n/plan — 7 kunlik sugʻorish rejasi\n/ogit — oʻgʻit rejasi: nima, qancha, qachon\n/tarif — tariflar va bepul oy\n/dala — dalalarim: qoʻshish, nom berish, oʻchirish\n/settings — viloyat, ekin yoki tilni oʻzgartirish\n/stop — kunlik xabarlarni toʻxtatish\n/start — qaytadan boshlash\n\nSayt: " + SITE,
     stop: "Kunlik xabarlar toʻxtatildi. Qayta yoqish uchun /start bosing.",
     wxErr: "Ob-havoni hozir yuklab boʻlmadi. Birozdan keyin /plan ni qayta bosing.",
     needSetup: "Avval sozlab olaylik: /start",
     today: "Bugun", days: ["Du", "Se", "Chor", "Pay", "Ju", "Shan", "Yak"],
-    cmds: { plan: "7 kunlik sugʻorish rejasi", ogit: "Oʻgʻit rejasi", tarif: "Tariflar va bepul oy", settings: "Viloyat, ekin, til", stop: "Kunlik xabarlarni toʻxtatish", help: "Yordam" },
+    cmds: { plan: "7 kunlik sugʻorish rejasi", ogit: "Oʻgʻit rejasi", dala: "Dalalarim", tarif: "Tariflar va bepul oy", settings: "Viloyat, ekin, til", stop: "Kunlik xabarlarni toʻxtatish", help: "Yordam" },
   },
   ru: {
     welcome: "Здравствуйте! Я бот SuvHosil 💧🌱\nКаждое утро я подскажу, когда и сколько поливать ваше поле.\n\nВыберите язык:",
@@ -108,12 +109,12 @@ const TX = {
     voiceErr: "🎙 Не удалось прочитать голосовое сообщение. Попробуйте чуть позже или напишите текстом.",
     aiErr: "Сейчас не получилось ответить. Спросите чуть позже.",
     aiLimit: "Лимит вопросов на сегодня исчерпан. Спросите завтра. План полива: /plan",
-    help: "Напишите вопрос или отправьте 🎙 голосовое — ответит ИИ-агроном. Пришлите фото листа — проверю на болезни.\n\nКоманды:\n/plan — план полива на 7 дней\n/ogit — план удобрений: что, сколько, когда\n/tarif — тарифы и бесплатный месяц\n/settings — изменить регион, культуру или язык\n/stop — отключить ежедневные сообщения\n/start — начать заново\n\nСайт: " + SITE,
+    help: "Напишите вопрос или отправьте 🎙 голосовое — ответит ИИ-агроном. Пришлите фото листа — проверю на болезни.\n\nКоманды:\n/plan — план полива на 7 дней\n/ogit — план удобрений: что, сколько, когда\n/tarif — тарифы и бесплатный месяц\n/dala — мои поля: добавить, переименовать, удалить\n/settings — изменить регион, культуру или язык\n/stop — отключить ежедневные сообщения\n/start — начать заново\n\nСайт: " + SITE,
     stop: "Ежедневные сообщения отключены. Чтобы включить снова, нажмите /start.",
     wxErr: "Не удалось загрузить погоду. Попробуйте /plan чуть позже.",
     needSetup: "Сначала настроим бота: /start",
     today: "Сегодня", days: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
-    cmds: { plan: "План полива на 7 дней", ogit: "План удобрений", tarif: "Тарифы", settings: "Регион, культура, язык", stop: "Отключить сообщения", help: "Помощь" },
+    cmds: { plan: "План полива на 7 дней", ogit: "План удобрений", dala: "Мои поля", tarif: "Тарифы", settings: "Регион, культура, язык", stop: "Отключить сообщения", help: "Помощь" },
   },
   en: {
     welcome: "Hello! I'm the SuvHosil bot 💧🌱\nEvery morning I'll tell you when and how long to water your field.\n\nChoose a language:",
@@ -139,12 +140,12 @@ const TX = {
     voiceErr: "🎙 Couldn't read the voice message right now. Try again in a moment or type it.",
     aiErr: "Couldn't answer right now. Please ask again in a moment.",
     aiLimit: "Today's question limit is used up. Ask again tomorrow. Watering plan: /plan",
-    help: "Type a question or send a 🎙 voice message — the AI agronomist will answer. Send a leaf photo and I'll check it for disease.\n\nCommands:\n/plan — 7-day watering plan\n/ogit — fertilizer plan: what, how much, when\n/tarif — plans and the free month\n/settings — change region, crop or language\n/stop — stop daily messages\n/start — start again\n\nWebsite: " + SITE,
+    help: "Type a question or send a 🎙 voice message — the AI agronomist will answer. Send a leaf photo and I'll check it for disease.\n\nCommands:\n/plan — 7-day watering plan\n/ogit — fertilizer plan: what, how much, when\n/tarif — plans and the free month\n/dala — my fields: add, rename, delete\n/settings — change region, crop or language\n/stop — stop daily messages\n/start — start again\n\nWebsite: " + SITE,
     stop: "Daily messages are off. Press /start to turn them back on.",
     wxErr: "Couldn't load the weather right now. Try /plan again in a moment.",
     needSetup: "Let's set things up first: /start",
     today: "Today", days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    cmds: { plan: "7-day watering plan", ogit: "Fertilizer plan", tarif: "Plans and prices", settings: "Region, crop, language", stop: "Stop daily messages", help: "Help" },
+    cmds: { plan: "7-day watering plan", ogit: "Fertilizer plan", dala: "My fields", tarif: "Plans and prices", settings: "Region, crop, language", stop: "Stop daily messages", help: "Help" },
   },
 };
 
@@ -160,7 +161,7 @@ export function t(lang, key) {
 }
 export function loc(lang, s) {
   if (lang !== "uzc") return s;
-  return s.split(/(https?:\/\/\S+|(?<!\S)\/[a-z]+\b|\b[NPK]\b|SuvHosil|Telegram|\bID\b)/).map((p, i) => (i % 2 ? p : toCyr(p))).join("");
+  return s.split(/(https?:\/\/\S+|\{[a-z]+\}|(?<![A-Za-z0-9\u0400-\u04FF])\/[a-z]+\b|\b[NPK]\b|SuvHosil|Telegram|\bID\b)/).map((p, i) => (i % 2 ? p : toCyr(p))).join("");
 }
 function nameOf(obj, lang) { const b = lang === "uzc" ? "uz" : lang; const v = obj[b] || obj.uz; return lang === "uzc" ? toCyr(v) : v; }
 
@@ -203,7 +204,15 @@ const SENSOR_TX = {
 // sensor (optional): { vwc, ageMin, name } — the freshest reading from the farmer's field.
 // With a sensor, today's water shortage comes from the real soil moisture instead of an estimate.
 export function planText(u, d, sensor) {
-  const lang = u.lang, crop = CROPS[u.crop], region = REGIONS[u.region];
+  const lang = u.lang, crop = CROPS[u.crop], region = REGIONS[u.region], p = planCalc(u, d, sensor);
+  return t(lang, "head").replace("{r}", nameOf(region, lang)).replace("{c}", nameOf(crop, lang)) + "\n" + p.sensorLine + "\n" +
+    p.lines.join("\n") + "\n\n" +
+    (p.waterDays.length ? t(lang, "sumWater").replace("{d}", p.waterDays.join(", ")) : t(lang, "sumNone")) + "\n" +
+    t(lang, "note") + "\n" + t(lang, "far");
+}
+// The day-by-day water balance of one field (u.crop, u.lastWatered, u.lang) against the forecast d.
+export function planCalc(u, d, sensor) {
+  const lang = u.lang, crop = CROPS[u.crop];
   let def = Math.min(daysSince(u.lastWatered), 8) * crop.kc * Math.max(d.et0_fao_evapotranspiration[0] || 0, 2);
   let sensorLine = "";
   if (sensor && sensor.vwc != null) {
@@ -227,10 +236,7 @@ export function planText(u, d, sensor) {
     lines.push(name + " " + d.time[i].slice(8, 10) + "." + d.time[i].slice(5, 7) + ": " + tmax + "°/" + tmin + "°, " +
       t(lang, "rainW") + " " + rain.toFixed(1) + " " + t(lang, "mm") + (prob != null && rain >= 0.5 ? " (" + prob + "%)" : "") + " — " + status + (i >= 4 ? " ~" : ""));
   }
-  return t(lang, "head").replace("{r}", nameOf(region, lang)).replace("{c}", nameOf(crop, lang)) + "\n" + sensorLine + "\n" +
-    lines.join("\n") + "\n\n" +
-    (waterDays.length ? t(lang, "sumWater").replace("{d}", waterDays.join(", ")) : t(lang, "sumNone")) + "\n" +
-    t(lang, "note") + "\n" + t(lang, "far");
+  return { lines, waterDays, sensorLine };
 }
 
 /* ---------------- the bot ---------------- */
@@ -255,14 +261,16 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
   const kb = (rows) => ({ reply_markup: { inline_keyboard: rows } });
 
   const langKb = () => kb([[{ text: "Oʻzbekcha", callback_data: "lang:uz" }, { text: "Ўзбекча", callback_data: "lang:uzc" }], [{ text: "Русский", callback_data: "lang:ru" }, { text: "English", callback_data: "lang:en" }]]);
-  function regionKb(lang) {
+  function regionKb(lang, pre) {
     const rows = [];
-    REGIONS.forEach((r, i) => { if (i % 2 === 0) rows.push([]); rows[rows.length - 1].push({ text: nameOf(r, lang), callback_data: "reg:" + i }); });
+    REGIONS.forEach((r, i) => { if (i % 2 === 0) rows.push([]); rows[rows.length - 1].push({ text: nameOf(r, lang), callback_data: (pre || "reg") + ":" + i }); });
     return kb(rows);
   }
-  const cropKb = (lang) => kb(Object.keys(CROPS).map((k) => [{ text: nameOf(CROPS[k], lang), callback_data: "crop:" + k }]));
-  const lastKb = (lang) => kb(t(lang, "lastOpts").map((o, i) => [{ text: o, callback_data: "last:" + [0, 2, 4, 8][i] }]));
-  const planKb = (lang) => kb([[{ text: t(lang, "btnWatered"), callback_data: "watered" }], [{ text: t(lang, "btnPlan"), callback_data: "plan" }, { text: t(lang, "btnSettings"), callback_data: "settings" }]]);
+  const cropKb = (lang, pre) => kb(Object.keys(CROPS).map((k) => [{ text: nameOf(CROPS[k], lang), callback_data: (pre || "crop") + ":" + k }]));
+  const lastKb = (lang, pre) => kb(t(lang, "lastOpts").map((o, i) => [{ text: o, callback_data: (pre || "last") + ":" + [0, 2, 4, 8][i] }]));
+  const planKb = (lang, multi) => kb(multi
+    ? [[{ text: t(lang, "btnWatered"), callback_data: "watered" }], [{ text: loc(lang, fieldText(lang, "btnDetail")), callback_data: "fdet" }, { text: loc(lang, fieldText(lang, "btnFields")), callback_data: "fields" }], [{ text: t(lang, "btnPlan"), callback_data: "plan" }, { text: t(lang, "btnSettings"), callback_data: "settings" }]]
+    : [[{ text: t(lang, "btnWatered"), callback_data: "watered" }], [{ text: t(lang, "btnPlan"), callback_data: "plan" }, { text: t(lang, "btnSettings"), callback_data: "settings" }]]);
 
   // fertilizer plan (/ogit)
   const fertCropKb = (lang) => { const rows = []; FERT_CROPS.forEach((k, i) => { if (i % 2 === 0) rows.push([]); rows[rows.length - 1].push({ text: loc(lang, fertCropName(k, lang)), callback_data: "fc:" + k }); }); return kb(rows); };
@@ -280,12 +288,16 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
   }
   // With the morning plan: once per feeding stage per season, for the farmer's fertilizer crop.
   async function fertReminder(chat, u) {
-    const key = (u.fert && u.fert.crop) || defaultFertCrop(u.crop); if (!key) return;
-    const today = tashkentDate(), s = dueStage(key, today); if (s < 0) return;
-    const id = key + ":" + s + ":" + today.slice(0, 4), seen = u.fertSeen || [];
-    if (seen.includes(id)) return;
-    await send(chat, loc(u.lang, reminder(key, s, u.fert && u.fert.ha, u.lang)), kb([[{ text: loc(u.lang, fertText(u.lang, "btnFull")), callback_data: "fplan" }]]));
-    u.fertSeen = [...seen, id].slice(-30); await store.put(chat, u);
+    const keys = [...new Set([u.fert && u.fert.crop, ...fieldsOf(u).map((f) => defaultFertCrop(f.crop))].filter(Boolean))];
+    const today = tashkentDate();
+    for (const key of keys) {
+      const s = dueStage(key, today); if (s < 0) continue;
+      const id = key + ":" + s + ":" + today.slice(0, 4), seen = u.fertSeen || [];
+      if (seen.includes(id)) continue;
+      const ha = u.fert && u.fert.crop === key ? u.fert.ha : 0;
+      await send(chat, loc(u.lang, reminder(key, s, ha, u.lang)), kb([[{ text: loc(u.lang, fertText(u.lang, "btnFull")), callback_data: "fplan" }]]));
+      u.fertSeen = [...seen, id].slice(-30); await store.put(chat, u);
+    }
   }
 
   // free trial and plans (/tarif)
@@ -300,19 +312,84 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
     if (changed) await store.put(chat, u);
   }
 
+  // fields (/dala)
+  const ftx = (lang, k, vars) => fill(loc(lang, fieldText(lang, k)), vars || {});   // names go in after the Cyrillic step
+  const fbtn = (lang, k, data) => ({ text: loc(lang, fieldText(lang, k)), callback_data: data });
+  const findField = (u, id) => { const list = fieldsOf(u); const i = list.findIndex((x) => x.id === id); return { list, i, f: list[i] }; };
+  const fname = (x, i, lang) => x.name || loc(lang, fieldName(x, i, lang));
+  const cropName = (k, lang) => (CROPS[k] ? nameOf(CROPS[k], lang) : k);
+  function dmy(iso) { return iso ? iso.slice(8, 10) + "." + iso.slice(5, 7) : ""; }
+  async function fieldsMenu(chat, u) {
+    const list = fieldsOf(u); if (!list.length) return send(chat, ftx(u.lang, "needSetup"));
+    const max = fieldLimit(u, tashkentDate());
+    const rows = list.map((x, i) => [{ text: (i === 0 ? "⭐ " : "") + fname(x, i, u.lang) + " · " + cropName(x.crop, u.lang), callback_data: "fld:" + x.id }]);
+    if (list.length < max) rows.push([fbtn(u.lang, "btnAdd", "fadd")]);
+    const lines = list.map((x, i) => (i + 1) + ") " + (i === 0 ? "⭐ " : "") + fname(x, i, u.lang) + " — " + nameOf(REGIONS[x.region], u.lang) + " · " + cropName(x.crop, u.lang));
+    return send(chat, ftx(u.lang, "listHead", { n: list.length, max }) + "\n" + lines.join("\n") + "\n\n" + ftx(u.lang, "listFoot") + (list.length >= max ? "\n\n" + ftx(u.lang, "limit", { max }) : ""), kb(rows));
+  }
+  async function fieldCard(chat, u, id) {
+    const { f, i } = findField(u, id); if (!f) return fieldsMenu(chat, u);
+    const rows = [[fbtn(u.lang, "btnPlanF", "fpl:" + f.id)], [fbtn(u.lang, "btnRename", "fren:" + f.id), fbtn(u.lang, "btnDelete", "fdel:" + f.id)], [fbtn(u.lang, "btnBack", "fields")]];
+    return send(chat, ftx(u.lang, "fieldMenu", { n: fname(f, i, u.lang), r: nameOf(REGIONS[f.region], u.lang), c: cropName(f.crop, u.lang), w: dmy(f.lastWatered) || fieldText(u.lang, "never") }), kb(rows));
+  }
+  async function startAddField(chat, u) {
+    const list = fieldsOf(u); if (!list.length) return send(chat, ftx(u.lang, "needSetup"));
+    const max = fieldLimit(u, tashkentDate());
+    if (list.length >= max) return send(chat, ftx(u.lang, "limit", { max }), kb([[{ text: loc(u.lang, trialText(u.lang, "btnTarif")), callback_data: "tarif" }]]));
+    u.newField = {}; await store.put(chat, u);
+    return send(chat, ftx(u.lang, "newRegion"), regionKb(u.lang, "nreg"));
+  }
+  // One field's full 7-day plan, as the one-field farmers get every morning.
+  async function fieldPlan(chat, u, id, cache) {
+    const { f, i } = findField(u, id); if (!f) return fieldsMenu(chat, u);
+    const d = await regionForecast(f.region, cache);
+    const sensor = i === 0 && getSensor ? await getSensor(chat).catch(() => null) : null;
+    const head = fname(f, i, u.lang);
+    return send(chat, "🌱 " + head + "\n" + planText({ lang: u.lang, region: f.region, crop: f.crop, lastWatered: f.lastWatered }, d, sensor), planKb(u.lang, true));
+  }
+  async function regionForecast(region, cache) {
+    let d = cache && cache[region];
+    if (!d) { d = await forecast(REGIONS[region].c); if (cache) cache[region] = d; }
+    return d;
+  }
+  async function markWatered(chat, u, id) {
+    const list = fieldsOf(u).map((x) => Object.assign({}, x)), today = tashkentDate();
+    let msg;
+    if (id === "all") { list.forEach((x) => { x.lastWatered = today; }); msg = ftx(u.lang, "wateredAll"); }
+    else { const i = list.findIndex((x) => x.id === id); if (i < 0) return fieldsMenu(chat, u); list[i].lastWatered = today; msg = ftx(u.lang, "wateredF", { n: fname(list[i], i, u.lang) }); }
+    saveFields(u, list); await store.put(chat, u);
+    await send(chat, msg);
+    return sendPlan(chat, u);
+  }
+  const whichFieldKb = (u, pre, withAll) => kb(fieldsOf(u).map((x, i) => [{ text: fname(x, i, u.lang), callback_data: pre + ":" + x.id }]).concat(withAll ? [[fbtn(u.lang, "btnAll", pre + ":all")]] : []));
+
   const blank = () => ({ lang: null, region: null, crop: null, lastWatered: null, subscribed: true, lastSent: null });
   const ready = (u) => u.lang && u.region !== null && u.crop;
 
   async function sendPlan(chat, u, cache) {
+    cache = cache || {};
     try {
-      const key = u.region;
-      let d = cache && cache[key];
-      if (!d) { d = await forecast(REGIONS[u.region].c); if (cache) cache[key] = d; }
+      const list = fieldsOf(u);
       const sensor = getSensor ? await getSensor(chat).catch(() => null) : null;
-      await send(chat, planText(u, d, sensor), planKb(u.lang));
+      if (list.length <= 1) {
+        const d = await regionForecast(u.region, cache);
+        await send(chat, planText(u, d, sensor), planKb(u.lang));
+      } else {
+        const blocks = [];
+        for (let i = 0; i < list.length; i++) {
+          const x = list[i], d = await regionForecast(x.region, cache);
+          const p = planCalc({ lang: u.lang, crop: x.crop, lastWatered: x.lastWatered }, d, i === 0 ? sensor : null);
+          const sum = p.waterDays.length ? t(u.lang, "sumWater").replace("{d}", p.waterDays.join(", ")) : t(u.lang, "sumNone");
+          const w = ftx(u.lang, "todayW", { mx: Math.round(d.temperature_2m_max[0]), mn: Math.round(d.temperature_2m_min[0]), r: (+d.precipitation_sum[0] || 0).toFixed(1) });
+          blocks.push("🌱 " + (i === 0 ? "⭐ " : "") + fname(x, i, u.lang) + " · " + nameOf(REGIONS[x.region], u.lang) + " · " + cropName(x.crop, u.lang) + "\n" + (i === 0 && p.sensorLine ? p.sensorLine : "") + w + "\n" + sum);
+        }
+        await send(chat, ftx(u.lang, "multiHead", { n: list.length }) + "\n\n" + blocks.join("\n\n") + "\n\n" + t(u.lang, "note") + "\n" + ftx(u.lang, "multiFoot"), planKb(u.lang, true));
+      }
       if (getAlerts) {
-        const seen = u.seenAlerts || [];
-        const fresh = (await getAlerts(u).catch(() => [])).filter((a) => !seen.includes(a.id));
+        const seen = u.seenAlerts || [], got = [];
+        const pairs = [...new Set(list.map((x) => x.region + ":" + x.crop))];
+        for (const pr of pairs) { const [rg, cr] = pr.split(":"); got.push(...(await getAlerts(Object.assign({}, u, { region: +rg, crop: cr })).catch(() => []))); }
+        const fresh = got.filter((a, i) => !seen.includes(a.id) && got.findIndex((b) => b.id === a.id) === i);
         for (const a of fresh) await send(chat, a.text).catch(() => {});
         if (fresh.length) { u.seenAlerts = [...seen, ...fresh.map((a) => a.id)].slice(-20); await store.put(chat, u); }
       }
@@ -335,8 +412,9 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
     let r;
     try { r = await ask({ text: q, user: u }); }
     catch (e) { console.error("ask failed", e.message); return send(chat, head + t(u.lang, e.message === "limit" ? "aiLimit" : "aiErr")); }
+    if (r.action === "watered" && fieldsOf(u).length > 1) return send(chat, head + r.reply + "\n\n" + ftx(u.lang, "whichWatered"), whichFieldKb(u, "wat", true));
     if (r.action === "watered") {
-      u.lastWatered = tashkentDate(); await store.put(chat, u);
+      u.lastWatered = tashkentDate(); syncMain(u); await store.put(chat, u);
       await send(chat, head + r.reply + "\n\n" + t(u.lang, "watered"));
       return ready(u) ? sendPlan(chat, u) : null;
     }
@@ -372,6 +450,17 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
     if (text.startsWith("/plan")) return ready(u) ? sendPlan(chat, u) : send(chat, t(u.lang, "needSetup"));
     if (text.startsWith("/ogit") || text.startsWith("/fert")) return fertStart(chat, u);
     if (text.startsWith("/tarif") || text.startsWith("/narx") || text.startsWith("/price")) return sendTarif(chat, u);
+    if (text.startsWith("/dala") || text.startsWith("/fields") || text.startsWith("/pole")) return fieldsMenu(chat, u);
+    if (u.awaitName) {
+      const id = u.awaitName; u.awaitName = null;
+      const name = text && !text.startsWith("/") ? cleanName(text) : "";
+      if (!name) { await store.put(chat, u); }
+      else {
+        const list = fieldsOf(u).map((x) => Object.assign({}, x)), i = list.findIndex((x) => x.id === id);
+        if (i > -1) { list[i].name = name; saveFields(u, list); await store.put(chat, u); await send(chat, ftx(u.lang, "renamed", { n: name })); return fieldsMenu(chat, u); }
+        await store.put(chat, u);
+      }
+    }
     if (u.awaitHa && text) {
       const m2 = text.replace(",", ".").match(/^\s*(\d+(?:\.\d+)?)\s*(ga|га|ha|gektar|гектар\S*)?\s*$/i);
       if (m2 && +m2[1] > 0 && +m2[1] <= 100000) return setHa(chat, u, +m2[1]);
@@ -387,22 +476,52 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
     await api("answerCallbackQuery", { callback_query_id: q.id }).catch(() => {});
     if (kind === "lang") { u.lang = val; await store.put(chat, u); return send(chat, t(u.lang, "chooseRegion"), regionKb(u.lang)); }
     if (!u.lang) return send(chat, TX.uz.chooseLang, langKb());
-    if (kind === "reg") { u.region = +val; await store.put(chat, u); return send(chat, t(u.lang, "chooseCrop"), cropKb(u.lang)); }
-    if (kind === "crop") { u.crop = val; await store.put(chat, u); return send(chat, t(u.lang, "lastQ"), lastKb(u.lang)); }
+    if (kind === "reg") { u.region = +val; syncMain(u); await store.put(chat, u); return send(chat, t(u.lang, "chooseCrop"), cropKb(u.lang)); }
+    if (kind === "crop") { u.crop = val; syncMain(u); await store.put(chat, u); return send(chat, t(u.lang, "lastQ"), lastKb(u.lang)); }
     if (kind === "last") {
       const d = new Date(); d.setUTCDate(d.getUTCDate() - +val);
-      u.lastWatered = tashkentDate(d); u.subscribed = true; await store.put(chat, u);
+      u.lastWatered = tashkentDate(d); u.subscribed = true; syncMain(u); await store.put(chat, u);
       ensureTrial(u, tashkentDate()); await store.put(chat, u);
       await send(chat, t(u.lang, "done") + "\n\n" + loc(u.lang, trialText(u.lang, "start")));
       return sendPlan(chat, u);
     }
-    if (kind === "watered") { u.lastWatered = tashkentDate(); await store.put(chat, u); await send(chat, t(u.lang, "watered")); return sendPlan(chat, u); }
+    if (kind === "watered" && fieldsOf(u).length > 1) return send(chat, ftx(u.lang, "whichWatered"), whichFieldKb(u, "wat", true));
+    if (kind === "watered") { u.lastWatered = tashkentDate(); syncMain(u); await store.put(chat, u); await send(chat, t(u.lang, "watered")); return sendPlan(chat, u); }
     if (kind === "plan") return ready(u) ? sendPlan(chat, u) : send(chat, t(u.lang, "needSetup"));
     if (kind === "settings") return send(chat, t(u.lang, "chooseLang"), langKb());
     if (kind === "fc" && FERT_CROPS.includes(val)) { u.fert = Object.assign({}, u.fert, { crop: val }); await store.put(chat, u); return fertStart(chat, u); }
     if (kind === "fh" && +val > 0) return setHa(chat, u, +val);
     if (kind === "fplan") return fertStart(chat, u);
     if (kind === "tarif") return sendTarif(chat, u);
+    if (kind === "fields") return fieldsMenu(chat, u);
+    if (kind === "fld") return fieldCard(chat, u, val);
+    if (kind === "fadd") return startAddField(chat, u);
+    if (kind === "fdet") return send(chat, ftx(u.lang, "whichDetail"), whichFieldKb(u, "fpl", false));
+    if (kind === "fpl") return fieldPlan(chat, u, val).catch(() => send(chat, t(u.lang, "wxErr")));
+    if (kind === "wat") return markWatered(chat, u, val);
+    if (kind === "nreg" && u.newField && REGIONS[+val]) { u.newField.region = +val; await store.put(chat, u); return send(chat, ftx(u.lang, "newCrop"), cropKb(u.lang, "ncrop")); }
+    if (kind === "ncrop" && u.newField && CROPS[val] && u.newField.region !== undefined) { u.newField.crop = val; await store.put(chat, u); return send(chat, ftx(u.lang, "newLast"), lastKb(u.lang, "nlast")); }
+    if (kind === "nlast" && u.newField && u.newField.crop) {
+      const list = fieldsOf(u).map((x) => Object.assign({}, x));
+      if (list.length >= fieldLimit(u, tashkentDate())) { u.newField = null; await store.put(chat, u); return startAddField(chat, u); }
+      const d = new Date(); d.setUTCDate(d.getUTCDate() - +val);
+      const nf = { id: newFieldId(), name: null, region: u.newField.region, crop: u.newField.crop, lastWatered: tashkentDate(d) };
+      list.push(nf); saveFields(u, list); u.newField = null; await store.put(chat, u);
+      return send(chat, ftx(u.lang, "added", { n: fname(nf, list.length - 1, u.lang) }), kb([[fbtn(u.lang, "btnName", "fren:" + nf.id)], [fbtn(u.lang, "btnFields", "fields"), { text: t(u.lang, "btnPlan"), callback_data: "plan" }]]));
+    }
+    if (kind === "fren") { const { f } = findField(u, val); if (!f) return fieldsMenu(chat, u); u.awaitName = val; await store.put(chat, u); return send(chat, ftx(u.lang, "askName")); }
+    if (kind === "fdel") {
+      const { f, i, list } = findField(u, val); if (!f) return fieldsMenu(chat, u);
+      if (list.length <= 1) return send(chat, ftx(u.lang, "lastOne"));
+      return send(chat, ftx(u.lang, "delQ", { n: fname(f, i, u.lang) }), kb([[fbtn(u.lang, "btnYesDel", "fdelok:" + f.id), fbtn(u.lang, "btnNo", "fields")]]));
+    }
+    if (kind === "fdelok") {
+      const { f, i, list } = findField(u, val); if (!f || list.length <= 1) return fieldsMenu(chat, u);
+      const name = fname(f, i, u.lang);
+      saveFields(u, list.filter((x) => x.id !== val).map((x) => Object.assign({}, x))); await store.put(chat, u);
+      await send(chat, ftx(u.lang, "deleted", { n: name }));
+      return fieldsMenu(chat, u);
+    }
     if (kind === "buy" && ["farmer", "pro", "cluster"].includes(val)) {
       const today = tashkentDate();
       if (u.buyAsked === today) return send(chat, loc(u.lang, trialText(u.lang, "askedAgain")));

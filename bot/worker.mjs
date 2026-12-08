@@ -21,6 +21,7 @@
 import { createBot, planText, forecast, tashkentDate, REGIONS, CROPS, loc } from "./core.mjs";
 import { fertText } from "./fert.mjs";
 import { PLANS, planName, paidText, status as trialStatus } from "./trial.mjs";
+import { fieldsOf } from "./fields.mjs";
 import { detectPrompt, parseDetect, detectionText, dt } from "./detect.mjs";
 import { chat, botAsk } from "./chat.mjs";
 import { transcribe } from "./voice.mjs";
@@ -340,7 +341,7 @@ async function apiAdmin(request, env) {
     const u = await kv.get(k, "json"); if (!u) continue;
     const st = u.lang ? trialStatus(u, today) : null;
     farmers.push({ id: k.slice(2), lang: u.lang, region: u.region, crop: u.crop, lastWatered: u.lastWatered, lastSent: u.lastSent, subscribed: !!u.subscribed,
-      trial: st ? { state: st.state, left: st.left, until: st.until } : null, plan: u.plan || null, paidUntil: u.paidUntil || null, buyAsked: u.buyAsked || null, buyPlan: u.buyPlan || null });
+      trial: st ? { state: st.state, left: st.left, until: st.until } : null, plan: u.plan || null, paidUntil: u.paidUntil || null, buyAsked: u.buyAsked || null, buyPlan: u.buyPlan || null, fields: fieldsOf(u).length });
   }
   const pilots = [];
   for (const k of applyKeys.sort().reverse().slice(0, 200)) {
@@ -451,7 +452,7 @@ async function warnFarmers(env, api, alert) {
   let sent = 0;
   for (const [chat, u] of await store.all()) {
     if (sent >= 40) break;
-    if (!u.subscribed || !u.lang || u.region !== alert.region || u.crop !== alert.crop) continue;
+    if (!u.subscribed || !u.lang || !fieldsOf(u).some((f) => f.region === alert.region && f.crop === alert.crop)) continue;
     if ((u.seenAlerts || []).includes(alert.id)) continue;
     try { await api("sendMessage", { chat_id: chat, text: alertText(u.lang, alert), disable_web_page_preview: true }); }
     catch (e) { console.error("warn", chat, e.message); continue; }

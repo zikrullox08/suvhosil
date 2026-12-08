@@ -3102,7 +3102,7 @@ function renderAdmin(){
   adBars("adLangs",Object.keys(LANGNAMES).map(function(l){ return [LANGNAMES[l],f.filter(function(x){ return x.lang===l; }).length]; }));
   var dt=function(ts){ var x=new Date(ts); return x.toLocaleDateString("ru-RU")+" "+String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0"); };
   adTable("adPilots",AT("pCols"),d.pilots.map(function(p){ return [dt(p.ts),p.name,p.phone,p.role,p.region,p.crop,p.ha,p.lang]; }),[6]);
-  adTable("adFarmers",AT("fCols"),f.map(function(x){ return [x.id,x.lang?LANGNAMES[x.lang]:AT("notSet"),x.region!=null?regions[x.region]:AT("notSet"),x.crop?cropLabel(x.crop):AT("notSet"),x.lastWatered,x.lastSent,{text:x.subscribed?AT("on"):AT("off"),cls:x.subscribed?"ad-yes":"ad-no"},adPlanCell(x),{node:adPayCell(x)}]; }));
+  adTable("adFarmers",AT("fCols"),f.map(function(x){ return [x.id,x.lang?LANGNAMES[x.lang]:AT("notSet"),x.region!=null?regions[x.region]:AT("notSet"),x.crop?cropLabel(x.crop)+(x.fields>1?" (+"+(x.fields-1)+")":""):AT("notSet"),x.lastWatered,x.lastSent,{text:x.subscribed?AT("on"):AT("off"),cls:x.subscribed?"ad-yes":"ad-no"},adPlanCell(x),{node:adPayCell(x)}]; }));
   if(d.disease && (typeof WTX==="object"&&WTX)){
     adTable("adDisease",WT("dCols"),d.disease.cases.map(function(x){ return [regions[x.region],cropName(x.crop),pName(x.problem),x.cases,x.farmers,dt(x.last*1000)]; }),[3,4]);
     adTable("adAlerts",WT("aCols"),d.disease.alerts.map(function(x){ return [dt(x.ts*1000),regions[x.region],cropName(x.crop),pName(x.problem),x.farmers,x.sent]; }),[4,5]);
