@@ -438,6 +438,55 @@ input[type=range]{width:100%;accent-color:var(--turq)}
 .ad-table th,.ad-table td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 .ad-table th{font-size:.78rem;color:var(--muted);font-weight:600}
 .ad-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+/* ---------- SEASON REPORT ---------- */
+.rp-bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:16px}
+.rp-bar select{width:auto;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.rp-bar .back{margin-right:auto}
+.fm-report{margin:0 0 12px}
+.rp-sheet{background:#FFFDF8;color:#14231C;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.18);padding:clamp(18px,4vw,44px);max-width:900px;margin:0 auto;font-size:14px;line-height:1.5}
+.rp-head{display:flex;gap:16px;align-items:center;background:#0E3A2B;color:#F5F1E4;margin:calc(-1*clamp(18px,4vw,44px));margin-bottom:20px;padding:20px clamp(18px,4vw,44px);border-radius:16px 16px 0 0}
+.rp-head svg{width:52px;height:52px;flex:none}
+.rp-head h2{margin:0;font:800 clamp(1.3rem,3vw,1.8rem)/1.1 var(--f-display);color:#F5F1E4}
+.rp-head p{margin:4px 0 0;color:#B7CBBE}
+.rp-brand{margin-left:auto;font:800 1.1rem var(--f-display);color:#F5B942}
+.rp-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 18px;margin:0 0 6px}
+.rp-meta dt{font-size:12px;color:#5A6B62}
+.rp-meta dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.rp-sheet h3{font:700 1.05rem var(--f-display);color:#0E3A2B;margin:22px 0 8px;padding-bottom:6px;border-bottom:2px solid #F5B942}
+.rp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rp-tile{border:1px solid #DCD5BF;border-radius:10px;padding:10px 12px;display:grid;gap:2px}
+.rp-tile span{font-size:12px;color:#5A6B62}
+.rp-tile b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.rp-tile small{color:#5A6B62}
+.rp-hint{background:#FBE6CF;border-radius:10px;padding:8px 12px;margin:10px 0 0}
+.rp-small{font-size:12px;color:#5A6B62;margin:10px 0 0}
+.rp-empty{color:#5A6B62;font-style:italic}
+.rp-table{width:100%;border-collapse:collapse;font-size:13px}
+.rp-table th,.rp-table td{border-bottom:1px solid #E4DECB;padding:6px 8px;text-align:left;vertical-align:top}
+.rp-table th{font-size:11.5px;color:#5A6B62;font-weight:600;background:#F3EFE2}
+.rp-table .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rp-total td{font-weight:700;border-top:2px solid #0E3A2B}
+.rp-lock{border:2px dashed #157A4F;border-radius:12px;padding:16px;margin-top:16px;display:grid;gap:10px;justify-items:start}
+.rp-sign{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:34px}
+.rp-sign span{display:block;border-bottom:1px solid #14231C;height:34px}
+.rp-sign small{color:#5A6B62}
+.rp-foot{margin-top:18px;font-size:11.5px;color:#5A6B62;text-align:center}
+@media(max-width:600px){.rp-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-sign{grid-template-columns:minmax(0,1fr)}}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff!important}
+  body *{visibility:hidden}
+  #reportApp,#reportApp *{visibility:visible}
+  #reportApp{position:absolute;left:0;top:0;width:100%}
+  #reportApp .app-main{padding:0}
+  .no-print,.ai-fab,.ai-panel{display:none!important}
+  .rp-sheet{box-shadow:none;border-radius:0;max-width:none;padding:0}
+  .rp-head{margin:0 0 14px;border-radius:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rp-hint,.rp-table th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rp-sheet h3{break-after:avoid}
+  .rp-table tr{break-inside:avoid}
+  .scroll{overflow:visible!important}
+}
 /* ---------- MY FARM ---------- */
 .fm-h1{font:800 clamp(1.8rem,4vw,2.6rem)/1.1 var(--f-display);margin:12px 0 6px}
 .fm-empty{display:grid;gap:14px;justify-items:start;max-width:640px;margin-top:18px}
@@ -1627,6 +1676,13 @@ footer .logo{color:var(--ink);font-size:1.05rem}
 </div>
 
 <!-- ===== ADMIN: owner-only overview, shown at #admin ===== -->
+<div class="app" id="reportApp" hidden>
+  <main class="wrap app-main">
+    <div class="rp-bar no-print"><a class="back" href="#farm" id="rpBack">← My farm</a><select id="rpYear" aria-label="Season"></select><button class="btn btn-solid" type="button" id="rpPrint">Print</button></div>
+    <article class="rp-sheet" id="rpBody"></article>
+  </main>
+</div>
+
 <div class="app" id="farmApp" hidden>
   <header class="app-top">
     <div class="wrap app-top-in">
@@ -2199,7 +2255,7 @@ function applyStatic(){
 function setLang(l){
   LANG=l;
   try{ localStorage.setItem("suvhosil-lang", l); }catch(e){}
-  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); if((typeof WTX==="object"&&WTX)) renderWatch(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh(); renderAuth(); clFill(); renderCalc(); if(typeof FTX==="object"&&FTX){ renderFert(); renderPrice(); } if(typeof FMX==="object"&&FMX) renderFarm(); fixDemoLinks(); renderField(); renderAdmin();
+  applyStatic(); buildFieldLabels(); update(); buildGantt(); fillSelects(); renderDiag(); if((typeof WTX==="object"&&WTX)) renderWatch(); refreshFormText(); wxFill(); renderWx(); liveFill(); loadLive(); dyFill(); renderDiary(); aiRefresh(); renderAuth(); clFill(); renderCalc(); if(typeof FTX==="object"&&FTX){ renderFert(); renderPrice(); } if(typeof FMX==="object"&&FMX) renderFarm(); if(typeof RPX==="object"&&RPX&&!reportEl.hidden) renderReport(); fixDemoLinks(); renderField(); renderAdmin();
 }
 
 /* ---------- chat toggle ---------- */
@@ -2921,6 +2977,7 @@ function initial(n){ return (String(n||"?").trim().charAt(0)||"?").toUpperCase()
 function setAv(el){ el.innerHTML=""; if(sess&&sess.user&&sess.user.photo_url){ var im=document.createElement("img"); im.src=sess.user.photo_url; im.alt=""; el.appendChild(im); } else el.textContent=initial(sess&&sess.user&&sess.user.first_name); }
 function renderAuth(){
   if(typeof FMX==="object"&&FMX&&location.hash==="#farm") setTimeout(function(){ loadFarm(); },0);
+  if(typeof RPX==="object"&&RPX&&location.hash==="#report") setTimeout(function(){ loadReport(); },0);
   var lbl=dyEl("kLabel"), av=dyEl("kAv"), inV=dyEl("kInView"), outV=dyEl("kOutView");
   var note=document.querySelector('[data-i18n="dy.local"]');
   if(sess&&sess.user){
@@ -3397,19 +3454,20 @@ if(PAGE==="site") loadField();
 introStart();
 
 /* ================= ROUTER: #detector opens the detector as its own page ================= */
-var homeEl=document.getElementById("home"), appEl=document.getElementById("detectorApp"), demoEl=document.getElementById("demoApp"), adminEl=document.getElementById("adminApp"), farmEl=document.getElementById("farmApp");
+var homeEl=document.getElementById("home"), appEl=document.getElementById("detectorApp"), demoEl=document.getElementById("demoApp"), adminEl=document.getElementById("adminApp"), farmEl=document.getElementById("farmApp"), reportEl=document.getElementById("reportApp");
 function route(){
   var h=location.hash.replace("#","");
   if(PAGE==="demo"){
     // old links like suvhosil/#weather or #detector belong to the website now
     if(h && h!=="demo" && h!=="home" && h!=="top" && h!=="simulator" && INFO.indexOf(h)<0 && SHARED.indexOf(h)<0){ location.replace("app.html#"+h); return; }
-    homeEl.hidden=true; appEl.hidden=true; adminEl.hidden=true; farmEl.hidden=true; demoEl.hidden=false;
+    homeEl.hidden=true; appEl.hidden=true; adminEl.hidden=true; farmEl.hidden=true; reportEl.hidden=true; demoEl.hidden=false;
     if(h==="simulator"||INFO.indexOf(h)>-1||SHARED.indexOf(h)>-1){ var target=document.getElementById(h); if(target) requestAnimationFrame(function(){ target.scrollIntoView(); }); }
     return;
   }
   if(h==="demo"){ location.replace("./"); return; }
-  var app = h==="detector", adm = h==="admin", farm = h==="farm";
-  homeEl.hidden = app||adm||farm; appEl.hidden = !app; demoEl.hidden = true; adminEl.hidden = !adm; farmEl.hidden = !farm;
+  var app = h==="detector", adm = h==="admin", farm = h==="farm", rep = h==="report";
+  homeEl.hidden = app||adm||farm||rep; appEl.hidden = !app; demoEl.hidden = true; adminEl.hidden = !adm; farmEl.hidden = !farm; reportEl.hidden = !rep;
+  if(rep){ window.scrollTo(0,0); loadReport(); return; }
   if(farm){ window.scrollTo(0,0); loadFarm(); return; }
   if(adm){ window.scrollTo(0,0); loadAdmin(); loadWatch(); return; }
   if(app) loadWatch();
@@ -3681,7 +3739,7 @@ var FSIGN=[
   {ic:"🟤",h:{en:"Leaf edges dry and burn",ru:"Края листьев сохнут",uz:"Barg cheti quriydi, kuyadi"},p:{en:"Potassium is short. Plants also suffer more from heat.",ru:"Не хватает калия. Растение хуже переносит жару.",uz:"Kaliy yetishmaydi. Ekin issiqqa ham chidamsiz boʻladi."}},
   {ic:"⚪",h:{en:"Young leaves go pale",ru:"Бледнеют молодые листья",uz:"Yosh barglar oqaradi"},p:{en:"Iron or zinc — common on alkaline soils. Spray micronutrients.",ru:"Железо или цинк — часто на щелочных почвах. Опрыскайте микроудобрениями.",uz:"Temir yoki rux — ishqoriy tuproqda koʻp uchraydi. Mikrooʻgʻit purkang."}}
 ];
-function FT(k,vars){ var e=FTX[k]||STG[k], v=e[LANG==="uzc"?"uz":LANG]||e.en; if(vars) Object.keys(vars).forEach(function(n){ v=v.split("{"+n+"}").join(vars[n]); }); return LANG==="uzc"?toCyr(v):v; }
+function FZT(k,vars){ var e=FTX[k]||STG[k], v=e[LANG==="uzc"?"uz":LANG]||e.en; if(vars) Object.keys(vars).forEach(function(n){ v=v.split("{"+n+"}").join(vars[n]); }); return LANG==="uzc"?toCyr(v):v; }
 function FL(o){ var v=o[LANG==="uzc"?"uz":LANG]||o.en; return LANG==="uzc"?toCyr(v):v; }
 function fnum(x){ return Math.round(x).toLocaleString(LANG==="en"?"en-US":"ru-RU"); }
 var fzCrop="cotton", fzHa=5;
@@ -3697,32 +3755,32 @@ function renderFert(){
   var tot=fzProducts(c,c.N,c.P,c.K);
   var crops=Object.keys(FERT).map(function(k){ return '<button type="button" data-fz="'+k+'" aria-pressed="'+(k===fzCrop)+'"><span aria-hidden="true">'+FERT[k].ic+'</span>'+FL(FERT[k].n)+'</button>'; }).join("");
   var bar=function(cls,l,v){ return '<div class="fz-bar '+cls+'"><b>'+l+'</b><i><s style="width:'+Math.round(v/maxN*100)+'%"></s></i><small>'+v+' kg</small></div>'; };
-  var buyRow=function(name,sub,kg){ return '<div><span>'+name+'<small>'+sub+'</small></span><b>'+fnum(kg*ha)+' kg<small>'+FT("bags",{n:Math.ceil(kg*ha/50)})+'</small></b></div>'; };
+  var buyRow=function(name,sub,kg){ return '<div><span>'+name+'<small>'+sub+'</small></span><b>'+fnum(kg*ha)+' kg<small>'+FZT("bags",{n:Math.ceil(kg*ha/50)})+'</small></b></div>'; };
   var potName=c.so?"kso":"kcl", potSub=c.so?"ksoS":"kclS";
   var tl=c.st.map(function(s,i){
     var N=c.N*s[1]/100, P=c.P*s[2]/100, K=c.K*s[3]/100, pr=fzProducts(c,N,P,K), chips=[];
-    if(pr.amm>=1) chips.push(FT("amm").split(" (")[0]+" "+fnum(pr.amm*ha)+" kg");
-    if(pr.urea>=1) chips.push(FT("urea").split(" (")[0]+" "+fnum(pr.urea*ha)+" kg");
-    if(pr.pot>=1) chips.push(FT(potName).split(" (")[0]+" "+fnum(pr.pot*ha)+" kg");
+    if(pr.amm>=1) chips.push(FZT("amm").split(" (")[0]+" "+fnum(pr.amm*ha)+" kg");
+    if(pr.urea>=1) chips.push(FZT("urea").split(" (")[0]+" "+fnum(pr.urea*ha)+" kg");
+    if(pr.pot>=1) chips.push(FZT(potName).split(" (")[0]+" "+fnum(pr.pot*ha)+" kg");
     var npk=[N?"N "+fnum(N):"",P?"P "+fnum(P):"",K?"K "+fnum(K):""].filter(Boolean).join(" · ");
-    return '<li><span>'+(i+1)+'</span><h4>'+FT(s[0])+'</h4><p>'+npk+' kg '+FT("perHa")+'</p><div class="chips">'+chips.map(function(x){return "<em>"+x+"</em>";}).join("")+'</div></li>';
+    return '<li><span>'+(i+1)+'</span><h4>'+FZT(s[0])+'</h4><p>'+npk+' kg '+FZT("perHa")+'</p><div class="chips">'+chips.map(function(x){return "<em>"+x+"</em>";}).join("")+'</div></li>';
   }).join("");
   box.innerHTML=
-    '<div class="sec-head"><p class="eyebrow">'+FT("eyebrow")+'</p><h2>'+FT("h2")+'</h2><p class="lead">'+FT("lead")+'</p></div>'+
+    '<div class="sec-head"><p class="eyebrow">'+FZT("eyebrow")+'</p><h2>'+FZT("h2")+'</h2><p class="lead">'+FZT("lead")+'</p></div>'+
     '<div class="fz-crops" role="group">'+crops+'</div>'+
     '<div class="fz-grid"><div class="panel">'+
-      '<h3>'+c.ic+' '+FL(c.n)+'</h3><p class="note">'+FT("need")+'</p>'+
+      '<h3>'+c.ic+' '+FL(c.n)+'</h3><p class="note">'+FZT("need")+'</p>'+
       '<div class="fz-npk">'+bar("fz-n","N",c.N)+bar("fz-p","P",c.P)+bar("fz-k","K",c.K)+'</div>'+
-      '<div class="fz-area"><div class="field"><label for="fzHa">'+FT("area")+'</label><input type="number" id="fzHa" min="0.1" step="0.5" value="'+ha+'" inputmode="decimal"></div></div>'+
-      '<h4 style="margin:0 0 8px">'+FT("buy",{ha:String(ha).replace(".",LANG==="en"?".":",")})+'</h4>'+
-      '<div class="fz-buy">'+buyRow(FT("amm"),FT("ammS"),tot.amm)+buyRow(FT("urea"),FT("ureaS"),tot.urea)+buyRow(FT(potName),FT(potSub),tot.pot)+
-        (c.m?'<div><span>'+FT("manure")+'<small>'+FT("manureT",{t:c.m})+'</small></span><b>'+fnum(c.m*ha)+' t</b></div>':'')+'</div>'+
+      '<div class="fz-area"><div class="field"><label for="fzHa">'+FZT("area")+'</label><input type="number" id="fzHa" min="0.1" step="0.5" value="'+ha+'" inputmode="decimal"></div></div>'+
+      '<h4 style="margin:0 0 8px">'+FZT("buy",{ha:String(ha).replace(".",LANG==="en"?".":",")})+'</h4>'+
+      '<div class="fz-buy">'+buyRow(FZT("amm"),FZT("ammS"),tot.amm)+buyRow(FZT("urea"),FZT("ureaS"),tot.urea)+buyRow(FZT(potName),FZT(potSub),tot.pot)+
+        (c.m?'<div><span>'+FZT("manure")+'<small>'+FZT("manureT",{t:c.m})+'</small></span><b>'+fnum(c.m*ha)+' t</b></div>':'')+'</div>'+
     '</div><div class="panel">'+
-      '<h3>'+FT("when")+'</h3><ol class="fz-tl">'+tl+'</ol>'+
-      '<div class="fz-tip"><b aria-hidden="true">💡</b><span><b>'+FT("tip")+':</b> '+FL(c.tip)+'</span></div>'+
+      '<h3>'+FZT("when")+'</h3><ol class="fz-tl">'+tl+'</ol>'+
+      '<div class="fz-tip"><b aria-hidden="true">💡</b><span><b>'+FZT("tip")+':</b> '+FL(c.tip)+'</span></div>'+
     '</div></div>'+
-    '<h3 style="margin-top:30px">'+FT("signsH")+'</h3><div class="fz-signs">'+FSIGN.map(function(s){ return '<div class="fz-sign"><span class="ic" aria-hidden="true">'+s.ic+'</span><b>'+FL(s.h)+'</b><p>'+FL(s.p)+'</p></div>'; }).join("")+'</div>'+
-    '<div class="fz-foot"><p class="note">'+FT("note")+'</p><button class="btn btn-solid" type="button" id="fzAsk">'+FT("ask")+'</button></div>';
+    '<h3 style="margin-top:30px">'+FZT("signsH")+'</h3><div class="fz-signs">'+FSIGN.map(function(s){ return '<div class="fz-sign"><span class="ic" aria-hidden="true">'+s.ic+'</span><b>'+FL(s.h)+'</b><p>'+FL(s.p)+'</p></div>'; }).join("")+'</div>'+
+    '<div class="fz-foot"><p class="note">'+FZT("note")+'</p><button class="btn btn-solid" type="button" id="fzAsk">'+FZT("ask")+'</button></div>';
 }
 document.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("[data-fz]");
@@ -3730,7 +3788,7 @@ document.addEventListener("click",function(e){
   if(e.target.closest&&e.target.closest("#fzAsk")){
     var fab=document.getElementById("aiFab"), inp=document.getElementById("aiInput");
     if(fab && fab.getAttribute("aria-expanded")!=="true") fab.click();
-    if(inp){ inp.value=FT("askQ",{c:FL(FERT[fzCrop].n).toLowerCase()}); inp.focus(); }
+    if(inp){ inp.value=FZT("askQ",{c:FL(FERT[fzCrop].n).toLowerCase()}); inp.focus(); }
   }
 });
 document.addEventListener("input",function(e){
@@ -3857,7 +3915,7 @@ function loadFarm(force){
   if(fmLoading) return;
   fmLoading=true; fmErr=false; renderFarm();
   fmCall("GET").then(function(j){ fmData=j; fmFor=who; }).catch(function(){ fmErr=true; })
-    .then(function(){ fmLoading=false; renderFarm(); });
+    .then(function(){ fmLoading=false; renderFarm(); if(typeof RPX==="object"&&RPX&&location.hash==="#report") renderReport(); });
 }
 function fmAct(body){
   if(fmBusy) return; fmBusy=true; fmMsg=FM("saving"); renderFarm();
@@ -3892,6 +3950,7 @@ function renderFarm(){
   if(d.asked) html+='<p class="fm-asked">'+FM("asked",{p:pn[Math.max(0,FM_PLANS.indexOf(d.asked))]})+'</p>';
   else if(t.state!=="paid"||t.left<=3) html+='<div class="fm-buy">'+FM("plans").map(function(p,i){ return '<button type="button" class="btn '+(i===0?'btn-solid':'btn-line')+'" data-fmbuy="'+FM_PLANS[i]+'">'+fmEsc(p)+'</button>'; }).join("")+'</div>';
   html+='</div>';
+  html+='<p class="fm-report"><a class="btn btn-line" href="#report">'+(typeof RPX==="object"&&RPX?RP("open"):"📄")+'</a></p>';
   if(!d.subscribed) html+='<p class="note">'+FM("morningOff")+'</p>';
   if(fmMsg) html+='<p class="fm-msg" role="status">'+fmEsc(fmMsg)+'</p>';
   if(d.fields.length>1) html+='<div class="fm-top-acts"><button class="btn btn-line" type="button" data-fmwat="all">'+FM("wateredAll")+'</button><span class="note">'+FM("legend")+'</span></div>';
@@ -3935,6 +3994,148 @@ document.addEventListener("submit",function(e){
   if(f.id==="fmAdd"){ e.preventDefault(); fmAct({action:"add",region:+dyEl("fmAddRegion").value,crop:dyEl("fmAddCrop").value,lastDays:+dyEl("fmAddLast").value,name:dyEl("fmAddName").value}); }
   else if(f.getAttribute&&f.getAttribute("data-fmren")){ e.preventDefault(); fmAct({action:"rename",id:f.getAttribute("data-fmren"),name:dyEl("fmRenIn").value}); }
 });
+
+/* ================= SEASON REPORT (#report): one printable A4 page for a bank, a cluster or the farmer ================= */
+var RPX={
+  title:{en:"Season report {y}",ru:"Отчёт за сезон {y}",uz:"{y} mavsum hisoboti"},
+  sub:{en:"Water, electricity, fertilizer and field notes",ru:"Вода, электричество, удобрения и полевые заметки",uz:"Suv, elektr, oʻgʻit va dala yozuvlari"},
+  farmer:{en:"Farmer",ru:"Фермер",uz:"Fermer"}, made:{en:"Prepared",ru:"Составлен",uz:"Tuzilgan sana"}, plan:{en:"Plan",ru:"Тариф",uz:"Tarif"},
+  season:{en:"Season",ru:"Сезон",uz:"Mavsum"},
+  print:{en:"🖨 Print or save as PDF",ru:"🖨 Печать или PDF",uz:"🖨 Chop etish yoki PDF"},
+  back:{en:"← My farm",ru:"← Моё хозяйство",uz:"← Mening xoʻjaligim"},
+  open:{en:"📄 Season report",ru:"📄 Отчёт за сезон",uz:"📄 Mavsum hisoboti"},
+  secWater:{en:"Water and electricity",ru:"Вода и электричество",uz:"Suv va elektr"},
+  secMonths:{en:"By month",ru:"По месяцам",uz:"Oylar boʻyicha"},
+  secFields:{en:"Fields",ru:"Поля",uz:"Dalalar"},
+  secFert:{en:"Fertilizer plan",ru:"План удобрений",uz:"Oʻgʻit rejasi"},
+  secNotes:{en:"Field notes",ru:"Полевые заметки",uz:"Dala yozuvlari"},
+  tWater:{en:"Water given",ru:"Дано воды",uz:"Berilgan suv"}, tNeed:{en:"Crop need",ru:"Потребность культуры",uz:"Ekin ehtiyoji"},
+  tDiff:{en:"Compared with need",ru:"По сравнению с потребностью",uz:"Ehtiyojga nisbatan"},
+  tElec:{en:"Electricity",ru:"Электричество",uz:"Elektr"}, tCost:{en:"Electricity cost",ru:"Расходы на электричество",uz:"Elektr xarajati"}, tN:{en:"Waterings",ru:"Поливов",uz:"Sugʻorishlar"},
+  over:{en:"{p}% more water than needed",ru:"на {p}% больше нужного",uz:"keragidan {p}% koʻp"},
+  under:{en:"{p}% less water than needed",ru:"на {p}% меньше нужного",uz:"keragidan {p}% kam"},
+  ok:{en:"close to what the crop needed",ru:"близко к потребности",uz:"ehtiyojga yaqin"},
+  saveHint:{en:"Watering by need could have saved about {m} m³ and {c} so’m.",ru:"Полив по потребности мог сберечь около {m} м³ и {c} сум.",uz:"Ehtiyojga qarab sugʻorish taxminan {m} m³ suv va {c} soʻm tejashi mumkin edi."},
+  mCols:{en:["Month","Waterings","Pump hours","m³","mm","Need, mm","kWh","so’m"],ru:["Месяц","Поливов","Часы насоса","м³","мм","Нужно, мм","кВт·ч","сум"],uz:["Oy","Sugʻorish","Nasos soati","m³","mm","Kerak, mm","kVt·soat","soʻm"]},
+  total:{en:"Total",ru:"Итого",uz:"Jami"},
+  fCols:{en:["Field","Region","Crop","Waterings logged","Last watered"],ru:["Поле","Область","Культура","Отмечено поливов","Последний полив"],uz:["Dala","Viloyat","Ekin","Qayd etilgan sugʻorish","Oxirgi sugʻorish"]},
+  ftCols:{en:["Crop","Area","N · P · K, kg/ha","Ammophos","Urea","Potash","When"],ru:["Культура","Площадь","N · P · K, кг/га","Аммофос","Карбамид","Калий","Когда"],uz:["Ekin","Maydon","N · P · K, kg/ga","Ammofos","Karbamid","Kaliy","Qachon"]},
+  nCols:{en:["Date","Type","Note"],ru:["Дата","Тип","Заметка"],uz:["Sana","Turi","Yozuv"]},
+  perHa:{en:"1 ha (per hectare)",ru:"1 га (на гектар)",uz:"1 ga (gektariga)"},
+  diaryInfo:{en:"Water diary field: {a} ha · pump {f} m³/h, {p} kW · electricity {c} so’m/kWh",ru:"Поле в дневнике воды: {a} га · насос {f} м³/ч, {p} кВт · электричество {c} сум/кВт·ч",uz:"Suv kundaligidagi dala: {a} ga · nasos {f} m³/soat, {p} kVt · elektr {c} soʻm/kVt·soat"},
+  noDiary:{en:"No waterings in the water diary for {y}. Log them on the main page under Water diary and the report fills in by itself.",ru:"В дневнике воды нет поливов за {y} год. Отмечайте их на главной странице в «Дневнике воды» — отчёт заполнится сам.",uz:"Suv kundaligida {y} yil uchun sugʻorish yoʻq. Ularni bosh sahifadagi «Suv kundaligi»ga yozing — hisobot oʻzi toʻladi."},
+  noFields:{en:"Sign in with Telegram to add your bot fields to the report.",ru:"Войдите через Telegram, чтобы добавить в отчёт поля из бота.",uz:"Botdagi dalalarni hisobotga qoʻshish uchun Telegram orqali kiring."},
+  noNotes:{en:"No field notes in {y}.",ru:"Нет полевых заметок за {y} год.",uz:"{y} yilda dala yozuvlari yoʻq."},
+  needLoading:{en:"loading the season’s weather…",ru:"загружаем погоду сезона…",uz:"mavsum ob-havosi yuklanmoqda…"},
+  method:{en:"Water given = pump hours × pump flow from the farmer’s water diary. Crop need = the crop’s water use in this season’s real weather (FAO-56 evaporation × crop factor, minus rain, at 75% field efficiency). Fertilizer norms are typical for irrigated fields in Uzbekistan; a soil test gives exact needs.",ru:"Дано воды = часы работы насоса × подача насоса из дневника фермера. Потребность = расход воды культурой при реальной погоде сезона (испарение FAO-56 × коэффициент культуры, минус дождь, при КПД полива 75%). Нормы удобрений — типичные для орошаемых полей Узбекистана; точную потребность покажет анализ почвы.",uz:"Berilgan suv = fermer kundaligidagi nasos soati × nasos unumi. Ehtiyoj = mavsumning haqiqiy ob-havosida ekin sarflagan suv (FAO-56 bugʻlanish × ekin koeffitsienti, yomgʻir ayirilgan, sugʻorish FIK 75%). Oʻgʻit meʼyorlari Oʻzbekiston sugʻoriladigan dalalari uchun odatiy; aniq ehtiyojni tuproq tahlili koʻrsatadi."},
+  sign:{en:["Farmer","Agronomist","Date"],ru:["Фермер","Агроном","Дата"],uz:["Fermer","Agronom","Sana"]},
+  madeBy:{en:"Prepared with SuvHosil · suv (water) + hosil (harvest) · t.me/suvhosilbot",ru:"Составлено в SuvHosil · suv (вода) + hosil (урожай) · t.me/suvhosilbot",uz:"SuvHosil yordamida tuzildi · suv + hosil · t.me/suvhosilbot"},
+  locked:{en:"The full season report — by month, fields, fertilizer and notes, ready to print for a bank or cluster — is part of Farmer Pro.",ru:"Полный отчёт за сезон — по месяцам, полям, удобрениям и заметкам, готовый к печати для банка или кластера, — входит в «Фермер Про».",uz:"Toʻliq mavsum hisoboti — oylar, dalalar, oʻgʻit va yozuvlar bilan, bank yoki klaster uchun chop etishga tayyor — «Fermer Pro» tarifida."},
+  lockedBtn:{en:"Request Farmer Pro",ru:"Запросить «Фермер Про»",uz:"«Fermer Pro» soʻrash"},
+  signin:{en:"Sign in to make your season report.",ru:"Войдите, чтобы составить отчёт за сезон.",uz:"Mavsum hisobotini tuzish uchun kiring."}
+};
+function RP(k,vars){ var e=RPX[k], v=e[base()]||e.en; if(LANG==="uzc") v=Array.isArray(v)?v.map(toCyr):toCyr(v); if(vars&&!Array.isArray(v)) Object.keys(vars).forEach(function(n){ v=v.split("{"+n+"}").join(vars[n]); }); return v; }
+var rpYear=new Date().getFullYear(), rpPoll=null;
+function rpAllowed(){
+  if(!fmData||!fmData.linked) return true;   // no bot plan to check (Google account, or no bot yet)
+  var t=fmData.trial; return t.state==="trial"||(t.state==="paid"&&(fmData.plan==="pro"||fmData.plan==="cluster"));
+}
+function rpYears(){
+  var ys={}; ys[new Date().getFullYear()]=1;
+  (dy.entries||[]).forEach(function(e){ ys[+e.d.slice(0,4)]=1; }); (dy.notes||[]).forEach(function(n){ ys[+n.d.slice(0,4)]=1; });
+  return Object.keys(ys).map(Number).sort(function(a,b){ return b-a; });
+}
+function renderReport(){
+  var box=dyEl("rpBody"); if(!box) return;
+  var sel=dyEl("rpYear"), years=rpYears();
+  if(years.indexOf(rpYear)<0) rpYear=years[0];
+  sel.innerHTML=years.map(function(y){ return '<option value="'+y+'"'+(y===rpYear?' selected':'')+'>'+RP("season")+' '+y+'</option>'; }).join("");
+  dyEl("rpPrint").textContent=RP("print"); dyEl("rpBack").textContent=RP("back");
+  if(!(sess&&sess.user)){ box.innerHTML='<p>'+RP("signin")+'</p><button class="btn btn-solid no-print" type="button" id="rpSignin">'+FM("signinBtn")+'</button>'; dyEl("rpPrint").hidden=true; return; }
+  var y=rpYear, key=dy.settings.region+"|"+y;
+  if(!needCache[key]&&!needLoading[key]) loadNeed(y);
+  clearTimeout(rpPoll); if(needLoading[key]) rpPoll=setTimeout(function(){ if(!dyEl("reportApp").hidden) renderReport(); },1500);
+  var need=needByMonth(y), allowed=rpAllowed(), st=dy.settings, cols=RP("mCols"), months=DY("months");
+  var rows=[], tot={n:0,H:0,m3:0,mm:0,need:0,needMm:0,kwh:0,cost:0};
+  for(var m=0;m<12;m++){
+    var a=monthAgg(y,m), nd=need?need[m]:null;
+    var grow=m>=2&&m<=9;   // March–October: the irrigation season
+    if(!a.n&&!(nd>1&&grow)) continue;
+    if(!grow&&!a.n) nd=null;
+    tot.n+=a.n; tot.H+=a.H; tot.m3+=a.m3; tot.mm+=a.mm; tot.kwh+=a.kwh; tot.cost+=a.cost;
+    if(nd!=null){ tot.need+=nd; tot.needMm+=a.mm; }
+    rows.push('<tr><td>'+fmEsc(months[m])+'</td><td class="n">'+a.n+'</td><td class="n">'+fmt(a.H,1)+'</td><td class="n">'+fmt(a.m3)+'</td><td class="n">'+fmt(a.mm)+'</td><td class="n">'+(nd!=null?fmt(nd):"—")+'</td><td class="n">'+fmt(a.kwh)+'</td><td class="n">'+fmt(a.cost)+'</td></tr>');
+  }
+  var diffTxt="—", saveTxt="";
+  if(tot.need>1&&tot.n){
+    var p=(tot.needMm-tot.need)/tot.need*100;
+    diffTxt=p>10?RP("over",{p:fmt(p)}):(p<-10?RP("under",{p:fmt(-p)}):RP("ok"));
+    if(p>10&&st.area>0&&st.flow>0){ var sm=(tot.needMm-tot.need)*10*st.area; saveTxt=RP("saveHint",{m:fmt(sm),c:fmt(sm/st.flow*st.power*st.price)}); }
+  }
+  var pn=FM("planNames"), planTxt=fmData&&fmData.linked?(fmData.trial.state==="paid"?pn[Math.max(0,FM_PLANS.indexOf(fmData.plan))]:FM(fmData.trial.state==="trial"?"stTrial":"stEnded",{n:fmData.trial.left,d:fmDmy(fmData.trial.until)})):"—";
+  var tile=function(l,b,s){ return '<div class="rp-tile"><span>'+l+'</span><b>'+b+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'; };
+  var html='<header class="rp-head"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></svg>'+
+    '<div><h2>'+RP("title",{y:y})+'</h2><p>'+RP("sub")+'</p></div><b class="rp-brand">SuvHosil</b></header>'+
+    '<dl class="rp-meta"><div><dt>'+RP("farmer")+'</dt><dd>'+fmEsc(sess.user.first_name||"")+(sess.user.username?' (@'+fmEsc(sess.user.username)+')':'')+'</dd></div>'+
+    '<div><dt>ID</dt><dd>'+fmEsc(sess.user.id)+'</dd></div><div><dt>'+RP("plan")+'</dt><dd>'+fmEsc(planTxt)+'</dd></div><div><dt>'+RP("made")+'</dt><dd>'+fmDmy(new Date().toISOString().slice(0,10))+'</dd></div></dl>'+
+    '<h3>'+RP("secWater")+'</h3>';
+  if(!tot.n) html+='<p class="rp-empty">'+RP("noDiary",{y:y})+'</p>';
+  html+='<div class="rp-tiles">'+tile(RP("tWater"),fmt(tot.m3)+" "+DY("m3"),fmt(tot.mm)+" "+DY("mm"))+
+    tile(RP("tNeed"),tot.need>1?fmt(tot.need)+" "+DY("mm"):(needLoading[key]?"…":"—"),needLoading[key]?RP("needLoading"):"")+
+    tile(RP("tDiff"),diffTxt,"")+tile(RP("tElec"),fmt(tot.kwh)+" "+DY("kwh"),fmt(tot.H,1)+" "+DY("pumpH"))+
+    tile(RP("tCost"),fmt(tot.cost)+" "+DY("som"),"")+tile(RP("tN"),String(tot.n),"")+'</div>';
+  if(saveTxt) html+='<p class="rp-hint">'+saveTxt+'</p>';
+  if(!allowed){
+    box.innerHTML=html+'<div class="rp-lock no-print"><p>'+RP("locked")+'</p>'+(fmData&&fmData.asked?'<p>'+FM("asked",{p:pn[Math.max(0,FM_PLANS.indexOf(fmData.asked))]})+'</p>':'<button class="btn btn-solid" type="button" data-rpbuy="pro">'+RP("lockedBtn")+'</button>')+'</div>';
+    dyEl("rpPrint").hidden=true; return;
+  }
+  dyEl("rpPrint").hidden=false;
+  html+='<p class="rp-small">'+RP("diaryInfo",{a:fmt(st.area,1),f:fmt(st.flow),p:fmt(st.power,1),c:fmt(st.price)})+'</p>';
+  if(rows.length) html+='<h3>'+RP("secMonths")+'</h3><div class="scroll"><table class="rp-table"><thead><tr>'+cols.map(function(c,i){ return '<th'+(i?' class="n"':'')+'>'+c+'</th>'; }).join("")+'</tr></thead><tbody>'+rows.join("")+
+    '<tr class="rp-total"><td>'+RP("total")+'</td><td class="n">'+tot.n+'</td><td class="n">'+fmt(tot.H,1)+'</td><td class="n">'+fmt(tot.m3)+'</td><td class="n">'+fmt(tot.mm)+'</td><td class="n">'+(tot.need>1?fmt(tot.need):"—")+'</td><td class="n">'+fmt(tot.kwh)+'</td><td class="n">'+fmt(tot.cost)+'</td></tr></tbody></table></div>';
+  // fields from the bot
+  html+='<h3>'+RP("secFields")+'</h3>';
+  var regions=D("regions"), fields=fmData&&fmData.linked?fmData.fields:[];
+  if(fields.length){
+    var log=fmData.wlog||[];
+    html+='<div class="scroll"><table class="rp-table"><thead><tr>'+RP("fCols").map(function(c,i){ return '<th'+(i===3?' class="n"':'')+'>'+c+'</th>'; }).join("")+'</tr></thead><tbody>'+fields.map(function(f,i){
+      var n=log.filter(function(x){ return x.f===f.id&&x.d.slice(0,4)===String(y); }).length;
+      return '<tr><td>'+(i===0?'⭐ ':'')+fmFieldName(f,i)+'</td><td>'+fmEsc(regions[f.region]||"")+'</td><td>'+cropLabel(f.crop)+'</td><td class="n">'+n+'</td><td>'+(f.lastWatered?fmDmy(f.lastWatered):"—")+'</td></tr>';
+    }).join("")+'</tbody></table></div>';
+  } else html+='<p class="rp-empty">'+RP("noFields")+'</p>';
+  // fertilizer, per crop grown
+  if(typeof FERT==="object"){
+    var crops=[], seen={};
+    fields.map(function(f){ return f.crop; }).concat([st.crop]).forEach(function(c){ var k=FM_FERT[c]; if(k&&!seen[k]){ seen[k]=1; crops.push({k:k,from:c}); } });
+    if(fmData&&fmData.fert&&fmData.fert.crop&&!seen[fmData.fert.crop]) crops.push({k:fmData.fert.crop,from:null});
+    html+='<h3>'+RP("secFert")+'</h3><div class="scroll"><table class="rp-table"><thead><tr>'+RP("ftCols").map(function(c,i){ return '<th'+(i>2&&i<6?' class="n"':'')+'>'+c+'</th>'; }).join("")+'</tr></thead><tbody>'+crops.map(function(o){
+      var c=FERT[o.k], ha=(fmData&&fmData.fert&&fmData.fert.crop===o.k&&fmData.fert.ha>0)?fmData.fert.ha:(o.from===st.crop&&st.area>0?st.area:0), area=ha>0?ha:1;
+      var pr=fzProducts(c,c.N,c.P,c.K), pot=c.so?"kso":"kcl";
+      return '<tr><td>'+FL(c.n)+'</td><td>'+(ha>0?fmt(ha,1)+" "+FZT("area").split(",")[1]:RP("perHa"))+'</td><td>'+c.N+' · '+c.P+' · '+c.K+'</td><td class="n">'+fmt(pr.amm*area)+' kg</td><td class="n">'+fmt(pr.urea*area)+' kg</td><td class="n">'+fmt(pr.pot*area)+' kg<br><small>'+FZT(pot).split(" (")[0]+'</small></td><td>'+c.st.map(function(s){ return FZT(s[0]); }).join(" → ")+'</td></tr>';
+    }).join("")+'</tbody></table></div>';
+  }
+  // field notes of the season
+  var notes=(dy.notes||[]).filter(function(n){ return n.d.slice(0,4)===String(y); }).sort(function(a,b){ return a.d<b.d?-1:1; });
+  html+='<h3>'+RP("secNotes")+'</h3>';
+  if(notes.length){
+    var kinds=NT("kinds");
+    html+='<div class="scroll"><table class="rp-table"><thead><tr>'+RP("nCols").map(function(c){ return '<th>'+c+'</th>'; }).join("")+'</tr></thead><tbody>'+notes.slice(0,40).map(function(n){
+      return '<tr><td>'+fmDmy(n.d)+'</td><td>'+fmEsc(kinds[Math.max(0,NOTE_KINDS.indexOf(n.k))]||"")+'</td><td>'+fmEsc(n.t||"")+(n.p?' 📷':'')+'</td></tr>';
+    }).join("")+'</tbody></table></div>';
+  } else html+='<p class="rp-empty">'+RP("noNotes",{y:y})+'</p>';
+  html+='<p class="rp-small">'+RP("method")+'</p>'+
+    '<div class="rp-sign">'+RP("sign").map(function(s){ return '<div><span></span><small>'+s+'</small></div>'; }).join("")+'</div>'+
+    '<footer class="rp-foot">'+RP("madeBy")+'</footer>';
+  box.innerHTML=html;
+}
+function loadReport(){ if(sess&&sess.user&&!fmData) loadFarm(); renderReport(); }
+document.addEventListener("click",function(e){
+  var t=e.target.closest?e.target:null; if(!t) return;
+  if(t.closest("#rpPrint")){ try{ window.print(); }catch(er){} return; }
+  if(t.closest("#rpSignin")) return openKirish();
+  var b=t.closest("[data-rpbuy]"); if(b){ fmAct({action:"buy",plan:"pro"}); setTimeout(renderReport,2500); }
+});
+document.getElementById("rpYear").addEventListener("change",function(e){ rpYear=+e.target.value; renderReport(); });
 
 window.addEventListener("hashchange",route);
 route();

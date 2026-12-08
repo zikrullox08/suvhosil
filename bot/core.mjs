@@ -1,7 +1,7 @@
 // SuvHosil bot: shared logic used by both the Cloudflare Worker (worker.mjs)
 // and the local version (local.mjs). Storage and the bot token are passed in.
 
-import { fieldsOf, saveFields, syncMain, newFieldId, cleanName, fieldLimit, fieldText, fieldName, fill } from "./fields.mjs";
+import { logWater, fieldsOf, saveFields, syncMain, newFieldId, cleanName, fieldLimit, fieldText, fieldName, fill } from "./fields.mjs";
 import { ensureTrial, notice, tarifText, buyButtons, trialText, planName } from "./trial.mjs";
 import { FERT_CROPS, fertCropName, defaultFertCrop, seasonPlan, dueStage, reminder, fertText } from "./fert.mjs";
 
@@ -358,7 +358,7 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
     let msg;
     if (id === "all") { list.forEach((x) => { x.lastWatered = today; }); msg = ftx(u.lang, "wateredAll"); }
     else { const i = list.findIndex((x) => x.id === id); if (i < 0) return fieldsMenu(chat, u); list[i].lastWatered = today; msg = ftx(u.lang, "wateredF", { n: fname(list[i], i, u.lang) }); }
-    saveFields(u, list); await store.put(chat, u);
+    saveFields(u, list); logWater(u, id === "all" ? list.map((x) => x.id) : [id], today); await store.put(chat, u);
     await send(chat, msg);
     return sendPlan(chat, u);
   }
@@ -415,7 +415,7 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
     catch (e) { console.error("ask failed", e.message); return send(chat, head + t(u.lang, e.message === "limit" ? "aiLimit" : "aiErr")); }
     if (r.action === "watered" && fieldsOf(u).length > 1) return send(chat, head + r.reply + "\n\n" + ftx(u.lang, "whichWatered"), whichFieldKb(u, "wat", true));
     if (r.action === "watered") {
-      u.lastWatered = tashkentDate(); syncMain(u); await store.put(chat, u);
+      u.lastWatered = tashkentDate(); syncMain(u); logWater(u, [(fieldsOf(u)[0] || {}).id], u.lastWatered); await store.put(chat, u);
       await send(chat, head + r.reply + "\n\n" + t(u.lang, "watered"));
       return ready(u) ? sendPlan(chat, u) : null;
     }
@@ -487,7 +487,7 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
       return sendPlan(chat, u);
     }
     if (kind === "watered" && fieldsOf(u).length > 1) return send(chat, ftx(u.lang, "whichWatered"), whichFieldKb(u, "wat", true));
-    if (kind === "watered") { u.lastWatered = tashkentDate(); syncMain(u); await store.put(chat, u); await send(chat, t(u.lang, "watered")); return sendPlan(chat, u); }
+    if (kind === "watered") { u.lastWatered = tashkentDate(); syncMain(u); logWater(u, [(fieldsOf(u)[0] || {}).id], u.lastWatered); await store.put(chat, u); await send(chat, t(u.lang, "watered")); return sendPlan(chat, u); }
     if (kind === "plan") return ready(u) ? sendPlan(chat, u) : send(chat, t(u.lang, "needSetup"));
     if (kind === "settings") return send(chat, t(u.lang, "chooseLang"), langKb());
     if (kind === "fc" && FERT_CROPS.includes(val)) { u.fert = Object.assign({}, u.fert, { crop: val }); await store.put(chat, u); return fertStart(chat, u); }

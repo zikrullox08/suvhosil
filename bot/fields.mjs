@@ -27,6 +27,12 @@ export function saveFields(u, list) {
 export function syncMain(u) {
   if (Array.isArray(u.fields) && u.fields.length) Object.assign(u.fields[0], { region: u.region, crop: u.crop, lastWatered: u.lastWatered });
 }
+// Remembers each watering for the season report (one entry per field per day, the last 600 kept).
+export function logWater(u, ids, date) {
+  const log = Array.isArray(u.wlog) ? u.wlog.slice() : [];
+  for (const f of ids) if (f && !log.some((x) => x.f === f && x.d === date)) log.push({ f, d: date });
+  u.wlog = log.slice(-600);
+}
 export const newFieldId = () => "f" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
 export function cleanName(s) { return String(s || "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 30); }
 

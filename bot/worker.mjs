@@ -21,7 +21,7 @@
 import { createBot, planText, planCalc, forecast, tashkentDate, REGIONS, CROPS, loc } from "./core.mjs";
 import { fertText } from "./fert.mjs";
 import { PLANS, planName, paidText, status as trialStatus } from "./trial.mjs";
-import { fieldsOf, saveFields, syncMain, newFieldId, cleanName, fieldLimit } from "./fields.mjs";
+import { fieldsOf, saveFields, syncMain, newFieldId, cleanName, fieldLimit, logWater } from "./fields.mjs";
 import { detectPrompt, parseDetect, detectionText, dt } from "./detect.mjs";
 import { chat, botAsk } from "./chat.mjs";
 import { transcribe } from "./voice.mjs";
@@ -341,7 +341,7 @@ async function farmView(env, id, u) {
   const st = trialStatus(u, today);
   return { linked: true, today, lang: u.lang, subscribed: !!u.subscribed, fields, limit: fieldLimit(u, today),
     trial: { state: st.state, left: st.left, until: st.until }, plan: u.plan || null, paidUntil: u.paidUntil || null,
-    asked: u.buyAsked === today ? u.buyPlan || "farmer" : null, fert: u.fert || null };
+    asked: u.buyAsked === today ? u.buyPlan || "farmer" : null, fert: u.fert || null, wlog: Array.isArray(u.wlog) ? u.wlog : [] };
 }
 async function apiFarm(request, env) {
   const me = await readSession(request, env.SESSION_SECRET);
@@ -360,6 +360,7 @@ async function apiFarm(request, env) {
     if (b.id === "all") list.forEach((x) => { x.lastWatered = today; });
     else { const i = find(b.id); if (i < 0) return json(request, { error: "not_found" }, 404); list[i].lastWatered = today; }
     saveFields(u, list);
+    logWater(u, b.id === "all" ? list.map((x) => x.id) : [b.id], today);
   } else if (b.action === "add") {
     if (list.length >= fieldLimit(u, today)) return json(request, { error: "limit" }, 403);
     const region = Number(b.region), last = Number(b.lastDays);
