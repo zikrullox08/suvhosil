@@ -2,7 +2,8 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@500;600;700;800&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@700;800&family=Onest:wght@400..600&display=swap">
 <style>
 /* Layout: a deep-emerald oasis hero at sunrise (saffron light, water ripples) with a language bar and a live field phone, then a calm sage page that widens for the simulator, the season chart and the pilot form. Suzani-coloured ikat bands (emerald, pomegranate, saffron) divide the chapters. */
 :root{
@@ -13,7 +14,7 @@
   --ik-a:#157A4F; --ik-b:#B8432F; --ik-c:#E8A93A; --ik-bg:#F2F6EF;
   --f-display:"Montserrat Alternates","Trebuchet MS",system-ui,sans-serif;
   --f-body:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --f-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,"Roboto Mono","Droid Sans Mono",monospace;
   --ripple:rgba(21,122,79,.09); --ripple-line:rgba(21,122,79,.16);
   --wrap:1160px; --text:66ch; --r:18px;
 }
@@ -670,6 +671,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .menu a{color:#B7CBBE;text-decoration:none;padding:6px 0;display:inline-block}
 .menu a:hover{color:#F5F1E4}
 .menu li[hidden]{display:none!important}
+.menu .menu-h{display:none}
+/* quick start */
+.quick{padding:clamp(22px,4vw,40px) 0;background:var(--surface-2)}
+.qs-h{font:800 clamp(1.3rem,3vw,1.7rem)/1.15 var(--f-display);margin:0 0 14px}
+.qs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.qs-tile{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;row-gap:2px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;text-decoration:none;color:var(--ink);min-height:84px;transition:transform .15s ease,border-color .15s ease}
+.qs-tile:hover,.qs-tile:focus-visible{transform:translateY(-2px);border-color:var(--turq)}
+.qs-ic{grid-row:1/3;font-size:2rem;line-height:1;width:52px;height:52px;border-radius:14px;background:var(--turq-soft);display:grid;place-items:center}
+.qs-tile b{font-size:1.05rem;line-height:1.25}
+.qs-tile small{color:var(--muted);font-size:.88rem;line-height:1.35}
+@media (max-width:1000px){.qs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.qs-grid{grid-template-columns:minmax(0,1fr)}.qs-tile{min-height:72px}}
 .menu a.nav-app{color:#F5B942;font-weight:600}
 .ios-hint{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;max-width:min(92vw,420px);background:#0E3A2B;color:#F5F1E4;border:1px solid rgba(245,185,66,.4);border-radius:14px;padding:12px 16px;font-size:.92rem;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .ios-hint[hidden]{display:none}
@@ -691,7 +704,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .topbar .logo{margin-right:auto}
   .menu{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:0;background:#0E3A2B;border-bottom:1px solid rgba(245,185,66,.2);padding:8px max(16px,env(safe-area-inset-left,0px)) 14px;font-size:1rem}
   .menu a{display:block;padding:12px 4px;border-bottom:1px solid rgba(245,185,66,.1)}
-  .topbar.open .menu{display:flex}
+  .menu{display:none;grid-template-columns:1fr 1fr;column-gap:18px;max-height:calc(100dvh - 70px);overflow-y:auto}
+  .topbar.open .menu{display:grid}
+  .menu .menu-h{display:block;grid-column:1/-1;font:700 .74rem/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:#F5B942;padding:14px 4px 6px}
+  .menu li[hidden]{display:none!important}
+  .topbar.open .menu{display:grid}
 }
 @media (max-width:640px){ .top-cta{display:none} .topbar-in{gap:8px} .topbar .logo span{display:none} .kirish{padding:8px} }
 @media (max-width:380px){ .langs.compact button{padding:6px 6px} }
@@ -966,21 +983,24 @@ footer .logo{color:var(--ink);font-size:1.05rem}
     <a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5.5 13.8 5.5 20.3a10.5 10.5 0 0 0 21 0C26.5 13.8 16 2.5 16 2.5Z" fill="#F5B942"/><path d="M16 27.2v-8.6" stroke="#0E3A2B" stroke-width="2" stroke-linecap="round"/><path d="M16 21.4c-3.9 0-6-2.6-5.7-5.9 3.6-.2 5.7 2.2 5.7 5.9Z" fill="#0E3A2B"/><path d="M16 18.8c0-4 2.4-6.6 6.3-6.6.3 3.9-2.2 6.6-6.3 6.6Z" fill="#0E3A2B"/></svg><span>suv<span class="lm-h">hosil</span></span></a>
     <nav aria-label="Main">
       <ul class="menu" id="menu">
-        <li><a href="#how" data-i18n="nav.how">How it works</a></li>
-        <li><a href="./" data-i18n="nav.demo">Demo</a></li>
-        <li><a href="#field" data-i18n="nav.fd">My field</a></li>
+        <li class="menu-h" aria-hidden="true" data-i18n="nav.gTools">Tools</li>
+        <li><a href="#farm" data-i18n="nav.farm">My farm</a></li>
         <li><a href="#weather" data-i18n="nav.wx">Weather</a></li>
         <li><a href="#diary" data-i18n="nav.dy">Water diary</a></li>
-        <li><a href="#farm" data-i18n="nav.farm">My farm</a></li>
         <li><a href="#detector" data-i18n="nav.det">Disease detector</a></li>
+        <li><a href="#fert" data-i18n="nav.fert">Fertilizer</a></li>
+        <li><a href="#calc" data-i18n="nav.calc">Calculator</a></li>
+        <li><a href="#field" data-i18n="nav.fd">Soil sensors</a></li>
+        <li class="menu-h" aria-hidden="true" data-i18n="nav.gPlans">Plans</li>
+        <li><a href="#price" data-i18n="nav.price">Prices</a></li>
+        <li><a href="#pilot" data-i18n="nav.pilot">Host a pilot</a></li>
+        <li class="menu-h" aria-hidden="true" data-i18n="nav.gAbout">About</li>
+        <li><a href="#how" data-i18n="nav.how">How it works</a></li>
         <li><a href="#model" data-i18n="nav.model">Model</a></li>
         <li><a href="#season" data-i18n="nav.season">Season plan</a></li>
-        <li><a href="#calc" data-i18n="nav.calc">Calculator</a></li>
-        <li><a href="#fert" data-i18n="nav.fert">Fertilizer</a></li>
-        <li><a href="#price" data-i18n="nav.price">Prices</a></li>
         <li><a href="#faq" data-i18n="nav.faq">Questions</a></li>
-        <li><a href="#pilot" data-i18n="nav.pilot">Host a pilot</a></li>
         <li><a href="#contact" data-i18n="nav.ct">Contact</a></li>
+        <li><a href="./" data-i18n="nav.demo">Demo</a></li>
         <li hidden id="navInstallLi"><a href="#" class="nav-app" id="navInstall" data-i18n="nav.app">Install app</a></li>
       </ul>
     </nav>
@@ -1044,6 +1064,18 @@ footer .logo{color:var(--ink);font-size:1.05rem}
 <svg class="ikat" preserveAspectRatio="none" aria-hidden="true"><rect width="100%" height="30" fill="url(#ikatp)" filter="url(#bleed)"/></svg>
 
 <main>
+<section class="quick" id="quick" aria-labelledby="qsH">
+  <div class="wrap">
+    <h2 class="qs-h" id="qsH" data-i18n="qs.h">What do you want to do?</h2>
+    <div class="qs-grid">
+      <a class="qs-tile" href="https://t.me/suvhosilbot" target="_blank" rel="noopener"><span class="qs-ic" aria-hidden="true">📱</span><b data-i18n="qs.t1">Daily watering plan</b><small data-i18n="qs.s1">Every morning in Telegram, free for 30 days</small></a>
+      <a class="qs-tile" href="#detector"><span class="qs-ic" aria-hidden="true">🍃</span><b data-i18n="qs.t2">Check a sick leaf</b><small data-i18n="qs.s2">Take a photo — the AI names the problem</small></a>
+      <a class="qs-tile" href="#fert"><span class="qs-ic" aria-hidden="true">🌱</span><b data-i18n="qs.t3">Which fertilizer?</b><small data-i18n="qs.s3">What, how many bags and when, for 10 crops</small></a>
+      <a class="qs-tile" href="#farm"><span class="qs-ic" aria-hidden="true">🚜</span><b data-i18n="qs.t4">My farm</b><small data-i18n="qs.s4">Your fields, this week and the season report</small></a>
+    </div>
+  </div>
+</section>
+
 <section id="problem">
   <div class="wrap problem-grid">
     <div>
@@ -1881,7 +1913,7 @@ function fixDemoLinks(){ if(PAGE!=="demo") return; document.querySelectorAll('#d
 })();
 /* ================= TRANSLATIONS ================= */
 var RU = {
-"nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды","nav.ct":"Контакты","nav.calc":"Калькулятор","nav.fd":"Моё поле","k.admin":"Панель администратора","nav.app":"Установить приложение","dn.h":"Заметки о поле","dn.lead":"Записывайте, что видите на поле: вредители, пятна, удобрения, урожай. Добавьте фото, чтобы помнить и сравнивать позже.","dn.kind":"Тип","dn.text":"Заметка","dn.photo":"📷 Добавить фото","dn.rmPhoto":"Убрать фото","dn.add":"Сохранить заметку","dn.listH":"Заметки за этот месяц","det.region":"Регион (поможет предупредить соседей)","dw.title":"Карта болезней","dw.lead":"Проблемы, найденные на фото у нескольких фермеров одного региона за последние 14 дней. Перед проверкой фото выберите свой регион — это поможет предупредить соседей.","dw.how":"Регион отмечается, только когда минимум 3 разных фермера нашли одну и ту же проблему. Фермеры этого региона в @suvhosilbot получают предупреждение. Это предупреждение, а не диагноз. Имена и фото не передаются.","ad.diseaseH":"Сообщения о болезнях за 30 дней","ad.alertsH":"Отправленные предупреждения","app.ios":"На iPhone: нажмите «Поделиться» ⬆, затем «На экран Домой».",
+"nav.how":"Как это работает","nav.demo":"Демо","nav.dy":"Дневник воды","nav.ct":"Контакты","nav.calc":"Калькулятор","nav.fd":"Датчики почвы","k.admin":"Панель администратора","nav.app":"Установить приложение","dn.h":"Заметки о поле","dn.lead":"Записывайте, что видите на поле: вредители, пятна, удобрения, урожай. Добавьте фото, чтобы помнить и сравнивать позже.","dn.kind":"Тип","dn.text":"Заметка","dn.photo":"📷 Добавить фото","dn.rmPhoto":"Убрать фото","dn.add":"Сохранить заметку","dn.listH":"Заметки за этот месяц","det.region":"Регион (поможет предупредить соседей)","dw.title":"Карта болезней","dw.lead":"Проблемы, найденные на фото у нескольких фермеров одного региона за последние 14 дней. Перед проверкой фото выберите свой регион — это поможет предупредить соседей.","dw.how":"Регион отмечается, только когда минимум 3 разных фермера нашли одну и ту же проблему. Фермеры этого региона в @suvhosilbot получают предупреждение. Это предупреждение, а не диагноз. Имена и фото не передаются.","ad.diseaseH":"Сообщения о болезнях за 30 дней","ad.alertsH":"Отправленные предупреждения","app.ios":"На iPhone: нажмите «Поделиться» ⬆, затем «На экран Домой».",
 "ad.h1":"SuvHosil — общая картина","ad.refresh":"Обновить","ad.locked":"Эту страницу может открыть только владелец. Войдите через свой Telegram или Google.",
 "ad.byRegion":"Фермеры по регионам","ad.byCrop":"По культурам и языкам","ad.pilotsH":"Заявки на пилот","ad.farmersH":"Фермеры в боте","ad.sensorsH":"Датчики",
 "fd.eyebrow":"Моё поле","fd.h2":"Влажность почвы в реальном времени с ваших датчиков",
@@ -1889,7 +1921,7 @@ var RU = {
 "fd.add":"Добавить датчик","fd.signin":"Войдите, чтобы подключить свои датчики. Поле и его показания хранятся в вашем аккаунте.",
 "fd.newH":"Новый датчик","fd.name":"Название (где стоит)","fd.namePh":"например, Поле 1, северный угол","fd.create":"Создать датчик","fd.cancel":"Отмена",
 "fd.keyH":"Датчик готов. Сохраните эти две строки сейчас.","fd.keyP":"Впишите их в программу датчика. Ключ показывается только один раз; если потеряете его, удалите датчик и создайте новый.",
-"fd.test":"Отправить тестовое показание","fd.fw":"Программа датчика и схема подключения","nav.faq":"Вопросы","nav.farm":"Моё хозяйство","k.toFarm":"Моё хозяйство","fm.title":"Моё хозяйство","fm.back":"← На главную","fm.lead":"Ваши поля из Telegram-бота: полив на неделю, удобрения и тариф. Изменения здесь сразу видны в боте.","nav.fert":"Удобрения","nav.price":"Цены",
+"fd.test":"Отправить тестовое показание","fd.fw":"Программа датчика и схема подключения","nav.faq":"Вопросы","nav.gTools":"Инструменты","nav.gPlans":"Тарифы","nav.gAbout":"О проекте","qs.h":"Что вы хотите сделать?","qs.t1":"План полива каждый день","qs.s1":"Каждое утро в Telegram, 30 дней бесплатно","qs.t2":"Проверить больной лист","qs.s2":"Сфотографируйте — ИИ назовёт проблему","qs.t3":"Какое удобрение?","qs.s3":"Что, сколько мешков и когда — для 10 культур","qs.t4":"Моё хозяйство","qs.s4":"Ваши поля, эта неделя и отчёт за сезон","nav.farm":"Моё хозяйство","k.toFarm":"Моё хозяйство","fm.title":"Моё хозяйство","fm.back":"← На главную","fm.lead":"Ваши поля из Telegram-бота: полив на неделю, удобрения и тариф. Изменения здесь сразу видны в боте.","nav.fert":"Удобрения","nav.price":"Цены",
 "cl.eyebrow":"Калькулятор экономии","cl.h2":"Сколько может сэкономить ваше хозяйство за сезон?",
 "cl.lead":"Укажите поле и насос. Расчёт исходит из обычной экономии 15–25%, когда полив идёт по почве и погоде, а не по жёсткому графику.",
 "cl.norm":"Сколько воды вы даёте сейчас, м³ на гектар за сезон","cl.water":"Сэкономлено воды","cl.elec":"Сэкономлено электричества","cl.money":"Сэкономлено денег","cl.season":"за сезон",
@@ -1997,7 +2029,7 @@ var RU = {
 "foot":"<i>SuvHosil</i> соединяет два узбекских слова: <i>suv</i> — вода и <i>hosil</i> — урожай. Меньше потерь воды, здоровее урожай."
 };
 var UZ = {
-"nav.how":"Qanday ishlaydi","nav.demo":"Namoyish","nav.dy":"Suv kundaligi","nav.ct":"Aloqa","nav.calc":"Kalkulyator","nav.fd":"Mening dalam","k.admin":"Admin panel","nav.app":"Ilovani oʻrnatish","dn.h":"Dala yozuvlari","dn.lead":"Dalada nimani koʻrsangiz yozib qoʻying: zararkunanda, dogʻlar, oʻgʻit, hosil. Esda qolishi va keyin solishtirish uchun surat qoʻshing.","dn.kind":"Turi","dn.text":"Yozuv","dn.photo":"📷 Surat qoʻshish","dn.rmPhoto":"Suratni olib tashlash","dn.add":"Yozuvni saqlash","dn.listH":"Shu oydagi dala yozuvlari","det.region":"Viloyat (qoʻshnilarni ogohlantirishga yordam beradi)","dw.title":"Kasalliklar xaritasi","dw.lead":"Soʻnggi 14 kunda bitta viloyatdagi bir nechta fermer suratida topilgan muammolar. Suratni tekshirishdan oldin viloyatingizni tanlang — bu qoʻshnilaringizni ogohlantirishga yordam beradi.","dw.how":"Viloyat faqat kamida 3 ta turli fermer bir xil muammoni topganda belgilanadi. Oʻsha viloyatdagi @suvhosilbot fermerlari ogohlantirish oladi. Bu ogohlantirish, tashxis emas. Ism va suratlar hech kimga berilmaydi.","ad.diseaseH":"30 kunlik kasallik xabarlari","ad.alertsH":"Yuborilgan ogohlantirishlar","app.ios":"iPhone telefonida: «Ulashish» ⬆ tugmasini, soʻng «Bosh ekranga qoʻshish»ni bosing.",
+"nav.how":"Qanday ishlaydi","nav.demo":"Namoyish","nav.dy":"Suv kundaligi","nav.ct":"Aloqa","nav.calc":"Kalkulyator","nav.fd":"Tuproq sensorlari","k.admin":"Admin panel","nav.app":"Ilovani oʻrnatish","dn.h":"Dala yozuvlari","dn.lead":"Dalada nimani koʻrsangiz yozib qoʻying: zararkunanda, dogʻlar, oʻgʻit, hosil. Esda qolishi va keyin solishtirish uchun surat qoʻshing.","dn.kind":"Turi","dn.text":"Yozuv","dn.photo":"📷 Surat qoʻshish","dn.rmPhoto":"Suratni olib tashlash","dn.add":"Yozuvni saqlash","dn.listH":"Shu oydagi dala yozuvlari","det.region":"Viloyat (qoʻshnilarni ogohlantirishga yordam beradi)","dw.title":"Kasalliklar xaritasi","dw.lead":"Soʻnggi 14 kunda bitta viloyatdagi bir nechta fermer suratida topilgan muammolar. Suratni tekshirishdan oldin viloyatingizni tanlang — bu qoʻshnilaringizni ogohlantirishga yordam beradi.","dw.how":"Viloyat faqat kamida 3 ta turli fermer bir xil muammoni topganda belgilanadi. Oʻsha viloyatdagi @suvhosilbot fermerlari ogohlantirish oladi. Bu ogohlantirish, tashxis emas. Ism va suratlar hech kimga berilmaydi.","ad.diseaseH":"30 kunlik kasallik xabarlari","ad.alertsH":"Yuborilgan ogohlantirishlar","app.ios":"iPhone telefonida: «Ulashish» ⬆ tugmasini, soʻng «Bosh ekranga qoʻshish»ni bosing.",
 "ad.h1":"SuvHosil bir qarashda","ad.refresh":"Yangilash","ad.locked":"Bu sahifani faqat egasi ocha oladi. Telegram yoki Google akkauntingiz orqali kiring.",
 "ad.byRegion":"Viloyatlar boʻyicha fermerlar","ad.byCrop":"Ekin va til boʻyicha","ad.pilotsH":"Pilot arizalari","ad.farmersH":"Botdagi fermerlar","ad.sensorsH":"Sensorlar",
 "fd.eyebrow":"Mening dalam","fd.h2":"Oʻz sensorlaringizdan jonli tuproq namligi",
@@ -2005,7 +2037,7 @@ var UZ = {
 "fd.add":"Sensor qoʻshish","fd.signin":"Sensorlaringizni ulash uchun kiring. Dalangiz va uning koʻrsatkichlari akkauntingizda saqlanadi.",
 "fd.newH":"Yangi sensor","fd.name":"Nomi (qayerda turibdi)","fd.namePh":"masalan, 1-dala, shimoliy burchak","fd.create":"Sensorni yaratish","fd.cancel":"Bekor qilish",
 "fd.keyH":"Sensor tayyor. Bu ikki qatorni hozir saqlab qoʻying.","fd.keyP":"Ularni sensor dasturiga yozing. Kalit faqat bir marta koʻrsatiladi; yoʻqotsangiz, sensorni oʻchirib, yangisini yarating.",
-"fd.test":"Sinov koʻrsatkichini yuborish","fd.fw":"Sensor dasturi va ulanish sxemasi","nav.faq":"Savollar","nav.farm":"Mening xoʻjaligim","k.toFarm":"Mening xoʻjaligim","fm.title":"Mening xoʻjaligim","fm.back":"← Bosh sahifaga","fm.lead":"Telegram botdagi dalalaringiz: haftalik sugʻorish, oʻgʻit va tarifingiz. Bu yerdagi oʻzgarishlar botda darhol koʻrinadi.","nav.fert":"Oʻgʻitlar","nav.price":"Narxlar",
+"fd.test":"Sinov koʻrsatkichini yuborish","fd.fw":"Sensor dasturi va ulanish sxemasi","nav.faq":"Savollar","nav.gTools":"Asboblar","nav.gPlans":"Tariflar","nav.gAbout":"Loyiha haqida","qs.h":"Nima qilmoqchisiz?","qs.t1":"Har kuni sugʻorish rejasi","qs.s1":"Har tong Telegram’da, 30 kun bepul","qs.t2":"Kasal bargni tekshirish","qs.s2":"Rasmga oling — AI muammoni aytadi","qs.t3":"Qaysi oʻgʻit?","qs.s3":"Nima, necha qop va qachon — 10 ta ekin uchun","qs.t4":"Mening xoʻjaligim","qs.s4":"Dalalaringiz, shu hafta va mavsum hisoboti","nav.farm":"Mening xoʻjaligim","k.toFarm":"Mening xoʻjaligim","fm.title":"Mening xoʻjaligim","fm.back":"← Bosh sahifaga","fm.lead":"Telegram botdagi dalalaringiz: haftalik sugʻorish, oʻgʻit va tarifingiz. Bu yerdagi oʻzgarishlar botda darhol koʻrinadi.","nav.fert":"Oʻgʻitlar","nav.price":"Narxlar",
 "cl.eyebrow":"Tejash kalkulyatori","cl.h2":"Xoʻjaligingiz bir mavsumda qancha tejashi mumkin?",
 "cl.lead":"Dalangiz va nasosingiz maʼlumotini kiriting. Hisob sugʻorish qatʼiy jadval boʻyicha emas, tuproq va ob-havoga qarab qilinganda odatda 15–25% tejalishiga asoslanadi.",
 "cl.norm":"Hozir beradigan suvingiz, bir mavsumda 1 gektarga m³","cl.water":"Tejalgan suv","cl.elec":"Tejalgan elektr","cl.money":"Tejalgan pul","cl.season":"bir mavsumda",
