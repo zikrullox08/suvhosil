@@ -21,7 +21,7 @@
 import { createBot, planText, planCalc, forecast, tashkentDate, REGIONS, CROPS, loc } from "./core.mjs";
 import { fertText } from "./fert.mjs";
 import { PLANS, planName, paidText, status as trialStatus } from "./trial.mjs";
-import { fieldsOf, saveFields, syncMain, newFieldId, cleanName, fieldLimit, logWater } from "./fields.mjs";
+import { fieldsOf, saveFields, syncMain, newFieldId, cleanName, cleanHa, fieldLimit, logWater } from "./fields.mjs";
 import { detectPrompt, parseDetect, detectionText, dt } from "./detect.mjs";
 import { chat, botAsk } from "./chat.mjs";
 import { transcribe } from "./voice.mjs";
@@ -336,7 +336,7 @@ async function farmView(env, id, u) {
       if (!cache[x.region]) cache[x.region] = await forecast(REGIONS[x.region].c);
       days = planCalc({ lang: "en", crop: x.crop, lastWatered: x.lastWatered }, cache[x.region]).days;
     } catch (e) { console.error("farm forecast", e.message); }
-    fields.push({ id: x.id, name: x.name || null, region: x.region, crop: x.crop, lastWatered: x.lastWatered || null, days });
+    fields.push({ id: x.id, name: x.name || null, region: x.region, crop: x.crop, ha: x.ha > 0 ? x.ha : null, lastWatered: x.lastWatered || null, days });
   }
   const st = trialStatus(u, today);
   return { linked: true, today, lang: u.lang, subscribed: !!u.subscribed, fields, limit: fieldLimit(u, today),
@@ -366,12 +366,12 @@ async function apiFarm(request, env) {
     const region = Number(b.region), last = Number(b.lastDays);
     if (!Number.isInteger(region) || !REGIONS[region] || !CROPS[b.crop] || ![0, 2, 4, 8].includes(last)) return json(request, { error: "bad_request" }, 400);
     const d = new Date(); d.setUTCDate(d.getUTCDate() - last);
-    list.push({ id: newFieldId(), name: cleanName(b.name) || null, region, crop: b.crop, lastWatered: tashkentDate(d) });
+    list.push({ id: newFieldId(), name: cleanName(b.name) || null, region, crop: b.crop, ha: cleanHa(b.ha), lastWatered: tashkentDate(d) });
     saveFields(u, list);
   } else if (b.action === "rename") {
     const i = find(b.id), name = cleanName(b.name);
     if (i < 0) return json(request, { error: "not_found" }, 404);
-    list[i].name = name || null; saveFields(u, list);
+    list[i].name = name || null; if (b.ha !== undefined) list[i].ha = cleanHa(b.ha); saveFields(u, list);
   } else if (b.action === "delete") {
     const i = find(b.id);
     if (i < 0) return json(request, { error: "not_found" }, 404);

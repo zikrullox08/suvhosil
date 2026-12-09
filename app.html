@@ -533,6 +533,7 @@ input[type=range]{width:100%;accent-color:var(--turq)}
 .fm-acts .btn{padding:8px 14px}
 .fm-del{color:var(--muted)}
 .fm-ren{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.fm-ren .fm-ha{flex:0 1 110px}
 .fm-ren input{flex:1 1 160px;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .fm-add .field{display:grid;gap:4px}
 .fm-add select,.fm-add input{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
@@ -3929,6 +3930,9 @@ var FMX={
   delQ:{en:"Delete the field “{n}”?",ru:"Удалить поле «{n}»?",uz:"«{n}» dalasini oʻchirasizmi?"},
   addH:{en:"Add a field",ru:"Добавить поле",uz:"Dala qoʻshish"},
   name:{en:"Name (optional)",ru:"Название (необязательно)",uz:"Nomi (ixtiyoriy)"},
+  ha:{en:"Area, ha",ru:"Площадь, га",uz:"Maydon, ga"},
+  haShort:{en:"ha",ru:"га",uz:"ga"},
+  haPh:{en:"e.g. 5",ru:"например, 5",uz:"masalan, 5"},
   namePh:{en:"e.g. By the house",ru:"например, У дома",uz:"masalan, Uy oldidagi"},
   region:{en:"Region",ru:"Область",uz:"Viloyat"},
   crop:{en:"Crop",ru:"Культура",uz:"Ekin"},
@@ -4003,10 +4007,10 @@ function renderFarm(){
   else html+='<p class="note">'+FM("legend")+'</p>';
   html+='<div class="fm-grid">'+d.fields.map(function(f,i){
     var head=fmEdit===f.id
-      ? '<form class="fm-ren" data-fmren="'+fmEsc(f.id)+'"><input id="fmRenIn" maxlength="30" value="'+(f.name?fmEsc(f.name):"")+'" placeholder="'+fmEsc(FM("namePh"))+'" aria-label="'+fmEsc(FM("rename"))+'"><button class="btn btn-solid" type="submit">'+FM("save")+'</button><button class="btn btn-line" type="button" data-fmcancel="1">'+FM("cancel")+'</button></form>'
+      ? '<form class="fm-ren" data-fmren="'+fmEsc(f.id)+'"><input id="fmRenIn" maxlength="30" value="'+(f.name?fmEsc(f.name):"")+'" placeholder="'+fmEsc(FM("namePh"))+'" aria-label="'+fmEsc(FM("rename"))+'"><input id="fmHaIn" class="fm-ha" inputmode="decimal" maxlength="8" value="'+(f.ha>0?fmEsc(String(f.ha)):"")+'" placeholder="'+fmEsc(FM("ha"))+'" aria-label="'+fmEsc(FM("ha"))+'"><button class="btn btn-solid" type="submit">'+FM("save")+'</button><button class="btn btn-line" type="button" data-fmcancel="1">'+FM("cancel")+'</button></form>'
       : '<h3>'+(i===0?'<span class="fm-star" title="'+fmEsc(FM("main"))+'">⭐</span> ':'')+fmFieldName(f,i)+'</h3><button class="fm-icon" type="button" data-fmedit="'+fmEsc(f.id)+'" aria-label="'+fmEsc(FM("rename"))+'">✏️</button>';
     return '<article class="fm-card"><header>'+head+'</header>'+
-      '<p class="fm-meta">'+fmEsc(regions[f.region]||"")+' · '+cropLabel(f.crop)+(f.lastWatered?' · '+FM("last",{d:fmDmy(f.lastWatered)}):'')+'</p>'+
+      '<p class="fm-meta">'+fmEsc(regions[f.region]||"")+' · '+cropLabel(f.crop)+(f.ha>0?' · '+fmt(f.ha,f.ha%1?1:0)+' '+FM("haShort"):'')+(f.lastWatered?' · '+FM("last",{d:fmDmy(f.lastWatered)}):'')+'</p>'+
       fmWeek(f)+
       '<div class="fm-acts"><button class="btn btn-solid" type="button" data-fmwat="'+fmEsc(f.id)+'">'+FM("watered")+'</button><button class="btn btn-line" type="button" data-fmfert="'+fmEsc(f.crop)+'">'+FM("fert")+'</button>'+
       (d.fields.length>1?'<button class="btn btn-line fm-del" type="button" data-fmdel="'+fmEsc(f.id)+'" data-fmname="'+fmFieldName(f,i)+'">'+FM("del")+'</button>':'')+'</div></article>';
@@ -4016,6 +4020,7 @@ function renderFarm(){
       '<div class="field"><label for="fmAddRegion">'+FM("region")+'</label><select id="fmAddRegion">'+regions.map(function(r,i){ return '<option value="'+i+'">'+fmEsc(r)+'</option>'; }).join("")+'</select></div>'+
       '<div class="field"><label for="fmAddCrop">'+FM("crop")+'</label><select id="fmAddCrop">'+Object.keys(CROPS).map(function(k){ return '<option value="'+k+'">'+cropLabel(k)+'</option>'; }).join("")+'</select></div>'+
       '<div class="field"><label for="fmAddLast">'+FM("lastQ")+'</label><select id="fmAddLast">'+FM("lastOpts").map(function(o,i){ return '<option value="'+[0,2,4,8][i]+'"'+(i===1?' selected':'')+'>'+fmEsc(o)+'</option>'; }).join("")+'</select></div>'+
+      '<div class="field"><label for="fmAddHa">'+FM("ha")+'</label><input id="fmAddHa" inputmode="decimal" maxlength="8" placeholder="'+fmEsc(FM("haPh"))+'"></div>'+
       '<div class="field"><label for="fmAddName">'+FM("name")+'</label><input id="fmAddName" maxlength="30" placeholder="'+fmEsc(FM("namePh"))+'"></div>'+
       '<button class="btn btn-solid" type="submit">'+FM("addBtn")+'</button></form>';
   } else html+='<div class="fm-card fm-add"><p>'+FM("limit",{max:d.limit})+'</p></div>';
@@ -4037,8 +4042,8 @@ document.addEventListener("click",function(e){
 });
 document.addEventListener("submit",function(e){
   var f=e.target;
-  if(f.id==="fmAdd"){ e.preventDefault(); fmAct({action:"add",region:+dyEl("fmAddRegion").value,crop:dyEl("fmAddCrop").value,lastDays:+dyEl("fmAddLast").value,name:dyEl("fmAddName").value}); }
-  else if(f.getAttribute&&f.getAttribute("data-fmren")){ e.preventDefault(); fmAct({action:"rename",id:f.getAttribute("data-fmren"),name:dyEl("fmRenIn").value}); }
+  if(f.id==="fmAdd"){ e.preventDefault(); fmAct({action:"add",region:+dyEl("fmAddRegion").value,crop:dyEl("fmAddCrop").value,lastDays:+dyEl("fmAddLast").value,name:dyEl("fmAddName").value,ha:dyEl("fmAddHa").value}); }
+  else if(f.getAttribute&&f.getAttribute("data-fmren")){ e.preventDefault(); fmAct({action:"rename",id:f.getAttribute("data-fmren"),name:dyEl("fmRenIn").value,ha:dyEl("fmHaIn").value}); }
 });
 
 /* ================= SEASON REPORT (#report): one printable A4 page for a bank, a cluster or the farmer ================= */
@@ -4064,7 +4069,7 @@ var RPX={
   saveHint:{en:"Watering by need could have saved about {m} m³ and {c} so’m.",ru:"Полив по потребности мог сберечь около {m} м³ и {c} сум.",uz:"Ehtiyojga qarab sugʻorish taxminan {m} m³ suv va {c} soʻm tejashi mumkin edi."},
   mCols:{en:["Month","Waterings","Pump hours","m³","mm","Need, mm","kWh","so’m"],ru:["Месяц","Поливов","Часы насоса","м³","мм","Нужно, мм","кВт·ч","сум"],uz:["Oy","Sugʻorish","Nasos soati","m³","mm","Kerak, mm","kVt·soat","soʻm"]},
   total:{en:"Total",ru:"Итого",uz:"Jami"},
-  fCols:{en:["Field","Region","Crop","Waterings logged","Last watered"],ru:["Поле","Область","Культура","Отмечено поливов","Последний полив"],uz:["Dala","Viloyat","Ekin","Qayd etilgan sugʻorish","Oxirgi sugʻorish"]},
+  fCols:{en:["Field","Region","Crop","Area","Waterings logged","Last watered"],ru:["Поле","Область","Культура","Площадь","Отмечено поливов","Последний полив"],uz:["Dala","Viloyat","Ekin","Maydon","Qayd etilgan sugʻorish","Oxirgi sugʻorish"]},
   ftCols:{en:["Crop","Area","N · P · K, kg/ha","Ammophos","Urea","Potash","When"],ru:["Культура","Площадь","N · P · K, кг/га","Аммофос","Карбамид","Калий","Когда"],uz:["Ekin","Maydon","N · P · K, kg/ga","Ammofos","Karbamid","Kaliy","Qachon"]},
   nCols:{en:["Date","Type","Note"],ru:["Дата","Тип","Заметка"],uz:["Sana","Turi","Yozuv"]},
   perHa:{en:"1 ha (per hectare)",ru:"1 га (на гектар)",uz:"1 ga (gektariga)"},
@@ -4144,9 +4149,9 @@ function renderReport(){
   var regions=D("regions"), fields=fmData&&fmData.linked?fmData.fields:[];
   if(fields.length){
     var log=fmData.wlog||[];
-    html+='<div class="scroll"><table class="rp-table"><thead><tr>'+RP("fCols").map(function(c,i){ return '<th'+(i===3?' class="n"':'')+'>'+c+'</th>'; }).join("")+'</tr></thead><tbody>'+fields.map(function(f,i){
+    html+='<div class="scroll"><table class="rp-table"><thead><tr>'+RP("fCols").map(function(c,i){ return '<th'+(i===3||i===4?' class="n"':'')+'>'+c+'</th>'; }).join("")+'</tr></thead><tbody>'+fields.map(function(f,i){
       var n=log.filter(function(x){ return x.f===f.id&&x.d.slice(0,4)===String(y); }).length;
-      return '<tr><td>'+(i===0?'⭐ ':'')+fmFieldName(f,i)+'</td><td>'+fmEsc(regions[f.region]||"")+'</td><td>'+cropLabel(f.crop)+'</td><td class="n">'+n+'</td><td>'+(f.lastWatered?fmDmy(f.lastWatered):"—")+'</td></tr>';
+      return '<tr><td>'+(i===0?'⭐ ':'')+fmFieldName(f,i)+'</td><td>'+fmEsc(regions[f.region]||"")+'</td><td>'+cropLabel(f.crop)+'</td><td class="n">'+(f.ha>0?fmt(f.ha,f.ha%1?1:0)+' '+FM("haShort"):'—')+'</td><td class="n">'+n+'</td><td>'+(f.lastWatered?fmDmy(f.lastWatered):"—")+'</td></tr>';
     }).join("")+'</tbody></table></div>';
   } else html+='<p class="rp-empty">'+RP("noFields")+'</p>';
   // fertilizer, per crop grown
@@ -4155,7 +4160,8 @@ function renderReport(){
     fields.map(function(f){ return f.crop; }).concat([st.crop]).forEach(function(c){ var k=FM_FERT[c]; if(k&&!seen[k]){ seen[k]=1; crops.push({k:k,from:c}); } });
     if(fmData&&fmData.fert&&fmData.fert.crop&&!seen[fmData.fert.crop]) crops.push({k:fmData.fert.crop,from:null});
     html+='<h3>'+RP("secFert")+'</h3><div class="scroll"><table class="rp-table"><thead><tr>'+RP("ftCols").map(function(c,i){ return '<th'+(i>2&&i<6?' class="n"':'')+'>'+c+'</th>'; }).join("")+'</tr></thead><tbody>'+crops.map(function(o){
-      var c=FERT[o.k], ha=(fmData&&fmData.fert&&fmData.fert.crop===o.k&&fmData.fert.ha>0)?fmData.fert.ha:(o.from===st.crop&&st.area>0?st.area:0), area=ha>0?ha:1;
+      var fha=fields.filter(function(f){ return FM_FERT[f.crop]===o.k&&f.ha>0; }).reduce(function(s,f){ return s+f.ha; },0);
+      var c=FERT[o.k], ha=fha>0?fha:((fmData&&fmData.fert&&fmData.fert.crop===o.k&&fmData.fert.ha>0)?fmData.fert.ha:(o.from===st.crop&&st.area>0?st.area:0)), area=ha>0?ha:1;
       var pr=fzProducts(c,c.N,c.P,c.K), pot=c.so?"kso":"kcl";
       return '<tr><td>'+FL(c.n)+'</td><td>'+(ha>0?fmt(ha,1)+" "+FZT("area").split(",")[1]:RP("perHa"))+'</td><td>'+c.N+' · '+c.P+' · '+c.K+'</td><td class="n">'+fmt(pr.amm*area)+' kg</td><td class="n">'+fmt(pr.urea*area)+' kg</td><td class="n">'+fmt(pr.pot*area)+' kg<br><small>'+FZT(pot).split(" (")[0]+'</small></td><td>'+c.st.map(function(s){ return FZT(s[0]); }).join(" → ")+'</td></tr>';
     }).join("")+'</tbody></table></div>';

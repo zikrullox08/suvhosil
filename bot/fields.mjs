@@ -34,6 +34,10 @@ export function logWater(u, ids, date) {
   u.wlog = log.slice(-600);
 }
 export const newFieldId = () => "f" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+// A field size in hectares: a number above 0 and up to 100 000, two decimals; anything else is "not set".
+export function cleanHa(v) { const n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return n > 0 && n <= 100000 ? Math.round(n * 100) / 100 : null; }
+// Hectares of all fields whose crop maps to this fertilizer crop (0 if none has a size).
+export function haForCrop(u, key, map) { return fieldsOf(u).filter((f) => map(f.crop) === key && f.ha > 0).reduce((a, f) => a + f.ha, 0); }
 export function cleanName(s) { return String(s || "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 30); }
 
 const TX = {
@@ -49,7 +53,11 @@ const TX = {
     listHead: "🗂 Dalalaringiz ({n}/{max}):",
     listFoot: "⭐ — asosiy dala (/settings orqali oʻzgaradi).\nDalani bosing: nomini oʻzgartirish yoki oʻchirish.",
     btnAdd: "➕ Dala qoʻshish",
-    fieldMenu: "«{n}» · {r} · {c}\nOxirgi sugʻorish: {w}",
+    fieldMenu: "«{n}» · {r} · {c}\nOxirgi sugʻorish: {w}\nMaydon: {a}",
+    haUnit: "ga", haNone: "kiritilmagan", btnHaF: "📐 Maydon",
+    askHa: "«{n}» dalasi necha gektar? Tugmani bosing yoki raqam yozing (masalan 3,5).",
+    haSet: "✅ «{n}»: {h} ga saqlandi. Oʻgʻit maslahati endi shu maydon boʻyicha hisoblanadi.",
+    badHa: "Gektarni raqam bilan yozing, masalan: 4 yoki 2,5",
     btnRename: "✏️ Nomini oʻzgartirish", btnDelete: "🗑 Oʻchirish", btnPlanF: "📋 Reja", btnBack: "⬅️ Dalalar",
     newRegion: "➕ Yangi dala. Qaysi viloyatda?", newCrop: "Bu dalada qaysi ekin?", newLast: "Bu dalani oxirgi marta qachon sugʻordingiz?",
     added: "✅ «{n}» qoʻshildi. Endi ertalabki rejada barcha dalalaringiz boʻladi.",
@@ -76,7 +84,11 @@ const TX = {
     listHead: "🗂 Ваши поля ({n}/{max}):",
     listFoot: "⭐ — основное поле (меняется через /settings).\nНажмите на поле, чтобы переименовать или удалить.",
     btnAdd: "➕ Добавить поле",
-    fieldMenu: "«{n}» · {r} · {c}\nПоследний полив: {w}",
+    fieldMenu: "«{n}» · {r} · {c}\nПоследний полив: {w}\nПлощадь: {a}",
+    haUnit: "га", haNone: "не указана", btnHaF: "📐 Площадь",
+    askHa: "Сколько гектаров поле «{n}»? Нажмите кнопку или напишите число (например 3,5).",
+    haSet: "✅ «{n}»: {h} га сохранено. Советы по удобрениям теперь считаются на эту площадь.",
+    badHa: "Напишите площадь числом, например: 4 или 2,5",
     btnRename: "✏️ Переименовать", btnDelete: "🗑 Удалить", btnPlanF: "📋 План", btnBack: "⬅️ Поля",
     newRegion: "➕ Новое поле. В какой области?", newCrop: "Какая культура на этом поле?", newLast: "Когда вы последний раз поливали это поле?",
     added: "✅ «{n}» добавлено. Теперь в утреннем плане будут все ваши поля.",
@@ -103,7 +115,11 @@ const TX = {
     listHead: "🗂 Your fields ({n}/{max}):",
     listFoot: "⭐ — main field (changed with /settings).\nTap a field to rename or delete it.",
     btnAdd: "➕ Add a field",
-    fieldMenu: "“{n}” · {r} · {c}\nLast watered: {w}",
+    fieldMenu: "“{n}” · {r} · {c}\nLast watered: {w}\nArea: {a}",
+    haUnit: "ha", haNone: "not set", btnHaF: "📐 Area",
+    askHa: "How many hectares is “{n}”? Tap a button or type a number (for example 3.5).",
+    haSet: "✅ “{n}”: {h} ha saved. Fertilizer advice now uses this area.",
+    badHa: "Please type the area as a number, for example: 4 or 2.5",
     btnRename: "✏️ Rename", btnDelete: "🗑 Delete", btnPlanF: "📋 Plan", btnBack: "⬅️ Fields",
     newRegion: "➕ New field. Which region is it in?", newCrop: "Which crop is in this field?", newLast: "When did you last water this field?",
     added: "✅ “{n}” added. Your morning plan now covers all your fields.",

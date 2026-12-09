@@ -1,7 +1,7 @@
 // SuvHosil bot: shared logic used by both the Cloudflare Worker (worker.mjs)
 // and the local version (local.mjs). Storage and the bot token are passed in.
 
-import { logWater, fieldsOf, saveFields, syncMain, newFieldId, cleanName, fieldLimit, fieldText, fieldName, fill } from "./fields.mjs";
+import { cleanHa, haForCrop, logWater, fieldsOf, saveFields, syncMain, newFieldId, cleanName, fieldLimit, fieldText, fieldName, fill } from "./fields.mjs";
 import { ensureTrial, notice, tarifText, buyButtons, trialText, planName } from "./trial.mjs";
 import { FERT_CROPS, fertCropName, defaultFertCrop, seasonPlan, dueStage, reminder, fertText } from "./fert.mjs";
 
@@ -280,6 +280,7 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
   async function fertStart(chat, u) {
     const f = u.fert || {};
     if (!f.crop) return send(chat, loc(u.lang, fertText(u.lang, "pickCrop")), fertCropKb(u.lang));
+    if (!(f.ha > 0)) { const fh = haForCrop(u, f.crop, defaultFertCrop); if (fh > 0) { u.fert = Object.assign({}, f, { ha: fh }); await store.put(chat, u); return fertStart(chat, u); } }
     if (!(f.ha > 0)) { u.awaitHa = true; await store.put(chat, u); return send(chat, loc(u.lang, fertText(u.lang, "pickHa")), fertHaKb()); }
     return send(chat, loc(u.lang, seasonPlan(f.crop, f.ha, u.lang, SITE)), fertPlanKb(u.lang));
   }
@@ -295,7 +296,7 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
       const s = dueStage(key, today); if (s < 0) continue;
       const id = key + ":" + s + ":" + today.slice(0, 4), seen = u.fertSeen || [];
       if (seen.includes(id)) continue;
-      const ha = u.fert && u.fert.crop === key ? u.fert.ha : 0;
+      const ha = haForCrop(u, key, defaultFertCrop) || (u.fert && u.fert.crop === key ? u.fert.ha : 0);
       await send(chat, loc(u.lang, reminder(key, s, ha, u.lang)), kb([[{ text: loc(u.lang, fertText(u.lang, "btnFull")), callback_data: "fplan" }]]));
       u.fertSeen = [...seen, id].slice(-30); await store.put(chat, u);
     }
@@ -318,6 +319,21 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
   const fbtn = (lang, k, data) => ({ text: loc(lang, fieldText(lang, k)), callback_data: data });
   const findField = (u, id) => { const list = fieldsOf(u); const i = list.findIndex((x) => x.id === id); return { list, i, f: list[i] }; };
   const fname = (x, i, lang) => x.name || loc(lang, fieldName(x, i, lang));
+  const haTxt = (h, lang) => String(h).replace(".", lang === "en" ? "." : ",") + " " + loc(lang, fieldText(lang, "haUnit"));
+  const haKbF = (id) => kb([[0.5, 1, 2], [3, 5, 10], [20, 50, 100]].map((r) => r.map((h) => ({ text: String(h).replace(".", ","), callback_data: "fhs:" + id + "|" + h }))));
+  async function askFieldHa(chat, u, id) {
+    const { f, i } = findField(u, id); if (!f) return fieldsMenu(chat, u);
+    u.awaitFieldHa = id; await store.put(chat, u);
+    return send(chat, ftx(u.lang, "askHa", { n: fname(f, i, u.lang) }), haKbF(id));
+  }
+  async function setFieldHa(chat, u, id, ha) {
+    const list = fieldsOf(u).map((x) => Object.assign({}, x)), i = list.findIndex((x) => x.id === id);
+    u.awaitFieldHa = null;
+    if (i < 0) { await store.put(chat, u); return fieldsMenu(chat, u); }
+    list[i].ha = ha; saveFields(u, list); await store.put(chat, u);
+    await send(chat, ftx(u.lang, "haSet", { n: fname(list[i], i, u.lang), h: String(ha).replace(".", u.lang === "en" ? "." : ",") }));
+    return fieldCard(chat, u, id);
+  }
   const cropName = (k, lang) => (CROPS[k] ? nameOf(CROPS[k], lang) : k);
   function dmy(iso) { return iso ? iso.slice(8, 10) + "." + iso.slice(5, 7) : ""; }
   async function fieldsMenu(chat, u) {
@@ -330,8 +346,8 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
   }
   async function fieldCard(chat, u, id) {
     const { f, i } = findField(u, id); if (!f) return fieldsMenu(chat, u);
-    const rows = [[fbtn(u.lang, "btnPlanF", "fpl:" + f.id)], [fbtn(u.lang, "btnRename", "fren:" + f.id), fbtn(u.lang, "btnDelete", "fdel:" + f.id)], [fbtn(u.lang, "btnBack", "fields")]];
-    return send(chat, ftx(u.lang, "fieldMenu", { n: fname(f, i, u.lang), r: nameOf(REGIONS[f.region], u.lang), c: cropName(f.crop, u.lang), w: dmy(f.lastWatered) || fieldText(u.lang, "never") }), kb(rows));
+    const rows = [[fbtn(u.lang, "btnPlanF", "fpl:" + f.id), fbtn(u.lang, "btnHaF", "fsz:" + f.id)], [fbtn(u.lang, "btnRename", "fren:" + f.id), fbtn(u.lang, "btnDelete", "fdel:" + f.id)], [fbtn(u.lang, "btnBack", "fields")]];
+    return send(chat, ftx(u.lang, "fieldMenu", { n: fname(f, i, u.lang), r: nameOf(REGIONS[f.region], u.lang), c: cropName(f.crop, u.lang), w: dmy(f.lastWatered) || fieldText(u.lang, "never"), a: f.ha > 0 ? haTxt(f.ha, u.lang) : loc(u.lang, fieldText(u.lang, "haNone")) }), kb(rows));
   }
   async function startAddField(chat, u) {
     const list = fieldsOf(u); if (!list.length) return send(chat, ftx(u.lang, "needSetup"));
@@ -382,7 +398,7 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
           const p = planCalc({ lang: u.lang, crop: x.crop, lastWatered: x.lastWatered }, d, i === 0 ? sensor : null);
           const sum = p.waterDays.length ? t(u.lang, "sumWater").replace("{d}", p.waterDays.join(", ")) : t(u.lang, "sumNone");
           const w = ftx(u.lang, "todayW", { mx: Math.round(d.temperature_2m_max[0]), mn: Math.round(d.temperature_2m_min[0]), r: (+d.precipitation_sum[0] || 0).toFixed(1) });
-          blocks.push("🌱 " + (i === 0 ? "⭐ " : "") + fname(x, i, u.lang) + " · " + nameOf(REGIONS[x.region], u.lang) + " · " + cropName(x.crop, u.lang) + "\n" + (i === 0 && p.sensorLine ? p.sensorLine : "") + w + "\n" + sum);
+          blocks.push("🌱 " + (i === 0 ? "⭐ " : "") + fname(x, i, u.lang) + " · " + nameOf(REGIONS[x.region], u.lang) + " · " + cropName(x.crop, u.lang) + (x.ha > 0 ? " · " + haTxt(x.ha, u.lang) : "") + "\n" + (i === 0 && p.sensorLine ? p.sensorLine : "") + w + "\n" + sum);
         }
         await send(chat, ftx(u.lang, "multiHead", { n: list.length }) + "\n\n" + blocks.join("\n\n") + "\n\n" + t(u.lang, "note") + "\n" + ftx(u.lang, "multiFoot"), planKb(u.lang, true));
       }
@@ -452,6 +468,11 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
     if (text.startsWith("/ogit") || text.startsWith("/fert")) return fertStart(chat, u);
     if (text.startsWith("/tarif") || text.startsWith("/narx") || text.startsWith("/price")) return sendTarif(chat, u);
     if (text.startsWith("/dala") || text.startsWith("/fields") || text.startsWith("/pole")) return fieldsMenu(chat, u);
+    if (u.awaitFieldHa && text && !text.startsWith("/")) {
+      const m3 = text.replace(",", ".").match(/^\s*(\d+(?:\.\d+)?)\s*(ga|га|ha|gektar|гектар\S*)?\s*$/i), h = m3 ? cleanHa(m3[1]) : null;
+      if (h) return setFieldHa(chat, u, u.awaitFieldHa, h);
+      u.awaitFieldHa = null; await store.put(chat, u);
+    }
     if (u.awaitName) {
       const id = u.awaitName; u.awaitName = null;
       const name = text && !text.startsWith("/") ? cleanName(text) : "";
@@ -496,6 +517,8 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
     if (kind === "tarif") return sendTarif(chat, u);
     if (kind === "fields") return fieldsMenu(chat, u);
     if (kind === "fld") return fieldCard(chat, u, val);
+    if (kind === "fsz") return askFieldHa(chat, u, val);
+    if (kind === "fhs") { const [fid, hv] = String(val).split("|"), h = cleanHa(hv); return h ? setFieldHa(chat, u, fid, h) : askFieldHa(chat, u, fid); }
     if (kind === "fadd") return startAddField(chat, u);
     if (kind === "fdet") return send(chat, ftx(u.lang, "whichDetail"), whichFieldKb(u, "fpl", false));
     if (kind === "fpl") return fieldPlan(chat, u, val).catch(() => send(chat, t(u.lang, "wxErr")));
@@ -508,7 +531,7 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
       const d = new Date(); d.setUTCDate(d.getUTCDate() - +val);
       const nf = { id: newFieldId(), name: null, region: u.newField.region, crop: u.newField.crop, lastWatered: tashkentDate(d) };
       list.push(nf); saveFields(u, list); u.newField = null; await store.put(chat, u);
-      return send(chat, ftx(u.lang, "added", { n: fname(nf, list.length - 1, u.lang) }), kb([[fbtn(u.lang, "btnName", "fren:" + nf.id)], [fbtn(u.lang, "btnFields", "fields"), { text: t(u.lang, "btnPlan"), callback_data: "plan" }]]));
+      return send(chat, ftx(u.lang, "added", { n: fname(nf, list.length - 1, u.lang) }), kb([[fbtn(u.lang, "btnHaF", "fsz:" + nf.id), fbtn(u.lang, "btnName", "fren:" + nf.id)], [fbtn(u.lang, "btnFields", "fields"), { text: t(u.lang, "btnPlan"), callback_data: "plan" }]]));
     }
     if (kind === "fren") { const { f } = findField(u, val); if (!f) return fieldsMenu(chat, u); u.awaitName = val; await store.put(chat, u); return send(chat, ftx(u.lang, "askName")); }
     if (kind === "fdel") {
