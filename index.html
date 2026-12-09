@@ -184,6 +184,21 @@ footer .logo .lm-h{color:var(--turq)}
 @keyframes blink{50%{opacity:.25}}
 
 .ikat{display:block;width:100%;height:30px}
+/* ---------- smooth scrolling ---------- */
+/* a live blur behind the sticky bar makes the phone re-blur the page on every scrolled frame: a solid colour looks the same */
+.topbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#0E3A2B!important}
+.readout{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* sections below the screen are not drawn until they come near it */
+main > section:not(#quick){content-visibility:auto;contain-intrinsic-size:auto 900px}
+/* the top section's animations stop once it is scrolled away */
+.hero.off *,.hero.off{animation-play-state:paused!important}
+@media (max-width:900px),(hover:none){
+  .bg-ripples{display:none}
+  .hero .ripples i:nth-child(n+3){display:none}
+  .hero .ripples.r1{--rs:520px}
+  .hero .ripples.r2{--rs:360px}
+  .ikat rect{filter:none}
+}
 .ik-bg{fill:var(--ik-bg)} .ik-a{fill:var(--ik-a)} .ik-b{fill:var(--ik-b)} .ik-c{fill:var(--ik-c)}
 
 /* ---------- PROBLEM ---------- */
@@ -407,7 +422,7 @@ input[type=range]{width:100%;accent-color:var(--turq)}
 .ai-fab:hover{transform:translateY(-2px)}
 .ai-fab .ai-ic{position:relative;width:40px;height:40px;border-radius:50%;background:#0E3A2B;display:grid;place-items:center}
 .ai-fab .ai-ic svg{width:24px;height:24px}
-.ai-fab .ai-ic::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #0E3A2B;opacity:.5;animation:fabPulse 2.4s ease-out infinite}
+.ai-fab .ai-ic::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #0E3A2B;opacity:.5;animation:fabPulse 2.4s ease-out 4}
 @keyframes fabPulse{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.35);opacity:0}}
 .ai-panel{position:fixed;z-index:61;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(400px,calc(100vw - 32px));height:min(600px,calc(100dvh - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 70px -20px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden;animation:panelIn .25s ease}
 @keyframes panelIn{from{transform:translateY(16px);opacity:0}}
@@ -3520,7 +3535,7 @@ function route(){
   if(app) loadWatch();
   if(app){ window.scrollTo(0,0); requestAnimationFrame(function(){ window.scrollTo(0,0); }); return; }
   placeNow();
-  if(h && h!=="home"){ var t=document.getElementById(h); if(t) t.scrollIntoView(); }
+  if(h && h!=="home"){ var t=document.getElementById(h); if(t) jumpTo(t); }
   if(h==="diary"&&!diaryVisible){ diaryVisible=true; renderDiary(); }
   else if(h==="home") window.scrollTo(0,0);
 }
@@ -4189,6 +4204,22 @@ document.addEventListener("click",function(e){
 });
 document.getElementById("rpYear").addEventListener("change",function(e){ rpYear=+e.target.value; renderReport(); });
 
+/* Sections below the screen are drawn only when needed (smooth scrolling), so their heights are guesses
+   until then. Before jumping to a section, draw the ones above it so the jump lands exactly. */
+function jumpTo(t){
+  document.querySelectorAll("main > section").forEach(function(s){ if(s===t||(s.compareDocumentPosition(t)&4)) s.style.contentVisibility="visible"; });
+  var go=function(){ try{ t.scrollIntoView({behavior:"instant",block:"start"}); }catch(e){ t.scrollIntoView(); } return window.scrollY; };
+  var y=go();
+  // late content (charts, weather, fonts) can still move things: re-aim a few times, unless the visitor has started scrolling
+  [120,400,900,1600].forEach(function(ms){ setTimeout(function(){ if(Math.abs(window.scrollY-y)<3) y=go(); },ms); });
+}
+// a link opened with #section from outside: the browser jumps while the page is still loading, so aim again once it has loaded
+addEventListener("load",function(){
+  var h=location.hash.slice(1), t=h&&h!=="home"?document.getElementById(h):null;
+  if(t&&t.closest&&t.closest("main")&&!homeEl.hidden) setTimeout(function(){ jumpTo(t); },50);
+});
+/* pause the top section's ripples and moving dots while it is off screen */
+try{ var heroEl=document.querySelector(".hero"); if(heroEl&&"IntersectionObserver" in window) new IntersectionObserver(function(es){ heroEl.classList.toggle("off",!es[0].isIntersecting); }).observe(heroEl); }catch(e){}
 window.addEventListener("hashchange",route);
 route();
 })();
