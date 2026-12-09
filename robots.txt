@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://zikrullox08.github.io/suvhosil/sitemap.xml
