@@ -3,8 +3,9 @@ main = "worker.mjs"
 compatibility_date = "2025-11-01"
 
 # Daily watering plans: 06:00–06:50 Tashkent time (01:00–01:50 UTC), every 10 minutes.
+# Sunday summary: Sundays 18:00–18:50 Tashkent time (13:00–13:50 UTC), every 10 minutes.
 [triggers]
-crons = ["*/10 1 * * *"]
+crons = ["*/10 1 * * *", "*/10 13 * * SUN"]
 
 # Farmer settings (language, region, crop, last watering).
 # The id is filled in when the namespace is created.

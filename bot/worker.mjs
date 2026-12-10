@@ -633,6 +633,8 @@ export default {
 
   // Runs every 10 minutes from 06:00 to 06:50 Tashkent time; each run sends up to 30 plans.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(botFor(env).dailySend(30).then((n) => console.log("daily plans sent:", n)));
+    // Sunday 18:00 run → the weekly summary; every other run → the morning plans
+    if (event.cron === "*/10 13 * * SUN") ctx.waitUntil(botFor(env).weeklySend(30).then((n) => console.log("weekly summaries sent:", n)));
+    else ctx.waitUntil(botFor(env).dailySend(30).then((n) => console.log("daily plans sent:", n)));
   },
 };

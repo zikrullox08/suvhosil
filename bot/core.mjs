@@ -2,10 +2,11 @@
 // and the local version (local.mjs). Storage and the bot token are passed in.
 
 import { findEvents, warningText } from "./wxalerts.mjs";
+import { weeklyText } from "./weekly.mjs";
 import { inviteLink, shareUrl, inviteMessage, referText, creditInviter } from "./refer.mjs";
 import { cleanHa, haForCrop, logWater, fieldsOf, saveFields, syncMain, newFieldId, cleanName, fieldLimit, fieldText, fieldName, fill } from "./fields.mjs";
-import { ensureTrial, notice, tarifText, buyButtons, trialText, planName } from "./trial.mjs";
-import { FERT_CROPS, fertCropName, defaultFertCrop, seasonPlan, dueStage, reminder, fertText } from "./fert.mjs";
+import { ensureTrial, notice, tarifText, buyButtons, trialText, planName, status } from "./trial.mjs";
+import { FERT_CROPS, fertCropName, defaultFertCrop, seasonPlan, dueStage, reminder, fertText, stageName } from "./fert.mjs";
 
 export const SITE = "https://zikrullox08.github.io/suvhosil/";
 
@@ -173,6 +174,14 @@ export function tashkentHour(d) { return ((d || new Date()).getUTCHours() + 5) %
 function daysSince(iso) { if (!iso) return 3; return Math.max(0, Math.round((Date.parse(tashkentDate()) - Date.parse(iso)) / 864e5)); }
 
 /* ---------------- weather + watering plan ---------------- */
+// The last 6 days, today and the next 6 days in one list (13 days), for the Sunday summary.
+export async function weekWeather(c) {
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=" + c[0] + "&longitude=" + c[1] +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,et0_fao_evapotranspiration,wind_speed_10m_max&timezone=Asia%2FTashkent&past_days=6&forecast_days=7";
+  const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  if (!r.ok) throw new Error("weather " + r.status);
+  return (await r.json()).daily;
+}
 export async function forecast(c) {
   const url = "https://api.open-meteo.com/v1/forecast?latitude=" + c[0] + "&longitude=" + c[1] +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,et0_fao_evapotranspiration,wind_speed_10m_max&timezone=Asia%2FTashkent&forecast_days=7";
@@ -327,6 +336,37 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
       await send(chat, text);
     }
     if (fresh.length) { u.wxSeen = [...seen, ...fresh].slice(-40); await store.put(chat, u); }
+  }
+
+  // The Sunday summary for one farmer. Weather: the last 6 days + today (index 6) + the next 6 days.
+  async function weeklyMessage(u, cache) {
+    const list = fieldsOf(u), today = tashkentDate(), lang = u.lang, days = t(lang, "days");
+    const dayName = (iso) => days[(new Date(iso + "T00:00:00Z").getUTCDay() + 6) % 7];
+    const fields = [];
+    let from = today, to = today;
+    for (let i = 0; i < list.length; i++) {
+      const x = list[i], key = "w" + x.region;
+      if (!cache[key]) cache[key] = await weekWeather(REGIONS[x.region].c);
+      const d = cache[key], ti = d.time.indexOf(today) > -1 ? d.time.indexOf(today) : 6, past = [];
+      for (let k = Math.max(0, ti - 6); k <= ti; k++) past.push(k);
+      from = d.time[past[0]]; to = d.time[ti];
+      const rain = past.reduce((s, k) => s + (+d.precipitation_sum[k] || 0), 0);
+      const crop = CROPS[x.crop] || CROPS.cotton;
+      let hot = past[0]; past.forEach((k) => { if ((+d.temperature_2m_max[k] || -99) > (+d.temperature_2m_max[hot] || -99)) hot = k; });
+      const tmins = past.map((k) => +d.temperature_2m_min[k]).filter((v) => !isNaN(v)), tmaxs = past.map((k) => +d.temperature_2m_max[k]).filter((v) => !isNaN(v));
+      const waterings = (u.wlog || []).filter((w) => w.f === x.id && w.d >= from && w.d <= to).length;
+      // next week: the water balance from tomorrow on
+      const next = {}; Object.keys(d).forEach((k) => { if (Array.isArray(d[k])) next[k] = d[k].slice(ti + 1, ti + 8); });
+      const nextDays = next.time && next.time.length ? planCalc({ lang, crop: x.crop, lastWatered: x.lastWatered }, next).days.filter((q) => q.st === "water").map((q) => dayName(q.date)) : [];
+      // a feeding stage starting in the coming week (only crops the guide covers)
+      let fertStage = "";
+      const fk = (u.fert && u.fert.crop && defaultFertCrop(x.crop) === null && i === 0) ? u.fert.crop : defaultFertCrop(x.crop);
+      if (fk) for (let k = 1; k <= 7 && !fertStage; k++) { const iso = new Date(Date.parse(today) + k * 864e5).toISOString().slice(0, 10), s = dueStage(fk, iso); if (s > -1 && dueStage(fk, today) !== s) fertStage = stageName(fk, s, lang); }
+      fields.push({ label: "\u0000" + i + "\u0000", waterings, rain, saved: Math.floor(0.8 * rain / crop.raw), tmin: tmins.length ? Math.round(Math.min(...tmins)) : null, tmax: tmaxs.length ? Math.round(Math.max(...tmaxs)) : null, hotDay: dayName(d.time[hot]), nextDays, fertStage });
+    }
+    const st = status(u, today);
+    const text = loc(lang, weeklyText({ from, to, fields, trialLeft: st.state === "trial" ? st.left : null, showInvite: (u.refCount || 0) < 15 }, lang));
+    return text.replace(/\u0000(\d+)\u0000/g, (m, j) => { const x = list[+j]; return (list.length > 1 ? fname(x, +j, lang) : nameOf(REGIONS[x.region], lang)) + " · " + cropName(x.crop, lang) + (x.ha > 0 ? " · " + haTxt(x.ha, lang) : ""); });
   }
 
   // invite a neighbour (/taklif)
@@ -623,6 +663,20 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
       }
       return sent;
     },
+    // Sunday evening: a summary of the farmer's week, sent once a week to everyone with morning messages on.
+    async weeklySend(limit) {
+      const today = tashkentDate(), cache = {};
+      let sent = 0;
+      for (const [chat, u] of await store.all()) {
+        if (!u.subscribed || !ready(u) || u.lastWeekly === today) continue;
+        if (limit && sent >= limit) break;
+        u.lastWeekly = today; await store.put(chat, u);
+        try { await send(chat, await weeklyMessage(u, cache)); sent++; }
+        catch (e) { console.error("weekly failed for", chat, e.message); }
+      }
+      return sent;
+    },
+    weeklyMessage: (u) => weeklyMessage(u, {}),
     async setCommands() {
       for (const lang of ["uz", "ru", "en"]) {
         const c = TX[lang].cmds;

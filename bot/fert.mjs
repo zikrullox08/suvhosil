@@ -179,3 +179,5 @@ export function reminder(key, stage, ha, lang) {
 }
 
 export const fertText = (lang, k) => tx(lang, k);
+// The name of a crop's feeding stage, e.g. "Shonalash".
+export function stageName(key, idx, lang) { const st = FERT[key] && FERT[key].st[idx]; return st ? pick(STG[st[0]], lang) : ""; }
