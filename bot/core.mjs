@@ -542,7 +542,7 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
       if (u.lang) return;
       return send(chat, TX.uz.welcome + "\n\n" + TX.ru.chooseLang, langKb());
     }
-    if (text.startsWith("/start")) { const rf = text.match(/^\/start ref_(\d{3,20})$/); if (rf && !existing && rf[1] !== chat) u.refBy = rf[1]; u.subscribed = true; await store.put(chat, u); if (u.refBy && !u.refDone) await creditReferral(chat, u).catch((e) => console.error("referral", chat, e.message)); return send(chat, TX.uz.welcome + "\n\n" + TX.ru.chooseLang, langKb()); }
+    if (text.startsWith("/start")) { const rf = text.match(/^\/start ref_(\d{3,20})$/); if (rf && !existing && rf[1] !== chat) u.refBy = rf[1]; if (!existing) u.joined = tashkentDate(); u.subscribed = true; await store.put(chat, u); if (u.refBy && !u.refDone) await creditReferral(chat, u).catch((e) => console.error("referral", chat, e.message)); return send(chat, TX.uz.welcome + "\n\n" + TX.ru.chooseLang, langKb()); }
     if (!u.lang) { await store.put(chat, u); return send(chat, TX.uz.chooseLang + " / " + TX.ru.chooseLang, langKb()); }
     if (m.photo) return onPhoto ? onPhoto({ chat, user: u, photo: m.photo, api, send }) : send(chat, t(u.lang, "photo"));
     if (text.startsWith("/settings")) return send(chat, t(u.lang, "chooseLang"), langKb());

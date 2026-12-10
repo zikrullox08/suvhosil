@@ -433,6 +433,15 @@ input[type=range]{width:100%;accent-color:var(--turq)}
 .ad-row .bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}.ad-row .bar i{display:block;height:100%;background:var(--turq)}
 .ad-row b{text-align:right;font-variant-numeric:tabular-nums}
 .ad-h2{font-size:1.35rem;margin:30px 0 10px}
+.ad-gpanel{margin-bottom:14px}
+#adTopInv{min-width:0}
+#adTopInv th,#adTopInv td{white-space:normal}
+.ad-gchart{width:100%;height:auto;display:block}
+.ad-glegend{margin:6px 0 0;font-size:.82rem;color:var(--muted);display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.ad-glegend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.ad-gsub{display:block;color:var(--muted);font-size:.78rem;margin:0 0 10px}
+.ad-frow{grid-template-columns:170px minmax(0,1fr) 44px}
+@media(max-width:600px){.ad-frow{grid-template-columns:120px minmax(0,1fr) 40px}}
 .ad-table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:.88rem;min-width:640px}
 .ad-table th,.ad-table td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 .ad-table th{font-size:.78rem;color:var(--muted);font-weight:600}
@@ -1760,6 +1769,8 @@ footer .logo{color:var(--ink);font-size:1.05rem}
     </div>
     <div id="adBody" hidden>
       <div class="ad-kpis" id="adKpis"></div>
+      <h2 class="ad-h2" data-i18n="ad.growthH">Growth</h2>
+      <div id="adGrowth"></div>
       <div class="ad-split">
         <div class="panel"><h3 data-i18n="ad.byRegion">Farmers by region</h3><div id="adRegions"></div></div>
         <div class="panel"><h3 data-i18n="ad.byCrop">By crop and language</h3><div id="adCrops"></div><div id="adLangs" style="margin-top:14px"></div></div>
@@ -1936,7 +1947,7 @@ var RU = {
 "fd.add":"Добавить датчик","fd.signin":"Войдите, чтобы подключить свои датчики. Поле и его показания хранятся в вашем аккаунте.",
 "fd.newH":"Новый датчик","fd.name":"Название (где стоит)","fd.namePh":"например, Поле 1, северный угол","fd.create":"Создать датчик","fd.cancel":"Отмена",
 "fd.keyH":"Датчик готов. Сохраните эти две строки сейчас.","fd.keyP":"Впишите их в программу датчика. Ключ показывается только один раз; если потеряете его, удалите датчик и создайте новый.",
-"fd.test":"Отправить тестовое показание","fd.fw":"Программа датчика и схема подключения","nav.faq":"Вопросы","nav.gTools":"Инструменты","nav.gPlans":"Тарифы","nav.gAbout":"О проекте","qs.h":"Что вы хотите сделать?","qs.t1":"План полива каждый день","qs.s1":"Каждое утро в Telegram, 30 дней бесплатно","qs.t2":"Проверить больной лист","qs.s2":"Сфотографируйте — ИИ назовёт проблему","qs.t3":"Какое удобрение?","qs.s3":"Что, сколько мешков и когда — для 10 культур","qs.t4":"Моё хозяйство","qs.s4":"Ваши поля, эта неделя и отчёт за сезон","nav.farm":"Моё хозяйство","k.toFarm":"Моё хозяйство","fm.title":"Моё хозяйство","fm.back":"← На главную","fm.lead":"Ваши поля из Telegram-бота: полив на неделю, удобрения и тариф. Изменения здесь сразу видны в боте.","nav.fert":"Удобрения","nav.price":"Цены",
+"fd.test":"Отправить тестовое показание","fd.fw":"Программа датчика и схема подключения","nav.faq":"Вопросы","ad.growthH":"Рост","nav.gTools":"Инструменты","nav.gPlans":"Тарифы","nav.gAbout":"О проекте","qs.h":"Что вы хотите сделать?","qs.t1":"План полива каждый день","qs.s1":"Каждое утро в Telegram, 30 дней бесплатно","qs.t2":"Проверить больной лист","qs.s2":"Сфотографируйте — ИИ назовёт проблему","qs.t3":"Какое удобрение?","qs.s3":"Что, сколько мешков и когда — для 10 культур","qs.t4":"Моё хозяйство","qs.s4":"Ваши поля, эта неделя и отчёт за сезон","nav.farm":"Моё хозяйство","k.toFarm":"Моё хозяйство","fm.title":"Моё хозяйство","fm.back":"← На главную","fm.lead":"Ваши поля из Telegram-бота: полив на неделю, удобрения и тариф. Изменения здесь сразу видны в боте.","nav.fert":"Удобрения","nav.price":"Цены",
 "cl.eyebrow":"Калькулятор экономии","cl.h2":"Сколько может сэкономить ваше хозяйство за сезон?",
 "cl.lead":"Укажите поле и насос. Расчёт исходит из обычной экономии 15–25%, когда полив идёт по почве и погоде, а не по жёсткому графику.",
 "cl.norm":"Сколько воды вы даёте сейчас, м³ на гектар за сезон","cl.water":"Сэкономлено воды","cl.elec":"Сэкономлено электричества","cl.money":"Сэкономлено денег","cl.season":"за сезон",
@@ -2052,7 +2063,7 @@ var UZ = {
 "fd.add":"Sensor qoʻshish","fd.signin":"Sensorlaringizni ulash uchun kiring. Dalangiz va uning koʻrsatkichlari akkauntingizda saqlanadi.",
 "fd.newH":"Yangi sensor","fd.name":"Nomi (qayerda turibdi)","fd.namePh":"masalan, 1-dala, shimoliy burchak","fd.create":"Sensorni yaratish","fd.cancel":"Bekor qilish",
 "fd.keyH":"Sensor tayyor. Bu ikki qatorni hozir saqlab qoʻying.","fd.keyP":"Ularni sensor dasturiga yozing. Kalit faqat bir marta koʻrsatiladi; yoʻqotsangiz, sensorni oʻchirib, yangisini yarating.",
-"fd.test":"Sinov koʻrsatkichini yuborish","fd.fw":"Sensor dasturi va ulanish sxemasi","nav.faq":"Savollar","nav.gTools":"Asboblar","nav.gPlans":"Tariflar","nav.gAbout":"Loyiha haqida","qs.h":"Nima qilmoqchisiz?","qs.t1":"Har kuni sugʻorish rejasi","qs.s1":"Har tong Telegram’da, 30 kun bepul","qs.t2":"Kasal bargni tekshirish","qs.s2":"Rasmga oling — AI muammoni aytadi","qs.t3":"Qaysi oʻgʻit?","qs.s3":"Nima, necha qop va qachon — 10 ta ekin uchun","qs.t4":"Mening xoʻjaligim","qs.s4":"Dalalaringiz, shu hafta va mavsum hisoboti","nav.farm":"Mening xoʻjaligim","k.toFarm":"Mening xoʻjaligim","fm.title":"Mening xoʻjaligim","fm.back":"← Bosh sahifaga","fm.lead":"Telegram botdagi dalalaringiz: haftalik sugʻorish, oʻgʻit va tarifingiz. Bu yerdagi oʻzgarishlar botda darhol koʻrinadi.","nav.fert":"Oʻgʻitlar","nav.price":"Narxlar",
+"fd.test":"Sinov koʻrsatkichini yuborish","fd.fw":"Sensor dasturi va ulanish sxemasi","nav.faq":"Savollar","ad.growthH":"Oʻsish","nav.gTools":"Asboblar","nav.gPlans":"Tariflar","nav.gAbout":"Loyiha haqida","qs.h":"Nima qilmoqchisiz?","qs.t1":"Har kuni sugʻorish rejasi","qs.s1":"Har tong Telegram’da, 30 kun bepul","qs.t2":"Kasal bargni tekshirish","qs.s2":"Rasmga oling — AI muammoni aytadi","qs.t3":"Qaysi oʻgʻit?","qs.s3":"Nima, necha qop va qachon — 10 ta ekin uchun","qs.t4":"Mening xoʻjaligim","qs.s4":"Dalalaringiz, shu hafta va mavsum hisoboti","nav.farm":"Mening xoʻjaligim","k.toFarm":"Mening xoʻjaligim","fm.title":"Mening xoʻjaligim","fm.back":"← Bosh sahifaga","fm.lead":"Telegram botdagi dalalaringiz: haftalik sugʻorish, oʻgʻit va tarifingiz. Bu yerdagi oʻzgarishlar botda darhol koʻrinadi.","nav.fert":"Oʻgʻitlar","nav.price":"Narxlar",
 "cl.eyebrow":"Tejash kalkulyatori","cl.h2":"Xoʻjaligingiz bir mavsumda qancha tejashi mumkin?",
 "cl.lead":"Dalangiz va nasosingiz maʼlumotini kiriting. Hisob sugʻorish qatʼiy jadval boʻyicha emas, tuproq va ob-havoga qarab qilinganda odatda 15–25% tejalishiga asoslanadi.",
 "cl.norm":"Hozir beradigan suvingiz, bir mavsumda 1 gektarga m³","cl.water":"Tejalgan suv","cl.elec":"Tejalgan elektr","cl.money":"Tejalgan pul","cl.season":"bir mavsumda",
@@ -3198,6 +3209,18 @@ var ADD={
   updated:{en:"Updated {t} · {d}",ru:"Обновлено {t} · {d}",uz:"{t} da yangilandi · {d}"},
   pCols:{en:["Date","Name","Phone","Role","Region","Crop","Hectares","Language"],ru:["Дата","Имя","Телефон","Роль","Регион","Культура","Гектары","Язык"],uz:["Sana","Ism","Telefon","Rol","Viloyat","Ekin","Gektar","Til"]},
   fCols:{en:["Telegram ID","Language","Region","Crop","Last watered","Last plan","Morning plans","Plan","Record payment"],ru:["Telegram ID","Язык","Регион","Культура","Последний полив","Последний план","Утренние планы","Тариф","Записать оплату"],uz:["Telegram ID","Til","Viloyat","Ekin","Oxirgi sugʻorish","Oxirgi reja","Ertalabki reja","Tarif","Toʻlovni yozish"]},
+  gNew:{en:"New this week",ru:"Новых за неделю",uz:"Shu haftada yangi"}, gPrev:{en:"{n} the week before",ru:"{n} неделей раньше",uz:"oldingi haftada {n}"},
+  gInv:{en:"Came through invites",ru:"Пришли по приглашению",uz:"Taklif orqali kelgan"}, gInvSub:{en:"{p}% of all",ru:"{p}% от всех",uz:"hammasidan {p}%"},
+  gActive:{en:"Active now",ru:"Активны сейчас",uz:"Hozir faol"}, gActiveSub:{en:"got a plan in the last 2 days",ru:"получили план за 2 дня",uz:"oxirgi 2 kunda reja olgan"},
+  gWater:{en:"Watered this week",ru:"Поливали на неделе",uz:"Shu hafta sugʻorgan"}, gWaterSub:{en:"tapped “I watered”",ru:"нажали «Полил»",uz:"«Sugʻordim» bosgan"},
+  gTrial:{en:"On the free month",ru:"На бесплатном месяце",uz:"Bepul oyda"}, gPaid:{en:"Paying",ru:"Платят",uz:"Toʻlovchi"}, gAsked:{en:"{n} asked for a plan",ru:"{n} запросили тариф",uz:"{n} tarif soʻragan"},
+  gChart:{en:"New farmers per day, last 30 days",ru:"Новые фермеры по дням, 30 дней",uz:"Kunlik yangi fermerlar, 30 kun"}, gDirect:{en:"came by themselves",ru:"пришли сами",uz:"oʻzi kelgan"}, gViaInv:{en:"through an invite",ru:"по приглашению",uz:"taklif orqali"},
+  gRet:{en:"Still active after…",ru:"Активны спустя…",uz:"…dan keyin ham faol"}, gRet7:{en:"7 days",ru:"7 дней",uz:"7 kun"}, gRet30:{en:"30 days",ru:"30 дней",uz:"30 kun"}, gRetSub:{en:"{a} of {b} who joined that long ago",ru:"{a} из {b}, пришедших тогда",uz:"oʻshanda kelgan {b} tadan {a} tasi"}, gRetNone:{en:"not enough history yet",ru:"пока мало истории",uz:"hali tarix kam"},
+  gFunnel:{en:"From first tap to payment",ru:"От первого нажатия до оплаты",uz:"Birinchi bosishdan toʻlovgacha"},
+  gF:{en:["Pressed Start","Finished setup","Getting morning plans","Watered in the last 30 days","Asked for a plan","Paying"],ru:["Нажали «Старт»","Настроили бота","Получают утренние планы","Поливали за 30 дней","Запросили тариф","Платят"],uz:["«Start» bosgan","Sozlab boʻlgan","Ertalabki reja olmoqda","30 kunda sugʻorgan","Tarif soʻragan","Toʻlovchi"]},
+  gTop:{en:"Top inviters",ru:"Лучшие по приглашениям",uz:"Eng koʻp taklif qilganlar"}, gTopCols:{en:["Telegram ID","Region","Invited","Free months earned"],ru:["Telegram ID","Регион","Пригласил","Получил месяцев"],uz:["Telegram ID","Viloyat","Taklif qilgan","Olgan oylar"]},
+  gReg:{en:"New farmers by region, last 30 days",ru:"Новые фермеры по регионам, 30 дней",uz:"Viloyatlar boʻyicha yangi fermerlar, 30 kun"},
+  gNote:{en:"Join dates are recorded from 10 December 2026; farmers from before count from the start of their free month.",ru:"Даты прихода записываются с 10 декабря 2026; более ранние фермеры — с начала бесплатного месяца.",uz:"Kelgan sana 2026-yil 10-dekabrdan yoziladi; avvalgi fermerlar bepul oy boshlanishidan hisoblanadi."},
   pTrial:{en:"Trial · {n} d left",ru:"Пробный · ещё {n} дн.",uz:"Sinov · {n} kun qoldi"},
   pEnded:{en:"Trial ended",ru:"Пробный закончился",uz:"Sinov tugagan"},
   pPaid:{en:"{p} · till {d}",ru:"{p} · до {d}",uz:"{p} · {d} gacha"},
@@ -3222,6 +3245,61 @@ function adTable(id,cols,rows,numCols){
   rows.forEach(function(row){ var tr=document.createElement("tr"); row.forEach(function(v,i){ var td=adEl("td",v==null||v===""?"—":(v&&v.node?"":v),(numCols||[]).indexOf(i)>-1?"num":""); if(v&&v.text!=null&&!v.node){ td.textContent=v.text; td.className=v.cls||""; } if(v&&v.node){ td.textContent=""; td.appendChild(v.node); } tr.appendChild(td); }); tb.appendChild(tr); });
   t.appendChild(tb);
 }
+/* growth: where farmers come from, whether they stay, and whether they pay */
+function adDay(iso,n){ return new Date(Date.parse(iso)+n*864e5).toISOString().slice(0,10); }
+function renderGrowth(d){
+  var box=dyEl("adGrowth"); if(!box) return; box.innerHTML="";
+  var f=d.farmers, today=d.today, w1=adDay(today,-6), w2=adDay(today,-13), yest=adDay(today,-1);
+  var setUp=function(x){ return x.lang&&x.region!=null&&x.crop; }, active=function(x){ return x.subscribed&&setUp(x)&&x.lastSent&&x.lastSent>=yest; };
+  var newW=f.filter(function(x){ return x.joined&&x.joined>=w1; }), prevW=f.filter(function(x){ return x.joined&&x.joined>=w2&&x.joined<w1; });
+  var inv=f.filter(function(x){ return x.refBy; }).length, paid=f.filter(function(x){ return x.trial&&x.trial.state==="paid"; }).length;
+  var trial=f.filter(function(x){ return x.trial&&x.trial.state==="trial"; }).length, asked=f.filter(function(x){ return x.buyAsked; }).length;
+  var tiles=adEl("div",null,"ad-kpis");
+  [[AT("gNew"),newW.length,AT("gPrev").replace("{n}",prevW.length)],[AT("gInv"),inv,AT("gInvSub").replace("{p}",f.length?Math.round(inv/f.length*100):0)],
+   [AT("gActive"),f.filter(active).length,AT("gActiveSub")],[AT("gWater"),f.filter(function(x){ return x.water7>0; }).length,AT("gWaterSub")],
+   [AT("gTrial"),trial,""],[AT("gPaid"),paid,AT("gAsked").replace("{n}",asked)]].forEach(function(t){
+    var c=adEl("div",null,"ad-kpi"); c.appendChild(adEl("span",t[0])); c.appendChild(adEl("b",fmt(t[1]))); if(t[2]) c.appendChild(adEl("small",t[2])); tiles.appendChild(c);
+  });
+  box.appendChild(tiles);
+  // new farmers per day (stacked: came by themselves / through an invite)
+  var days=[]; for(var i=29;i>=0;i--) days.push(adDay(today,-i));
+  var per=days.map(function(dd){ var a=f.filter(function(x){ return x.joined===dd; }); return [a.filter(function(x){ return !x.refBy; }).length, a.filter(function(x){ return x.refBy; }).length]; });
+  var mx=Math.max(1,Math.max.apply(null,per.map(function(p){ return p[0]+p[1]; })));
+  var W=720,H=170,L=26,B=140,bw=(W-L-6)/30, svg='<svg viewBox="0 0 '+W+' '+H+'" class="ad-gchart" role="img" aria-label="'+fmEsc(AT("gChart"))+'">';
+  [0,.5,1].forEach(function(q){ var y=B-(B-10)*q; svg+='<line x1="'+L+'" x2="'+(W-4)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-5)+'" y="'+(y+4)+'" text-anchor="end" font-size="10" fill="var(--muted)">'+Math.round(mx*q)+'</text>'; });
+  per.forEach(function(p,k){ var x=L+k*bw+bw*.15, h0=(B-10)*p[0]/mx, h1=(B-10)*p[1]/mx;
+    svg+='<rect x="'+x+'" y="'+(B-h0)+'" width="'+(bw*.7)+'" height="'+h0+'" rx="2" fill="var(--turq)"><title>'+days[k]+': '+p[0]+'</title></rect>';
+    svg+='<rect x="'+x+'" y="'+(B-h0-h1)+'" width="'+(bw*.7)+'" height="'+h1+'" rx="2" fill="#F5B942"><title>'+days[k]+': +'+p[1]+'</title></rect>';
+    if(k%5===0||k===29) svg+='<text x="'+(x+bw*.35)+'" y="'+(B+16)+'" text-anchor="middle" font-size="10" fill="var(--muted)">'+days[k].slice(8,10)+'.'+days[k].slice(5,7)+'</text>'; });
+  svg+='</svg>';
+  var ch=adEl("div",null,"panel ad-gpanel"); ch.appendChild(adEl("h3",AT("gChart"))); var holder=document.createElement("div"); holder.innerHTML=svg; ch.appendChild(holder);
+  ch.appendChild(adEl("p",null,"ad-glegend")); ch.lastChild.innerHTML='<span class="sw" style="background:var(--turq)"></span>'+fmEsc(AT("gDirect"))+' <span class="sw" style="background:#F5B942"></span>'+fmEsc(AT("gViaInv"));
+  // retention and funnel side by side
+  var split=adEl("div",null,"ad-split"), ret=adEl("div",null,"panel"); ret.appendChild(adEl("h3",AT("gRet")));
+  [[7,AT("gRet7")],[30,AT("gRet30")]].forEach(function(r){
+    var cohort=f.filter(function(x){ return x.joined&&x.joined<=adDay(today,-r[0]); }), still=cohort.filter(active).length;
+    var row=adEl("div",null,"ad-row"); row.appendChild(adEl("span",r[1]));
+    var bar=adEl("div",null,"bar"), i=document.createElement("i"); i.style.width=(cohort.length?still/cohort.length*100:0)+"%"; bar.appendChild(i); row.appendChild(bar);
+    row.appendChild(adEl("b",cohort.length?Math.round(still/cohort.length*100)+"%":"—")); ret.appendChild(row);
+    ret.appendChild(adEl("small",cohort.length?AT("gRetSub").replace("{a}",still).replace("{b}",cohort.length):AT("gRetNone"),"ad-gsub"));
+  });
+  var fun=adEl("div",null,"panel"); fun.appendChild(adEl("h3",AT("gFunnel")));
+  var steps=[f.length,f.filter(setUp).length,f.filter(active).length,f.filter(function(x){ return x.water30>0; }).length,f.filter(function(x){ return x.buyAsked||(x.trial&&x.trial.state==="paid")||x.plan; }).length,paid], names=AT("gF");
+  steps.forEach(function(n,k){ var row=adEl("div",null,"ad-row ad-frow"); row.appendChild(adEl("span",names[k]));
+    var bar=adEl("div",null,"bar"), i=document.createElement("i"); i.style.width=(steps[0]?n/steps[0]*100:0)+"%"; bar.appendChild(i); row.appendChild(bar);
+    row.appendChild(adEl("b",fmt(n))); fun.appendChild(row); });
+  split.appendChild(ret); split.appendChild(fun);
+  box.appendChild(ch); box.appendChild(split);
+  // top inviters and where new farmers come from
+  var split2=adEl("div",null,"ad-split"), topP=adEl("div",null,"panel"); topP.appendChild(adEl("h3",AT("gTop")));
+  var tw=adEl("div",null,"scroll"), tt=document.createElement("table"); tt.className="ad-table"; tt.id="adTopInv"; tw.appendChild(tt); topP.appendChild(tw);
+  var regP=adEl("div",null,"panel"); regP.appendChild(adEl("h3",AT("gReg"))); var rb=document.createElement("div"); rb.id="adNewReg"; regP.appendChild(rb);
+  split2.appendChild(topP); split2.appendChild(regP); box.appendChild(split2);
+  var regions=D("regions");
+  adTable("adTopInv",AT("gTopCols"),f.filter(function(x){ return x.refCount>0; }).sort(function(a,b){ return b.refCount-a.refCount; }).slice(0,10).map(function(x){ return [x.id,x.region!=null?regions[x.region]:"—",x.refCount,Math.floor(x.refCount/15)]; }),[2,3]);
+  var m30=adDay(today,-29); adBars("adNewReg",regions.map(function(r,k){ return [r,f.filter(function(x){ return x.region===k&&x.joined&&x.joined>=m30; }).length]; }));
+  box.appendChild(adEl("p",AT("gNote"),"note"));
+}
 function adBars(id,counts){
   var box=dyEl(id); box.innerHTML=""; var max=Math.max(1,Math.max.apply(null,counts.map(function(c){ return c[1]; }).concat([0])));
   counts.filter(function(c){ return c[1]>0; }).sort(function(a,b){ return b[1]-a[1]; }).forEach(function(c){
@@ -3243,6 +3321,7 @@ function renderAdmin(){
     if(x[3]!=null){ var bar=adEl("div",null,"bar"), i=document.createElement("i"); i.style.width=Math.min(100,x[3]*100)+"%"; bar.appendChild(i); c.appendChild(bar); }
     k.appendChild(c);
   });
+  renderGrowth(d);
   var regions=D("regions"), rc=regions.map(function(r,i){ return [r,f.filter(function(x){ return x.region===i; }).length]; });
   adBars("adRegions",rc);
   adBars("adCrops",Object.keys(CROPS).map(function(c){ return [cropLabel(c),f.filter(function(x){ return x.crop===c; }).length]; }));

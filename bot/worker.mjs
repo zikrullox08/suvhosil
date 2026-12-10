@@ -388,6 +388,7 @@ async function apiFarm(request, env) {
   return json(request, await farmView(env, me.id, u));
 }
 
+const addDaysIso = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
 /* ---------- admin overview (owner only) ---------- */
 async function apiAdmin(request, env) {
   const me = await readSession(request, env.SESSION_SECRET);
@@ -405,7 +406,9 @@ async function apiAdmin(request, env) {
     const u = await kv.get(k, "json"); if (!u) continue;
     const st = u.lang ? trialStatus(u, today) : null;
     farmers.push({ id: k.slice(2), lang: u.lang, region: u.region, crop: u.crop, lastWatered: u.lastWatered, lastSent: u.lastSent, subscribed: !!u.subscribed,
-      trial: st ? { state: st.state, left: st.left, until: st.until } : null, plan: u.plan || null, paidUntil: u.paidUntil || null, buyAsked: u.buyAsked || null, buyPlan: u.buyPlan || null, fields: fieldsOf(u).length, refCount: u.refCount || 0, refBy: u.refBy || null, refDone: !!u.refDone });
+      trial: st ? { state: st.state, left: st.left, until: st.until } : null, plan: u.plan || null, paidUntil: u.paidUntil || null, buyAsked: u.buyAsked || null, buyPlan: u.buyPlan || null, fields: fieldsOf(u).length, refCount: u.refCount || 0, refBy: u.refBy || null, refDone: !!u.refDone,
+      joined: u.joined || u.trialStart || null, joinedKnown: !!u.joined,
+      water7: (u.wlog || []).filter((w) => w.d >= addDaysIso(today, -6)).length, water30: (u.wlog || []).filter((w) => w.d >= addDaysIso(today, -29)).length });
   }
   const pilots = [];
   for (const k of applyKeys.sort().reverse().slice(0, 200)) {
