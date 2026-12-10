@@ -1,6 +1,7 @@
 // SuvHosil bot: shared logic used by both the Cloudflare Worker (worker.mjs)
 // and the local version (local.mjs). Storage and the bot token are passed in.
 
+import { findEvents, warningText } from "./wxalerts.mjs";
 import { cleanHa, haForCrop, logWater, fieldsOf, saveFields, syncMain, newFieldId, cleanName, fieldLimit, fieldText, fieldName, fill } from "./fields.mjs";
 import { ensureTrial, notice, tarifText, buyButtons, trialText, planName } from "./trial.mjs";
 import { FERT_CROPS, fertCropName, defaultFertCrop, seasonPlan, dueStage, reminder, fertText } from "./fert.mjs";
@@ -302,6 +303,31 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
     }
   }
 
+  // Frost and heat warnings for every field whose crop is in a sensitive stage; each event once
+  // (one message per kind, region and date, listing the fields it touches).
+  async function wxWarnings(chat, u, cache) {
+    const list = fieldsOf(u), groups = {}, multi = list.length > 1;
+    for (let i = 0; i < list.length; i++) {
+      const x = list[i], d = await regionForecast(x.region, cache);
+      for (const ev of findEvents(x.crop, d)) {
+        const key = ev.kind + ":" + x.region + ":" + ev.date;
+        const label = (multi ? fname(x, i, u.lang) + " · " : nameOf(REGIONS[x.region], u.lang) + " · ") + cropName(x.crop, u.lang);
+        if (!groups[key]) groups[key] = { ev, fields: [] };
+        groups[key].fields.push({ label, crop: x.crop });
+        if (ev.kind === "frost" ? ev.t < groups[key].ev.t : ev.t > groups[key].ev.t) groups[key].ev = ev;
+      }
+    }
+    const seen = u.wxSeen || [], fresh = Object.keys(groups).filter((k) => !seen.includes(k));
+    for (const k of fresh) {
+      const g = groups[k];
+      // field names stay as the farmer typed them; only the warning text is converted for Cyrillic
+      const text = loc(u.lang, warningText(g.ev, g.fields.map((f, j) => ({ label: "\u0000" + j + "\u0000", crop: f.crop })), u.lang))
+        .replace(/\u0000(\d+)\u0000/g, (m, j) => g.fields[+j].label);
+      await send(chat, text);
+    }
+    if (fresh.length) { u.wxSeen = [...seen, ...fresh].slice(-40); await store.put(chat, u); }
+  }
+
   // free trial and plans (/tarif)
   async function sendTarif(chat, u) {
     const rows = buyButtons(u.lang).map((row) => row.map((b) => ({ text: loc(u.lang, b.text), callback_data: b.callback_data })));
@@ -410,6 +436,7 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
         for (const a of fresh) await send(chat, a.text).catch(() => {});
         if (fresh.length) { u.seenAlerts = [...seen, ...fresh.map((a) => a.id)].slice(-20); await store.put(chat, u); }
       }
+      await wxWarnings(chat, u, cache).catch((e) => console.error("weather warning", chat, e.message));
       await fertReminder(chat, u).catch((e) => console.error("fert reminder", chat, e.message));
       await trialNotice(chat, u).catch((e) => console.error("trial notice", chat, e.message));
       return true;
