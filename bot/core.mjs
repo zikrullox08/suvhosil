@@ -2,6 +2,7 @@
 // and the local version (local.mjs). Storage and the bot token are passed in.
 
 import { findEvents, warningText } from "./wxalerts.mjs";
+import { inviteLink, shareUrl, inviteMessage, referText, creditInviter, qualifies } from "./refer.mjs";
 import { cleanHa, haForCrop, logWater, fieldsOf, saveFields, syncMain, newFieldId, cleanName, fieldLimit, fieldText, fieldName, fill } from "./fields.mjs";
 import { ensureTrial, notice, tarifText, buyButtons, trialText, planName } from "./trial.mjs";
 import { FERT_CROPS, fertCropName, defaultFertCrop, seasonPlan, dueStage, reminder, fertText } from "./fert.mjs";
@@ -79,12 +80,12 @@ const TX = {
     voiceErr: "🎙 Ovozli xabarni hozir oʻqib boʻlmadi. Birozdan keyin qayta urinib koʻring yoki yozib yuboring.",
     aiErr: "Hozir javob bera olmadim. Birozdan keyin qayta soʻrang.",
     aiLimit: "Bugungi savollar limiti tugadi. Ertaga qayta soʻrang. Sugʻorish rejasi: /plan",
-    help: "Savolingizni yozing yoki 🎙 ovozli xabar yuboring — AI agronom javob beradi. Barg suratini yuborsangiz, kasallikni tekshiraman.\n\nBuyruqlar:\n/plan — 7 kunlik sugʻorish rejasi\n/ogit — oʻgʻit rejasi: nima, qancha, qachon\n/tarif — tariflar va bepul oy\n/dala — dalalarim: qoʻshish, nom berish, oʻchirish\n/settings — viloyat, ekin yoki tilni oʻzgartirish\n/stop — kunlik xabarlarni toʻxtatish\n/start — qaytadan boshlash\n\nSayt: " + SITE,
+    help: "Savolingizni yozing yoki 🎙 ovozli xabar yuboring — AI agronom javob beradi. Barg suratini yuborsangiz, kasallikni tekshiraman.\n\nBuyruqlar:\n/plan — 7 kunlik sugʻorish rejasi\n/ogit — oʻgʻit rejasi: nima, qancha, qachon\n/tarif — tariflar va bepul oy\n/dala — dalalarim: qoʻshish, nom berish, oʻchirish\n/taklif — qoʻshnilarni taklif qilish: 15 ta = +1 oy bepul\n/settings — viloyat, ekin yoki tilni oʻzgartirish\n/stop — kunlik xabarlarni toʻxtatish\n/start — qaytadan boshlash\n\nSayt: " + SITE,
     stop: "Kunlik xabarlar toʻxtatildi. Qayta yoqish uchun /start bosing.",
     wxErr: "Ob-havoni hozir yuklab boʻlmadi. Birozdan keyin /plan ni qayta bosing.",
     needSetup: "Avval sozlab olaylik: /start",
     today: "Bugun", days: ["Du", "Se", "Chor", "Pay", "Ju", "Shan", "Yak"],
-    cmds: { plan: "7 kunlik sugʻorish rejasi", ogit: "Oʻgʻit rejasi", dala: "Dalalarim", tarif: "Tariflar va bepul oy", settings: "Viloyat, ekin, til", stop: "Kunlik xabarlarni toʻxtatish", help: "Yordam" },
+    cmds: { plan: "7 kunlik sugʻorish rejasi", ogit: "Oʻgʻit rejasi", dala: "Dalalarim", taklif: "Qoʻshnini taklif qilish", tarif: "Tariflar va bepul oy", settings: "Viloyat, ekin, til", stop: "Kunlik xabarlarni toʻxtatish", help: "Yordam" },
   },
   ru: {
     welcome: "Здравствуйте! Я бот SuvHosil 💧🌱\nКаждое утро я подскажу, когда и сколько поливать ваше поле.\n\nВыберите язык:",
@@ -110,12 +111,12 @@ const TX = {
     voiceErr: "🎙 Не удалось прочитать голосовое сообщение. Попробуйте чуть позже или напишите текстом.",
     aiErr: "Сейчас не получилось ответить. Спросите чуть позже.",
     aiLimit: "Лимит вопросов на сегодня исчерпан. Спросите завтра. План полива: /plan",
-    help: "Напишите вопрос или отправьте 🎙 голосовое — ответит ИИ-агроном. Пришлите фото листа — проверю на болезни.\n\nКоманды:\n/plan — план полива на 7 дней\n/ogit — план удобрений: что, сколько, когда\n/tarif — тарифы и бесплатный месяц\n/dala — мои поля: добавить, переименовать, удалить\n/settings — изменить регион, культуру или язык\n/stop — отключить ежедневные сообщения\n/start — начать заново\n\nСайт: " + SITE,
+    help: "Напишите вопрос или отправьте 🎙 голосовое — ответит ИИ-агроном. Пришлите фото листа — проверю на болезни.\n\nКоманды:\n/plan — план полива на 7 дней\n/ogit — план удобрений: что, сколько, когда\n/tarif — тарифы и бесплатный месяц\n/dala — мои поля: добавить, переименовать, удалить\n/taklif — пригласить соседей: 15 = +1 месяц бесплатно\n/settings — изменить регион, культуру или язык\n/stop — отключить ежедневные сообщения\n/start — начать заново\n\nСайт: " + SITE,
     stop: "Ежедневные сообщения отключены. Чтобы включить снова, нажмите /start.",
     wxErr: "Не удалось загрузить погоду. Попробуйте /plan чуть позже.",
     needSetup: "Сначала настроим бота: /start",
     today: "Сегодня", days: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
-    cmds: { plan: "План полива на 7 дней", ogit: "План удобрений", dala: "Мои поля", tarif: "Тарифы", settings: "Регион, культура, язык", stop: "Отключить сообщения", help: "Помощь" },
+    cmds: { plan: "План полива на 7 дней", ogit: "План удобрений", dala: "Мои поля", taklif: "Пригласить соседа", tarif: "Тарифы", settings: "Регион, культура, язык", stop: "Отключить сообщения", help: "Помощь" },
   },
   en: {
     welcome: "Hello! I'm the SuvHosil bot 💧🌱\nEvery morning I'll tell you when and how long to water your field.\n\nChoose a language:",
@@ -141,12 +142,12 @@ const TX = {
     voiceErr: "🎙 Couldn't read the voice message right now. Try again in a moment or type it.",
     aiErr: "Couldn't answer right now. Please ask again in a moment.",
     aiLimit: "Today's question limit is used up. Ask again tomorrow. Watering plan: /plan",
-    help: "Type a question or send a 🎙 voice message — the AI agronomist will answer. Send a leaf photo and I'll check it for disease.\n\nCommands:\n/plan — 7-day watering plan\n/ogit — fertilizer plan: what, how much, when\n/tarif — plans and the free month\n/dala — my fields: add, rename, delete\n/settings — change region, crop or language\n/stop — stop daily messages\n/start — start again\n\nWebsite: " + SITE,
+    help: "Type a question or send a 🎙 voice message — the AI agronomist will answer. Send a leaf photo and I'll check it for disease.\n\nCommands:\n/plan — 7-day watering plan\n/ogit — fertilizer plan: what, how much, when\n/tarif — plans and the free month\n/dala — my fields: add, rename, delete\n/taklif — invite neighbours: 15 = +1 free month\n/settings — change region, crop or language\n/stop — stop daily messages\n/start — start again\n\nWebsite: " + SITE,
     stop: "Daily messages are off. Press /start to turn them back on.",
     wxErr: "Couldn't load the weather right now. Try /plan again in a moment.",
     needSetup: "Let's set things up first: /start",
     today: "Today", days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    cmds: { plan: "7-day watering plan", ogit: "Fertilizer plan", dala: "My fields", tarif: "Plans and prices", settings: "Region, crop, language", stop: "Stop daily messages", help: "Help" },
+    cmds: { plan: "7-day watering plan", ogit: "Fertilizer plan", dala: "My fields", taklif: "Invite a neighbour", tarif: "Plans and prices", settings: "Region, crop, language", stop: "Stop daily messages", help: "Help" },
   },
 };
 
@@ -328,6 +329,21 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
     if (fresh.length) { u.wxSeen = [...seen, ...fresh].slice(-40); await store.put(chat, u); }
   }
 
+  // invite a neighbour (/taklif)
+  async function sendInvite(chat, u) {
+    const text = loc(u.lang, inviteMessage(u, chat, u.lang)).replace("{link}", inviteLink(chat));
+    return send(chat, text, kb([[{ text: loc(u.lang, referText(u.lang, "btn")), url: shareUrl(chat, u.lang) }]]));
+  }
+  // after each morning plan: does this farmer now count for the neighbour who invited them?
+  async function creditReferral(chat, u) {
+    if (!u.refBy || u.refDone || !qualifies(u)) return;
+    u.refDone = tashkentDate(); await store.put(chat, u);
+    const inv = await store.get(u.refBy); if (!inv || !inv.lang) return;
+    const msg = creditInviter(inv, tashkentDate());
+    await store.put(u.refBy, inv);
+    await send(u.refBy, loc(inv.lang, msg)).catch(() => {});
+  }
+
   // free trial and plans (/tarif)
   async function sendTarif(chat, u) {
     const rows = buyButtons(u.lang).map((row) => row.map((b) => ({ text: loc(u.lang, b.text), callback_data: b.callback_data })));
@@ -478,7 +494,7 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
   }
 
   async function onMessage(m) {
-    const chat = String(m.chat.id), u = (await store.get(chat)) || blank(), text = (m.text || "").trim();
+    const chat = String(m.chat.id), existing = await store.get(chat), u = existing || blank(), text = (m.text || "").trim();
     const login = text.match(/^\/start login_([a-f0-9]{16,64})$/);
     if (login && onLogin) {
       u.subscribed = true; await store.put(chat, u);
@@ -486,7 +502,7 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
       if (u.lang) return;
       return send(chat, TX.uz.welcome + "\n\n" + TX.ru.chooseLang, langKb());
     }
-    if (text.startsWith("/start")) { u.subscribed = true; await store.put(chat, u); return send(chat, TX.uz.welcome + "\n\n" + TX.ru.chooseLang, langKb()); }
+    if (text.startsWith("/start")) { const rf = text.match(/^\/start ref_(\d{3,20})$/); if (rf && !existing && rf[1] !== chat) u.refBy = rf[1]; u.subscribed = true; await store.put(chat, u); return send(chat, TX.uz.welcome + "\n\n" + TX.ru.chooseLang, langKb()); }
     if (!u.lang) { await store.put(chat, u); return send(chat, TX.uz.chooseLang + " / " + TX.ru.chooseLang, langKb()); }
     if (m.photo) return onPhoto ? onPhoto({ chat, user: u, photo: m.photo, api, send }) : send(chat, t(u.lang, "photo"));
     if (text.startsWith("/settings")) return send(chat, t(u.lang, "chooseLang"), langKb());
@@ -495,6 +511,7 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
     if (text.startsWith("/ogit") || text.startsWith("/fert")) return fertStart(chat, u);
     if (text.startsWith("/tarif") || text.startsWith("/narx") || text.startsWith("/price")) return sendTarif(chat, u);
     if (text.startsWith("/dala") || text.startsWith("/fields") || text.startsWith("/pole")) return fieldsMenu(chat, u);
+    if (text.startsWith("/taklif") || text.startsWith("/invite")) return sendInvite(chat, u);
     if (u.awaitFieldHa && text && !text.startsWith("/")) {
       const m3 = text.replace(",", ".").match(/^\s*(\d+(?:\.\d+)?)\s*(ga|га|ha|gektar|гектар\S*)?\s*$/i), h = m3 ? cleanHa(m3[1]) : null;
       if (h) return setFieldHa(chat, u, u.awaitFieldHa, h);
@@ -601,6 +618,8 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
         if (limit && sent >= limit) break;
         u.lastSent = today; await store.put(chat, u);
         await sendPlan(chat, u, cache);
+        u.plansSent = (u.plansSent || 0) + 1; await store.put(chat, u);
+        await creditReferral(chat, u).catch((e) => console.error("referral", chat, e.message));
         sent++;
       }
       return sent;

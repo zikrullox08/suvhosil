@@ -88,7 +88,7 @@ export function ensureTrial(u, today) { if (u.trialStart) return false; u.trialS
 // { state: "paid" | "trial" | "ended", left (days), until (YYYY-MM-DD) }
 export function status(u, today) {
   if (u.paidUntil && u.paidUntil >= today) return { state: "paid", left: diff(u.paidUntil, today), until: u.paidUntil };
-  const start = u.trialStart || today, until = addDays(start, TRIAL_DAYS), left = diff(until, today);
+  const start = u.trialStart || today, until = addDays(start, TRIAL_DAYS + (u.trialBonus || 0)), left = diff(until, today);   // trialBonus: free days earned by inviting neighbours
   return left > 0 ? { state: "trial", left, until } : { state: "ended", left: 0, until };
 }
 
@@ -96,10 +96,10 @@ export function status(u, today) {
 export function notice(u, today, lang) {
   const st = status(u, today), seen = u.trialNotes || [];
   let id = null, text = null;
-  if (st.state === "trial" && st.left <= 3) { id = "warn:" + u.trialStart; text = fill(trialText(lang, "warn"), { n: st.left, d: dmy(st.until) }); }
+  if (st.state === "trial" && st.left <= 3) { id = "warn:" + u.trialStart + ":" + (u.trialBonus || 0); text = fill(trialText(lang, "warn"), { n: st.left, d: dmy(st.until) }); }
   else if (st.state === "paid" && st.left <= 3) { id = "pwarn:" + u.paidUntil; text = fill(trialText(lang, "pwarn"), { p: planName(u.plan, lang), n: st.left, d: dmy(st.until) }); }
   else if (st.state === "ended" && u.paidUntil && u.paidUntil < today) { id = "pend:" + u.paidUntil; text = fill(trialText(lang, "pend"), { p: planName(u.plan, lang) }); }
-  else if (st.state === "ended") { id = "end:" + u.trialStart; text = trialText(lang, "end"); }
+  else if (st.state === "ended") { id = "end:" + u.trialStart + ":" + (u.trialBonus || 0); text = trialText(lang, "end"); }
   if (!id || seen.includes(id)) return null;
   u.trialNotes = [...seen, id].slice(-10);
   return text;

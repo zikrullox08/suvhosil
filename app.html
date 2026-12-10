@@ -3295,6 +3295,8 @@ function adPlanCell(x){
   if(t.state==="paid") s={text:AT("pPaid").replace("{p}",adPlanName(x.plan)).replace("{d}",x.paidUntil),cls:"ad-yes"};
   else if(t.state==="trial") s={text:AT("pTrial").replace("{n}",t.left),cls:""};
   else s={text:AT("pEnded"),cls:"ad-no"};
+  if(x.refCount) s.text+=" · 👥 "+x.refCount;
+  if(x.refBy) s.text+=" · ← "+x.refBy+(x.refDone?" ✓":"");
   if(x.buyAsked&&t.state!=="paid") s.text+=" · "+AT("pWants").replace("{p}",adPlanName(x.buyPlan||"farmer"))+" ("+x.buyAsked.slice(5)+")";
   return s;
 }
