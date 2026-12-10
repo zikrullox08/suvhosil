@@ -3327,7 +3327,7 @@ function renderGrowth(d){
   var regP=adEl("div",null,"panel"); regP.appendChild(adEl("h3",AT("gReg"))); var rb=document.createElement("div"); rb.id="adNewReg"; regP.appendChild(rb);
   split2.appendChild(topP); split2.appendChild(regP); box.appendChild(split2);
   var regions=D("regions");
-  adTable("adTopInv",AT("gTopCols"),f.filter(function(x){ return x.refCount>0; }).sort(function(a,b){ return b.refCount-a.refCount; }).slice(0,10).map(function(x){ return [x.id,x.region!=null?regions[x.region]:"—",x.refCount,Math.floor(x.refCount/15)]; }),[2,3]);
+  adTable("adTopInv",AT("gTopCols"),f.filter(function(x){ return x.refCount>0; }).sort(function(a,b){ return b.refCount-a.refCount; }).slice(0,10).map(function(x){ return [x.id,x.region!=null?regions[x.region]:"—",x.refCount,Math.floor(x.refCount/3)]; }),[2,3]);
   var m30=adDay(today,-29); adBars("adNewReg",regions.map(function(r,k){ return [r,f.filter(function(x){ return x.region===k&&x.joined&&x.joined>=m30; }).length]; }));
   box.appendChild(adEl("p",AT("gNote"),"note"));
 }

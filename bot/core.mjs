@@ -81,7 +81,7 @@ const TX = {
     voiceErr: "🎙 Ovozli xabarni hozir oʻqib boʻlmadi. Birozdan keyin qayta urinib koʻring yoki yozib yuboring.",
     aiErr: "Hozir javob bera olmadim. Birozdan keyin qayta soʻrang.",
     aiLimit: "Bugungi savollar limiti tugadi. Ertaga qayta soʻrang. Sugʻorish rejasi: /plan",
-    help: "Savolingizni yozing yoki 🎙 ovozli xabar yuboring — AI agronom javob beradi. Barg suratini yuborsangiz, kasallikni tekshiraman.\n\nBuyruqlar:\n/plan — 7 kunlik sugʻorish rejasi\n/ogit — oʻgʻit rejasi: nima, qancha, qachon\n/tarif — tariflar va bepul oy\n/dala — dalalarim: qoʻshish, nom berish, oʻchirish\n/taklif — qoʻshnilarni taklif qilish: 15 ta = +1 oy bepul\n/settings — viloyat, ekin yoki tilni oʻzgartirish\n/stop — kunlik xabarlarni toʻxtatish\n/start — qaytadan boshlash\n\nSayt: " + SITE,
+    help: "Savolingizni yozing yoki 🎙 ovozli xabar yuboring — AI agronom javob beradi. Barg suratini yuborsangiz, kasallikni tekshiraman.\n\nBuyruqlar:\n/plan — 7 kunlik sugʻorish rejasi\n/ogit — oʻgʻit rejasi: nima, qancha, qachon\n/tarif — tariflar va bepul oy\n/dala — dalalarim: qoʻshish, nom berish, oʻchirish\n/taklif — qoʻshnilarni taklif qilish: 3 ta = +1 oy bepul\n/settings — viloyat, ekin yoki tilni oʻzgartirish\n/stop — kunlik xabarlarni toʻxtatish\n/start — qaytadan boshlash\n\nSayt: " + SITE,
     stop: "Kunlik xabarlar toʻxtatildi. Qayta yoqish uchun /start bosing.",
     wxErr: "Ob-havoni hozir yuklab boʻlmadi. Birozdan keyin /plan ni qayta bosing.",
     needSetup: "Avval sozlab olaylik: /start",
@@ -112,7 +112,7 @@ const TX = {
     voiceErr: "🎙 Не удалось прочитать голосовое сообщение. Попробуйте чуть позже или напишите текстом.",
     aiErr: "Сейчас не получилось ответить. Спросите чуть позже.",
     aiLimit: "Лимит вопросов на сегодня исчерпан. Спросите завтра. План полива: /plan",
-    help: "Напишите вопрос или отправьте 🎙 голосовое — ответит ИИ-агроном. Пришлите фото листа — проверю на болезни.\n\nКоманды:\n/plan — план полива на 7 дней\n/ogit — план удобрений: что, сколько, когда\n/tarif — тарифы и бесплатный месяц\n/dala — мои поля: добавить, переименовать, удалить\n/taklif — пригласить соседей: 15 = +1 месяц бесплатно\n/settings — изменить регион, культуру или язык\n/stop — отключить ежедневные сообщения\n/start — начать заново\n\nСайт: " + SITE,
+    help: "Напишите вопрос или отправьте 🎙 голосовое — ответит ИИ-агроном. Пришлите фото листа — проверю на болезни.\n\nКоманды:\n/plan — план полива на 7 дней\n/ogit — план удобрений: что, сколько, когда\n/tarif — тарифы и бесплатный месяц\n/dala — мои поля: добавить, переименовать, удалить\n/taklif — пригласить соседей: 3 = +1 месяц бесплатно\n/settings — изменить регион, культуру или язык\n/stop — отключить ежедневные сообщения\n/start — начать заново\n\nСайт: " + SITE,
     stop: "Ежедневные сообщения отключены. Чтобы включить снова, нажмите /start.",
     wxErr: "Не удалось загрузить погоду. Попробуйте /plan чуть позже.",
     needSetup: "Сначала настроим бота: /start",
@@ -143,7 +143,7 @@ const TX = {
     voiceErr: "🎙 Couldn't read the voice message right now. Try again in a moment or type it.",
     aiErr: "Couldn't answer right now. Please ask again in a moment.",
     aiLimit: "Today's question limit is used up. Ask again tomorrow. Watering plan: /plan",
-    help: "Type a question or send a 🎙 voice message — the AI agronomist will answer. Send a leaf photo and I'll check it for disease.\n\nCommands:\n/plan — 7-day watering plan\n/ogit — fertilizer plan: what, how much, when\n/tarif — plans and the free month\n/dala — my fields: add, rename, delete\n/taklif — invite neighbours: 15 = +1 free month\n/settings — change region, crop or language\n/stop — stop daily messages\n/start — start again\n\nWebsite: " + SITE,
+    help: "Type a question or send a 🎙 voice message — the AI agronomist will answer. Send a leaf photo and I'll check it for disease.\n\nCommands:\n/plan — 7-day watering plan\n/ogit — fertilizer plan: what, how much, when\n/tarif — plans and the free month\n/dala — my fields: add, rename, delete\n/taklif — invite neighbours: 3 = +1 free month\n/settings — change region, crop or language\n/stop — stop daily messages\n/start — start again\n\nWebsite: " + SITE,
     stop: "Daily messages are off. Press /start to turn them back on.",
     wxErr: "Couldn't load the weather right now. Try /plan again in a moment.",
     needSetup: "Let's set things up first: /start",
@@ -365,7 +365,7 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
       fields.push({ label: "\u0000" + i + "\u0000", waterings, rain, saved: Math.floor(0.8 * rain / crop.raw), tmin: tmins.length ? Math.round(Math.min(...tmins)) : null, tmax: tmaxs.length ? Math.round(Math.max(...tmaxs)) : null, hotDay: dayName(d.time[hot]), nextDays, fertStage });
     }
     const st = status(u, today);
-    const text = loc(lang, weeklyText({ from, to, fields, trialLeft: st.state === "trial" ? st.left : null, showInvite: (u.refCount || 0) < 15 }, lang));
+    const text = loc(lang, weeklyText({ from, to, fields, trialLeft: st.state === "trial" ? st.left : null, showInvite: true }, lang));
     return text.replace(/\u0000(\d+)\u0000/g, (m, j) => { const x = list[+j]; return (list.length > 1 ? fname(x, +j, lang) : nameOf(REGIONS[x.region], lang)) + " · " + cropName(x.crop, lang) + (x.ha > 0 ? " · " + haTxt(x.ha, lang) : ""); });
   }
 

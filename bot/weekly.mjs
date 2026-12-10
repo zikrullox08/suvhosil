@@ -15,7 +15,7 @@ const TX = {
     nextNone: "📅 Kelasi hafta sugʻorish shart emas",
     fert: "🌱 Oʻgʻit vaqti yaqin: {s} — /ogit",
     trial: "⏳ Bepul oyingizga {n} kun qoldi — /tarif",
-    invite: "👥 Doʻstlaringizni taklif qiling: 15 kishi = +1 oy bepul — /taklif",
+    invite: "👥 Doʻstlaringizni taklif qiling: 3 kishi = +1 oy bepul — /taklif",
     foot: "Yaxshi hafta tilaymiz! Ertaga 06:00 da yangi reja keladi.",
   },
   ru: {
@@ -30,7 +30,7 @@ const TX = {
     nextNone: "📅 На следующей неделе полив не нужен",
     fert: "🌱 Скоро время удобрений: {s} — /ogit",
     trial: "⏳ До конца бесплатного месяца {n} дн. — /tarif",
-    invite: "👥 Пригласите друзей: 15 человек = +1 месяц бесплатно — /taklif",
+    invite: "👥 Пригласите друзей: 3 человека = +1 месяц бесплатно — /taklif",
     foot: "Хорошей недели! Завтра в 06:00 придёт новый план.",
   },
   en: {
@@ -45,7 +45,7 @@ const TX = {
     nextNone: "📅 No watering needed next week",
     fert: "🌱 Fertilizer time is near: {s} — /ogit",
     trial: "⏳ {n} days left of your free month — /tarif",
-    invite: "👥 Invite friends: 15 people = +1 free month — /taklif",
+    invite: "👥 Invite friends: 3 people = +1 free month — /taklif",
     foot: "Have a good week! Your new plan comes tomorrow at 06:00.",
   },
 };
