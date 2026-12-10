@@ -1,14 +1,11 @@
 // "Invite a neighbour": every farmer has a personal link t.me/suvhosilbot?start=ref_<their id>.
-// A neighbour counts only after a week of real use: new to the bot, 7 morning plans received, at least
-// 2 waterings logged with "I watered", and morning messages still on. Fake second accounts never get there.
+// Any new person who opens the bot with someone's link counts for them right away (each person once;
+// someone who already used the bot, or the inviter themselves, does not count).
 // Every 15 neighbours who count give the inviter +1 free month. The neighbour gets the usual 30 days.
 // Texts are in "uz", "ru" or "en"; core.mjs turns Uzbek into Cyrillic when needed.
 import { addDays, status } from "./trial.mjs";
 
 export const REF_GOAL = 15;       // neighbours per bonus month
-export const REF_PLANS = 7;       // morning plans a neighbour must receive to count (a week)
-export const REF_WATERINGS = 2;   // waterings they must log with "I watered"
-export const qualifies = (u) => !!u.subscribed && (u.plansSent || 0) >= REF_PLANS && (Array.isArray(u.wlog) ? u.wlog.length : 0) >= REF_WATERINGS;
 const BOT = "suvhosilbot";
 
 export const inviteLink = (chat) => "https://t.me/" + BOT + "?start=ref_" + chat;
@@ -22,7 +19,7 @@ const fill = (s, v) => Object.keys(v).reduce((a, k) => a.split("{" + k + "}").jo
 const TX = {
   uz: {
     head: "👥 Qoʻshnilarni taklif qiling",
-    how: "Har 15 ta yangi fermer uchun sizga +1 oy bepul. Qoʻshningiz botni sizning havolangiz orqali ochib, bir hafta foydalansa hisoblanadi: 7 ta ertalabki reja va kamida 2 marta «💧 Bugun sugʻordim».",
+    how: "Har 15 ta yangi odam uchun sizga +1 oy bepul. Havolangiz orqali botni ochgan har bir yangi odam darhol hisoblanadi.",
     link: "Sizning havolangiz:",
     prog: "Hisoblandi: {n} ta · keyingi sovgʻagacha: {left} ta",
     earned: "Shu paytgacha olgan sovgʻangiz: +{m} oy",
@@ -32,7 +29,7 @@ const TX = {
   },
   ru: {
     head: "👥 Пригласите соседей",
-    how: "За каждые 15 новых фермеров — вам +1 месяц бесплатно. Сосед засчитывается после недели работы с ботом по вашей ссылке: 7 утренних планов и минимум 2 раза «💧 Полил сегодня».",
+    how: "За каждых 15 новых людей — вам +1 месяц бесплатно. Каждый новый человек, открывший бота по вашей ссылке, засчитывается сразу.",
     link: "Ваша ссылка:",
     prog: "Засчитано: {n} · до следующего подарка: {left}",
     earned: "Вы уже получили: +{m} мес.",
@@ -42,7 +39,7 @@ const TX = {
   },
   en: {
     head: "👥 Invite your neighbours",
-    how: "For every 15 new farmers you get +1 free month. A neighbour counts after a week of real use with your link: 7 morning plans and at least 2 taps of “💧 I watered today”.",
+    how: "For every 15 new people you get +1 free month. Every new person who opens the bot with your link counts right away.",
     link: "Your link:",
     prog: "Counted: {n} · until the next gift: {left}",
     earned: "Gifts so far: +{m} month(s)",

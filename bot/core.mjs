@@ -2,7 +2,7 @@
 // and the local version (local.mjs). Storage and the bot token are passed in.
 
 import { findEvents, warningText } from "./wxalerts.mjs";
-import { inviteLink, shareUrl, inviteMessage, referText, creditInviter, qualifies } from "./refer.mjs";
+import { inviteLink, shareUrl, inviteMessage, referText, creditInviter } from "./refer.mjs";
 import { cleanHa, haForCrop, logWater, fieldsOf, saveFields, syncMain, newFieldId, cleanName, fieldLimit, fieldText, fieldName, fill } from "./fields.mjs";
 import { ensureTrial, notice, tarifText, buyButtons, trialText, planName } from "./trial.mjs";
 import { FERT_CROPS, fertCropName, defaultFertCrop, seasonPlan, dueStage, reminder, fertText } from "./fert.mjs";
@@ -334,9 +334,9 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
     const text = loc(u.lang, inviteMessage(u, chat, u.lang)).replace("{link}", inviteLink(chat));
     return send(chat, text, kb([[{ text: loc(u.lang, referText(u.lang, "btn")), url: shareUrl(chat, u.lang) }]]));
   }
-  // after each morning plan: does this farmer now count for the neighbour who invited them?
+  // a new person who opened the bot with someone's invite link counts for that person right away
   async function creditReferral(chat, u) {
-    if (!u.refBy || u.refDone || !qualifies(u)) return;
+    if (!u.refBy || u.refDone) return;
     u.refDone = tashkentDate(); await store.put(chat, u);
     const inv = await store.get(u.refBy); if (!inv || !inv.lang) return;
     const msg = creditInviter(inv, tashkentDate());
@@ -502,7 +502,7 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
       if (u.lang) return;
       return send(chat, TX.uz.welcome + "\n\n" + TX.ru.chooseLang, langKb());
     }
-    if (text.startsWith("/start")) { const rf = text.match(/^\/start ref_(\d{3,20})$/); if (rf && !existing && rf[1] !== chat) u.refBy = rf[1]; u.subscribed = true; await store.put(chat, u); return send(chat, TX.uz.welcome + "\n\n" + TX.ru.chooseLang, langKb()); }
+    if (text.startsWith("/start")) { const rf = text.match(/^\/start ref_(\d{3,20})$/); if (rf && !existing && rf[1] !== chat) u.refBy = rf[1]; u.subscribed = true; await store.put(chat, u); if (u.refBy && !u.refDone) await creditReferral(chat, u).catch((e) => console.error("referral", chat, e.message)); return send(chat, TX.uz.welcome + "\n\n" + TX.ru.chooseLang, langKb()); }
     if (!u.lang) { await store.put(chat, u); return send(chat, TX.uz.chooseLang + " / " + TX.ru.chooseLang, langKb()); }
     if (m.photo) return onPhoto ? onPhoto({ chat, user: u, photo: m.photo, api, send }) : send(chat, t(u.lang, "photo"));
     if (text.startsWith("/settings")) return send(chat, t(u.lang, "chooseLang"), langKb());
@@ -619,7 +619,6 @@ export function createBot({ token, store, onPhoto, onLogin, getSensor, ask, onVo
         u.lastSent = today; await store.put(chat, u);
         await sendPlan(chat, u, cache);
         u.plansSent = (u.plansSent || 0) + 1; await store.put(chat, u);
-        await creditReferral(chat, u).catch((e) => console.error("referral", chat, e.message));
         sent++;
       }
       return sent;
